@@ -1,0 +1,8 @@
+{
+  "uuid": "windows11@tarik",
+  "name": "Windows 11",
+  "description": "GNOME masaüstünü Windows 11'e benzetir: görev çubuğu, Başlat, Hızlı Ayarlar, masaüstü simgeleri, kilit ekranı ve sistem uygulamaları. Kapatınca her şey eski haline döner. Microsoft ile ilgisi yoktur.",
+  "shell-version": ["50"],
+  "session-modes": ["user", "unlock-dialog"],
+  "version-name": "1.0"
+}

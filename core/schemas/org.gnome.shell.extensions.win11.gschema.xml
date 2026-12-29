@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.win11" path="/org/gnome/shell/extensions/win11/">
+    <key name="win-yerlesim" type="as"><default><![CDATA[['<Super>z']]]></default><summary>Yerleşim şablonları</summary></key>
+    <key name="win-masaustu" type="as"><default><![CDATA[['<Super>d']]]></default><summary>Masaüstünü göster</summary></key>
+    <key name="win-dosyalar" type="as"><default><![CDATA[['<Super>e']]]></default><summary>Dosyalar</summary></key>
+    <key name="win-ayarlar" type="as"><default><![CDATA[['<Super>i']]]></default><summary>Ayarlar</summary></key>
+    <key name="win-menu" type="as"><default><![CDATA[['<Super>x']]]></default><summary>Başlat sağ tık menüsü</summary></key>
+    <key name="win-gorevler" type="as"><default><![CDATA[['<Control><Shift>Escape']]]></default><summary>Görev Yöneticisi</summary></key>
+    <key name="win-gorev" type="as"><default><![CDATA[['<Super>Tab']]]></default><summary>Görev Görünümü</summary></key>
+    <key name="win-ara" type="as"><default><![CDATA[['<Super>s', '<Super>q']]]></default><summary>Arama</summary></key>
+    <key name="win-pano" type="as"><default><![CDATA[['<Super>w']]]></default><summary>Widget paneli</summary></key>
+    <key name="win-kucult" type="as"><default><![CDATA[['<Super>m']]]></default><summary>Tümünü küçült</summary></key>
+    <key name="win-yeni-masa" type="as"><default><![CDATA[['<Super><Control>d']]]></default><summary>Yeni masaüstü</summary></key>
+    <key name="win-kapat-masa" type="as"><default><![CDATA[['<Super><Control>F4']]]></default><summary>Masaüstünü kapat</summary></key>
+  </schema>
+</schemalist>

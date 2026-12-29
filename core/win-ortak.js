@@ -1,0 +1,140 @@
+// Windows görünümünün ortak parçaları: ayar dosyası, simge/ad eşlemesi, sağ tık menüsü.
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import St from 'gi://St';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
+import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
+
+const HERE = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
+const CONF = GLib.build_filenamev([GLib.get_user_config_dir(), 'win11', 'windows.json']);
+
+export const simgeYolu = ad => GLib.build_filenamev([HERE, 'simge', `${ad}.svg`]);
+export const simge = ad => Gio.FileIcon.new(Gio.File.new_for_path(simgeYolu(ad)));
+
+// uygulama kimliği → [simge, Windows'taki ad]
+const UYGULAMALAR = {
+    'org.gnome.Nautilus.desktop': ['klasor', 'Dosya Gezgini'],
+    'org.gnome.Settings.desktop': ['ayarlar', 'Ayarlar'],
+    'org.gnome.Software.desktop': ['magaza', 'Mağaza'],
+    'org.gnome.Calculator.desktop': ['hesap', 'Hesap Makinesi'],
+    'org.gnome.TextEditor.desktop': ['not-defteri', 'Not Defteri'],
+    'org.gnome.Ptyxis.desktop': ['terminal', 'Terminal'],
+    'org.gnome.SystemMonitor.desktop': ['gorev-yoneticisi', 'Görev Yöneticisi'],
+    'org.gnome.Loupe.desktop': ['fotograf', 'Fotoğraflar'],
+    'org.gnome.Calendar.desktop': ['takvim', 'Takvim'],
+    'org.gnome.clocks.desktop': ['saat', 'Saat'],
+    'org.gnome.Weather.desktop': ['hava', 'Hava Durumu'],
+    'org.gnome.Snapshot.desktop': ['kamera', 'Kamera'],
+    'org.gnome.Showtime.desktop': ['film', 'Filmler ve TV'],
+    'org.gnome.Decibels.desktop': ['muzik', 'Medya Oynatıcı'],
+    'org.gnome.Maps.desktop': ['harita', 'Haritalar'],
+    'org.gnome.Contacts.desktop': ['kisiler', 'Kişiler'],
+    'org.gnome.Papers.desktop': ['pdf'],
+    'org.gnome.DiskUtility.desktop': ['disk', 'Disk Yönetimi'],
+    'org.gnome.baobab.desktop': ['depolama', 'Depolama'],
+    'org.gnome.Characters.desktop': ['karakter', 'Karakter Eşlem'],
+    'org.gnome.Boxes.desktop': ['sanal'],
+    'org.gnome.Connections.desktop': ['uzak', 'Uzak Masaüstü'],
+    'org.gnome.SimpleScan.desktop': ['tarayici'],
+    'org.gnome.font-viewer.desktop': ['yazi-tipi'],
+    'org.gnome.Logs.desktop': ['gunluk', 'Olay Görüntüleyicisi'],
+    'org.gnome.Yelp.desktop': ['yardim', 'Yardım'],
+    'org.gnome.FileRoller.desktop': ['arsiv'],
+};
+
+export const uygAd = app => UYGULAMALAR[app.get_id()]?.[1] ?? app.get_name();
+export function uygSimge(app, size) {
+    const own = UYGULAMALAR[app.get_id()]?.[0];
+    return own ? new St.Icon({gicon: simge(own), icon_size: size}) : app.create_icon_texture(size);
+}
+
+export const uygGicon = app => {
+    const own = UYGULAMALAR[app.get_id()]?.[0];
+    return own ? simge(own) : app.get_icon();
+};
+
+// Uygulama düğmesi sürüklenebilsin: masaüstüne (kısayol) ya da görev çubuğuna (sabitle)
+export function suruklenir(b, app) {
+    b._delegate = {app, getDragActor: () => uygSimge(app, 48), getDragActorSource: () => b};
+    DND.makeDraggable(b, {dragActorOpacity: 200});
+}
+
+export const conf = {hiza: 'orta', boy: 'orta', simgeler: true, sira: 'ad', tepsi: true, otoDiz: false};
+
+// ortak kodda Windows 10 için ayrılan dallar; bu sürümde hep kapalı
+export const mod = {on: false};
+try {
+    Object.assign(conf, JSON.parse(new TextDecoder().decode(GLib.file_get_contents(CONF)[1])));
+} catch {}
+export function confYaz(part) {
+    Object.assign(conf, part);
+    GLib.mkdir_with_parents(GLib.path_get_dirname(CONF), 0o755);
+    GLib.file_set_contents(CONF, JSON.stringify(conf));
+}
+
+export function calistir(argv) {
+    try {
+        Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
+    } catch (e) {
+        Main.notifyError('Başlatılamadı', e.message);
+    }
+}
+
+// kurulu olan ilk terminal; klasör verilirse orada açılır
+export function terminalAc(klasor = null) {
+    for (const [ad, ...ek] of [['ptyxis', '--new-window'], ['kgx'], ['gnome-terminal']]) {
+        if (GLib.find_program_in_path(ad)) {
+            calistir([ad, ...ek, ...klasor ? [`--working-directory=${klasor}`] : []]);
+            return;
+        }
+    }
+    Main.notifyError('Başlatılamadı', 'Terminal bulunamadı');
+}
+
+// Sağ tık menüsü. items: null = çizgi, {ad, fn, simge?, secili?, alt?: [...]}
+export class SagTik {
+    constructor() {
+        this._anchor = new St.Widget({width: 1, height: 1});
+        Main.uiGroup.add_child(this._anchor);
+        this._mgr = new PopupMenu.PopupMenuManager(Main.panel);
+    }
+
+    ac(x, y, items, side = St.Side.TOP) {
+        this._menu?.destroy();
+        this._anchor.set_position(Math.round(x), Math.round(y));
+        const m = this._menu = new PopupMenu.PopupMenu(this._anchor, 0, side);
+        m.actor.add_style_class_name('win-menu');
+        Main.uiGroup.add_child(m.actor);
+        m.actor.hide();
+        this._mgr.addMenu(m);
+        this._doldur(m, items);
+        m.open(BoxPointer.PopupAnimation.FULL);
+    }
+
+    _doldur(menu, items) {
+        for (const it of items) {
+            if (!it) {
+                menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            } else if (it.alt) {
+                const sub = new PopupMenu.PopupSubMenuMenuItem(it.ad, !!it.simge);
+                if (it.simge)
+                    sub.icon.icon_name = it.simge;
+                menu.addMenuItem(sub);
+                this._doldur(sub.menu, it.alt);
+            } else {
+                const mi = it.simge ? new PopupMenu.PopupImageMenuItem(it.ad, it.simge) : new PopupMenu.PopupMenuItem(it.ad);
+                if (it.secili !== undefined)
+                    mi.setOrnament(it.secili ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
+                mi.connect('activate', () => it.fn());
+                menu.addMenuItem(mi);
+            }
+        }
+    }
+
+    destroy() {
+        this._menu?.destroy();
+        this._anchor.destroy();
+    }
+}

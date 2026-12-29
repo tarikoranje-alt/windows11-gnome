@@ -1,0 +1,182 @@
+/* ---- Bütün GTK4 uygulamaları: Windows 11 (Fluent) denetimleri ---- */
+:root {
+  --w-zemin: #f3f3f3; --w-kart: #fbfbfb; --w-cizgi: rgba(0,0,0,0.06); --w-den: rgba(255,255,255,0.75); --w-den-u: rgba(246,246,246,0.9);
+  --w-den-b: rgba(240,240,240,0.6); --w-kenar: rgba(0,0,0,0.08); --w-alt: rgba(0,0,0,0.18); --w-guc: rgba(0,0,0,0.45);
+  --w-uzer: rgba(0,0,0,0.04); --w-sec: rgba(0,0,0,0.06); --w-topuz: #ffffff; --w-soluk: rgba(0,0,0,0.61); --w-icerik: #f9f9f9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --w-zemin: #202020; --w-kart: #2b2b2b; --w-cizgi: rgba(0,0,0,0.18); --w-den: rgba(255,255,255,0.061); --w-den-u: rgba(255,255,255,0.084);
+    --w-den-b: rgba(255,255,255,0.033); --w-kenar: rgba(255,255,255,0.07); --w-alt: rgba(255,255,255,0.09); --w-guc: rgba(255,255,255,0.54);
+    --w-uzer: rgba(255,255,255,0.06); --w-sec: rgba(255,255,255,0.09); --w-topuz: #454545; --w-soluk: rgba(255,255,255,0.79); --w-icerik: #272727;
+  }
+}
+/* düğmeler */
+button { font-weight: 400; }
+dropdown > button, combobox button.combo, spinbutton, button.text-button {
+  background-color: var(--w-den); box-shadow: inset 0 0 0 1px var(--w-kenar), inset 0 -1px 0 0 var(--w-alt); border-radius: 4px;
+}
+dropdown > button:hover, button.text-button:hover { background-color: var(--w-den-u); }
+dropdown > button:active, button.text-button:active { background-color: var(--w-den-b); }
+button.text-button.flat, headerbar button.text-button, popover button.text-button:not(.suggested-action):not(.destructive-action), tabbar button { background-color: transparent; box-shadow: none; }
+button.text-button.flat:hover, headerbar button.text-button:hover, popover button.text-button:not(.suggested-action):not(.destructive-action):hover { background-color: var(--w-uzer); }
+button.suggested-action, button.pill.suggested-action, headerbar button.suggested-action {
+  background-color: var(--accent-bg-color); color: var(--accent-fg-color); border-radius: 4px; box-shadow: inset 0 -1px 0 0 rgba(0,0,0,0.25);
+}
+button.suggested-action:hover, headerbar button.suggested-action:hover { background-color: color-mix(in srgb, var(--accent-bg-color) 90%, transparent); }
+button.suggested-action:disabled { background-color: var(--w-sec); color: var(--w-soluk); box-shadow: none; opacity: 0.6; }
+button.suggested-action:active { background-color: color-mix(in srgb, var(--accent-bg-color) 80%, transparent); }
+button.text-button.destructive-action { background-color: #c42b1c; color: #ffffff; box-shadow: none; }
+button.text-button.destructive-action:hover { background-color: #b3271a; }
+button.pill { border-radius: 4px; padding: 7px 20px; }
+/* yazı kutuları: altta çizgi, odaklanınca vurgu rengi */
+entry, searchbar entry, .search-entry {
+  background-color: var(--w-den); border-radius: 4px; outline: none;
+  box-shadow: inset 0 0 0 1px var(--w-kenar), inset 0 -1px 0 0 var(--w-guc);
+}
+entry:focus-within {
+  background-color: var(--view-bg-color); outline: none;
+  box-shadow: inset 0 0 0 1px var(--w-kenar), inset 0 -2px 0 0 var(--accent-bg-color);
+}
+row.entry:focus-within { outline: none; box-shadow: inset 0 -2px 0 0 var(--accent-bg-color); }
+/* aç/kapa anahtarı */
+switch { min-width: 40px; min-height: 20px; padding: 0; border-radius: 10px; background-color: transparent; box-shadow: inset 0 0 0 1px var(--w-guc); }
+switch > slider { min-width: 12px; min-height: 12px; margin: 4px; border-radius: 10px; background-color: var(--w-soluk); box-shadow: none; }
+switch:hover { background-color: var(--w-uzer); }
+switch:checked { background-color: var(--accent-bg-color); box-shadow: none; }
+switch:checked > slider { background-color: var(--accent-fg-color); }
+/* onay kutusu, seçenek */
+checkbutton > check, checkbutton > radio, check, radio { box-shadow: inset 0 0 0 1px var(--w-guc); background-color: var(--w-uzer); }
+checkbutton > check, check { border-radius: 4px; }
+check:checked, checkbutton > check:checked, check:indeterminate { background-color: var(--accent-bg-color); color: var(--accent-fg-color); box-shadow: none; }
+radio:checked, checkbutton > radio:checked { background-color: var(--accent-fg-color); color: transparent; box-shadow: inset 0 0 0 5px var(--accent-bg-color); }
+/* kaydırıcı: gri halkanın içinde vurgu noktası */
+scale > trough { min-height: 4px; min-width: 4px; border-radius: 2px; background-color: var(--w-guc); }
+scale > trough > highlight { border-radius: 2px; background-color: var(--accent-bg-color); min-height: 4px; min-width: 4px; }
+scale > trough > slider {
+  min-width: 20px; min-height: 20px; margin: -8px; border-radius: 10px; box-shadow: 0 0 0 1px var(--w-kenar);
+  background-color: var(--accent-bg-color); background-clip: border-box; border: 5px solid var(--w-topuz); min-width: 10px; min-height: 10px;
+}
+scale > trough > slider:hover { border-width: 4px; min-width: 12px; min-height: 12px; }
+scale > trough > slider:active { border-width: 6px; min-width: 8px; min-height: 8px; }
+progressbar > trough, progressbar > trough > progress { min-height: 4px; border-radius: 2px; }
+/* satırlar: her biri ayrı kart */
+list.boxed-list, list.content.boxed-list { background: none; box-shadow: none; border-radius: 0; }
+list.boxed-list > row {
+  background-color: var(--w-kart); border: 1px solid var(--w-cizgi); border-radius: 4px; margin-bottom: 3px;
+}
+list.boxed-list > row:last-child { margin-bottom: 0; }
+list.boxed-list > row.activatable:hover { background-color: color-mix(in srgb, var(--w-kart) 94%, currentColor); }
+list.boxed-list > row:not(.expander) > box.header { min-height: 58px; }
+list.boxed-list > row box.header > .prefixes { margin-right: 6px; }
+list.boxed-list > row box.header > image, list.boxed-list > row box.header > .prefixes > image { -gtk-icon-size: 20px; }
+row .subtitle { color: var(--w-soluk); font-size: 9pt; }
+row.expander list.nested { background-color: transparent; }
+preferencespage > scrolledwindow > viewport > clamp > box { margin-top: 12px; }
+preferencesgroup > box > box.header:not(.single-line), preferencesgroup .heading { font-weight: 600; }
+.card { border-radius: 6px; }
+/* gezinme listesi: solda vurgu çubuğu */
+.navigation-sidebar > row, sidebar row, .navigation-sidebar row { border-radius: 4px; min-height: 36px; }
+.navigation-sidebar > row:hover { background-color: var(--w-uzer); }
+.navigation-sidebar > row:selected {
+  background-color: var(--w-sec); color: inherit; font-weight: 400;
+  background-image: linear-gradient(var(--accent-bg-color), var(--accent-bg-color));
+  background-size: 3px 16px; background-repeat: no-repeat; background-position: left center;
+}
+.sidebar-pane, .navigation-split-view .sidebar-pane { background-color: var(--window-bg-color); box-shadow: none; border: none; }
+/* menüler, ipuçları */
+popover > contents { box-shadow: 0 0 0 1px var(--w-kenar), 0 8px 16px rgba(0,0,0,0.26); }
+popover.menu > contents { padding: 4px; }
+popover.menu modelbutton, popover.menu contents modelbutton { border-radius: 4px; min-height: 30px; font-weight: 400; }
+popover.menu modelbutton:hover, popover.menu modelbutton:selected { background-color: var(--w-uzer); }
+popover listview > row, popover list > row { border-radius: 4px; }
+tooltip > box, tooltip.background { border-radius: 4px; }
+/* başlık çubuğu: küçük, ince yazı */
+headerbar { min-height: 40px; box-shadow: none; }
+headerbar .title, windowtitle .title { font-weight: 400; font-size: 9.5pt; }
+.win-pencere-adi { font-size: 9.5pt; margin-left: 10px; }
+/* sekmeler: üstü yuvarlak, içeriğe bitişik */
+tabbar .box { background: none; box-shadow: none; }
+tabbar tab { border-radius: 8px 8px 0 0; font-weight: 400; min-height: 30px; }
+tabbar tab:selected { background-color: var(--w-icerik); box-shadow: 0 0 0 1px var(--w-cizgi); }
+tabbar tab:hover:not(:selected) { background-color: var(--w-uzer); }
+.win-sekmeler, .win-sekmeler .box, .win-sekmeler tabbox { background: none; box-shadow: none; padding-top: 0; padding-bottom: 0; }
+.win-sekmeler tab { margin-top: 6px; margin-bottom: 0; min-height: 34px; }
+.win-sekme-kutu { margin-bottom: -6px; }
+/* görünüm değiştirici */
+viewswitcher button.toggle { border-radius: 4px; font-weight: 400; }
+viewswitcher button.toggle:checked { background-color: transparent; box-shadow: inset 0 -3px 0 -0px var(--accent-bg-color); }
+/* kaydırma çubuğu */
+scrollbar > range > trough > slider { min-width: 2px; min-height: 2px; background-color: var(--w-guc); border-radius: 3px; }
+scrollbar.hovering > range > trough > slider { min-width: 6px; min-height: 6px; }
+/* tablolar */
+columnview > header > button, treeview.view > header > button { font-weight: 400; border-radius: 0; }
+columnview.view > listview > row { border-radius: 0; }
+/* iletişim kutuları */
+dialog-host > dialog.alert sheet, dialog.alert sheet { border-radius: 8px; }
+dialog.alert .response-area { background-color: var(--window-bg-color); border-top: 1px solid var(--w-cizgi); padding: 20px; border-spacing: 8px; }
+dialog.alert .response-area > button { border-radius: 4px; padding: 6px 12px; font-weight: 400; }
+.title-1, .title-2, .title-3, .title-4, .heading { font-weight: 600; }
+toast { border-radius: 8px; }
+/* ---- Ayarlar ---- */
+.win-ayar-ust { padding: 4px 16px 10px 16px; border-spacing: 16px; }
+.win-profil { padding: 4px 4px 0 4px; }
+.win-profil-ad { font-weight: 600; font-size: 11.5pt; }
+.win-profil-alt { font-size: 9pt; color: var(--w-soluk); }
+.win-ayar-ust entry { min-height: 32px; }
+.win-ayarlar .navigation-sidebar { padding: 0 10px 10px 10px; }
+.win-ayarlar .navigation-sidebar > separator { background: none; min-height: 0; margin: 0; padding: 0; }
+.win-ayarlar .navigation-sidebar > row image { -gtk-icon-size: 20px; }
+.win-ayarlar .navigation-sidebar > row { margin-bottom: 2px; }
+.win-sayfa-adi { font-size: 21pt; font-weight: 600; margin: 0 12px 6px 12px; }
+.win-ayarlar .content-pane, .win-ayarlar .content-pane toolbarview { background-color: var(--window-bg-color); }
+/* ---- Görev Yöneticisi, Saat ---- */
+.win-yan { padding: 0 2px; }
+.win-gorevyon toolbarview, .win-saat toolbarview { background-color: var(--w-zemin); }
+.win-olcu, .win-olcu > row { padding: 0; margin: 0; border: none; min-height: 0; background: none; }
+.win-icerik { background-color: var(--w-icerik); border-top-left-radius: 8px; box-shadow: 0 0 0 1px var(--w-cizgi); }
+/* ---- Not Defteri, Terminal ---- */
+.win-arac { padding: 3px 6px; background-color: var(--w-icerik); border-bottom: 1px solid var(--w-cizgi); border-spacing: 2px; }
+.win-arac button { min-height: 28px; padding: 2px 10px; box-shadow: none; background-color: transparent; font-weight: 400; }
+.win-arac button:hover { background-color: var(--w-uzer); }
+.win-not textview, .win-not textview text { background-color: var(--w-icerik); }
+.win-terminal headerbar { background-color: var(--w-zemin); }
+.win-arac button.image-button { padding: 2px 6px; }
+/* ---- Hesap Makinesi ---- */
+.win-hesap .display-container, .win-hesap .history-view { background: none; box-shadow: none; border: none; }
+.win-hesap mathdisplay { border: none; }
+.win-hesap .history-entry { border: none; color: var(--w-soluk); }
+.win-hesap .display-container { margin: 0 4px; }
+.win-hesap .sourceview { font-size: 26pt; font-weight: 600; }
+.win-hesap headerbar menubutton button { font-weight: 600; font-size: 12.5pt; background: none; box-shadow: none; }
+.win-hesap .math-buttons { margin: 4px; }
+.win-hesap box.math-buttons, .win-hesap .math-buttons grid.buttons, .win-hesap .math-buttons grid.buttons > grid { border-spacing: 2px; }
+.win-hesap .math-buttons button {
+  border-radius: 4px; font-weight: 400; font-size: 12.5pt; background-color: var(--w-den-b); box-shadow: inset 0 0 0 1px var(--w-cizgi);
+}
+.win-hesap .math-buttons button:hover { background-color: var(--w-den-u); }
+.win-hesap .math-buttons button.number-button { background-color: var(--w-sec); font-weight: 600; }
+.win-hesap .math-buttons button.number-button:hover { background-color: var(--w-den-b); }
+.win-hesap .math-buttons button.suggested-action { background-color: var(--accent-bg-color); color: var(--accent-fg-color); font-size: 16pt; }
+.win-gizli { opacity: 0; }
+/* ---- Dosya Gezgini ---- */
+.win-gezgin, .win-gezgin toolbarview > .top-bar { background-color: var(--w-zemin); }
+.win-adres { background-color: var(--w-icerik); padding: 6px 8px; border-spacing: 4px; }
+.win-gezgin .win-adres { border-top: 1px solid var(--w-cizgi); }
+.win-adres button { min-width: 32px; min-height: 32px; padding: 0; border-radius: 4px; background-color: transparent; box-shadow: none; }
+.win-adres button:hover { background-color: var(--w-uzer); }
+.win-adres .nautilus-pathbar { background-color: var(--w-den); border-radius: 4px; min-height: 32px; box-shadow: inset 0 0 0 1px var(--w-kenar); }
+.win-adres .nautilus-path-button { padding: 0 8px; border-radius: 4px; font-weight: 400; min-height: 26px; }
+.win-gezgin .win-adres .win-ara { min-width: 190px; }
+.win-adres .win-ara { min-width: 90px; padding: 0 10px; background-color: var(--w-den); box-shadow: inset 0 0 0 1px var(--w-kenar); font-weight: 400; color: var(--w-soluk); }
+.win-komutlar { background-color: var(--w-icerik); padding: 4px 8px; border-spacing: 2px; border-top: 1px solid var(--w-cizgi); border-bottom: 1px solid var(--w-cizgi); }
+.win-komutlar button { min-height: 32px; min-width: 32px; padding: 0 6px; border-radius: 4px; font-weight: 400; background-color: transparent; box-shadow: none; }
+.win-komutlar button:hover { background-color: var(--w-uzer); }
+.win-komutlar menubutton > button { padding: 0 10px; }
+.win-ayrac { margin: 6px 6px; background-color: var(--w-kenar); }
+.win-mavi { color: var(--accent-color); }
+.win-ok { -gtk-icon-size: 12px; opacity: 0.7; }
+.win-gezgin .sidebar-pane { border-right: 1px solid var(--w-cizgi); }
+.win-gezgin .nautilus-grid-view gridview > child, .win-gezgin .nautilus-grid-view .nautilus-view-cell { border-radius: 4px; }
+.win-gezgin .nautilus-list-view columnview > listview { border-spacing: 0; }
+.win-gezgin .nautilus-list-view columnview > listview > row { border-radius: 4px; }
