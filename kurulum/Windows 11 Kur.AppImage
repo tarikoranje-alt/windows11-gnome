@@ -1,9 +1,10 @@
 #!/bin/bash
-# Çift tıklanınca kurulum penceresini açar.
+# Çift tıklanınca kurulum penceresini açar. Gerçek bir AppImage değil: Dosyalar uygulaması .sh dosyalarını
+# metin düzenleyicide açıyor, bu uzantıyı ise her GNOME sürümünde doğrudan çalıştırıyor.
 D=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 [ -d "$D/dosyalar" ] && D=$D/dosyalar || D=$D/..
 if python3 -c 'import gi; gi.require_version("Adw", "1"); gi.require_version("Gtk", "4.0")' 2>/dev/null; then
-  setsid -f python3 "$D/kurulum/kur.py" >/dev/null 2>&1 </dev/null      # Dosyalar terminalde açıyor; terminal hemen kapansın
+  setsid -f python3 "$D/kurulum/kur.py" >/dev/null 2>&1 </dev/null
   exit 0
 fi
 # pencere kitaplığı yoksa penceresiz kur, sonucu bildirimle söyle

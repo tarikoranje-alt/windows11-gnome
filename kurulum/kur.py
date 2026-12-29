@@ -59,6 +59,10 @@ def cikti(*k):
         return ''
 
 
+# denenmiş GNOME sürümleri: aynı paket hepsinde çalışır, sürüm farklarını eklenti kendi halleder
+SURUMLER = (48, 49, 50, 51)
+
+
 def gnome():
     m = re.search(r'\d+', cikti('gnome-shell', '--version'))
     return int(m[0]) if m else 0
@@ -139,10 +143,10 @@ class Pencere(Adw.ApplicationWindow):
     def ilk(self):
         kapat = (_('Kapat', 'Close'), self.close, False)
         surum = gnome()
-        if surum != 50:
+        if surum not in SURUMLER:
             return self.sayfa(_('Bu bilgisayara kurulamıyor', "Can't be installed on this computer"),
-                              self.yazi(_(f'Bu görünüm GNOME 50 için yapıldı. Bu bilgisayarda {f"GNOME {surum}" if surum else "GNOME"} {"var" if surum else "bulunamadı"}.',
-                                          f'This look is made for GNOME 50. This computer has {f"GNOME {surum}" if surum else "no GNOME"}.')),
+                              self.yazi(_(f'Bu görünüm GNOME {SURUMLER[0]} ile {SURUMLER[-1]} arasındaki sürümlerde çalışır. Bu bilgisayarda {f"GNOME {surum}" if surum else "GNOME"} {"var" if surum else "bulunamadı"}.',
+                                          f'This look works on GNOME {SURUMLER[0]} to {SURUMLER[-1]}. This computer has {f"GNOME {surum}" if surum else "no GNOME"}.')),
                               dugmeler=[(kapat[0], kapat[1], True)])
         if os.path.exists(os.path.join(KLASOR, 'live/SURUM')):
             return self.sayfa(_('Windows 11 yüklü', 'Windows 11 is installed'),
@@ -233,15 +237,15 @@ class Uygulama(Adw.Application):
         if self.props.active_window:
             return self.props.active_window.present()
         c = Gtk.CssProvider()
-        c.load_from_string(CSS)
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), c, 900)
         self._tema(c)
         Pencere(self).present()
 
     def _tema(self, c):
         def esitle(*_a):
-            c.props.prefers_color_scheme = (Gtk.InterfaceColorScheme.DARK if Adw.StyleManager.get_default().get_dark()
-                                            else Gtk.InterfaceColorScheme.LIGHT)
+            # @media'yı GTK 4.20'den eskisi tanımıyor: koyu bölüm gerekince ayrı eklenir
+            acik, koyu = CSS.split('@media (prefers-color-scheme: dark) {')
+            c.load_from_string(acik + (koyu.rstrip()[:-1] if Adw.StyleManager.get_default().get_dark() else ''))
         Adw.StyleManager.get_default().connect('notify::dark', esitle)
         esitle()
 

@@ -22,7 +22,7 @@ def ekle(z, yol, ad):
 
 
 with zipfile.ZipFile(hedef, 'w') as z:
-    ekle(z, f'{K}/kurulum/Windows 11 Kur', f'{UST}/Windows 11 Kur')
+    ekle(z, f'{K}/kurulum/Windows 11 Kur.AppImage', f'{UST}/Windows 11 Kur.AppImage')
     for x in ('install.sh', 'kaldir.sh', 'kurulum/kur.py', 'core', 'extension'):
         y = f'{K}/{x}'
         if os.path.isfile(y):

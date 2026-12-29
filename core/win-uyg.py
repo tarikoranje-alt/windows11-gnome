@@ -10,7 +10,7 @@ Yalnızca denenmiş dosyalar değiştirilir: asıl dosyanın özeti win-uyg.json
     python3 -I win-uyg.py KLASÖR [gerçek ad] [resim] [tr]
     python3 -I win-uyg.py --kaydet     yüklü sürümlerin özetini "denendi" diye yazar
 """
-import hashlib, json, os, shutil, sys, tempfile
+import ctypes, hashlib, json, os, shutil, sys, tempfile
 import xml.etree.ElementTree as ET
 from gi.repository import Gio, GLib
 
@@ -18,6 +18,19 @@ HEDEF, KISI, RESIM, DIL = (sys.argv[1:] + ['', '', ''])[:4]
 TR = DIL.startswith('tr')
 OZET = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'win-uyg.json')
 D = lambda tr, en: tr if TR else en
+
+
+def surum(kitaplik, islev):
+    try:
+        return getattr(ctypes.CDLL(kitaplik), islev)()
+    except (OSError, AttributeError):
+        return 0
+
+
+# Fedora, Arch, Debian/Ubuntu
+LIBADW = next((y for y in (f'/usr/lib{e}/libadwaita-1.so.0' for e in ('64', '', f'/{os.uname().machine}-linux-gnu')) if os.path.exists(y)), '')
+GTK = surum('libgtk-4.so.1', 'gtk_get_minor_version')
+ADW = surum('libadwaita-1.so.0', 'adw_get_minor_version')
 
 
 def kaynaklar(yol):
@@ -129,7 +142,8 @@ def ayar_pencere(k):
         if x.get('name') == 'placeholder-text' and TR:
             x.text = 'Bir ayar bulun'
             x.attrib.pop('translatable', None)
-    ozellik(giris, 'key-capture-widget', p.get('class'))
+    if GTK >= 22:  # daha eski GTK'da bu özellik yok, pencere boş açılıyor
+        ozellik(giris, 'key-capture-widget', p.get('class'))
     for x in bar.findall('property'):
         if x.get('name') == 'search-mode-enabled':
             bar.remove(x)
@@ -204,6 +218,8 @@ def ayar_sayfa(k):
 # ---------------------------------------------------------------- Görev Yöneticisi, Saat
 def yan_menu(k, stack, genislik=200):
     """AdwViewStack'in yanına Windows'taki gibi soldan gezinme listesi"""
+    if ADW < 9:
+        raise Olmadi('yan menü için libadwaita 1.9 gerekir')
     sar = ust(k, stack)
     sar.remove(stack)
     kutu = X(f'''<object class="GtkBox">
@@ -450,7 +466,7 @@ ISLER = [   # (dosya, kaynak yolu eşleşmesi, işlem)
     ('/usr/bin/nautilus', lambda p: p.endswith('/ui/nautilus-window.ui'), gezgin),
     ('/usr/bin/nautilus', lambda p: p.endswith('/ui/nautilus-toolbar.ui'), gezgin_adres),
     ('/usr/bin/gnome-calculator', lambda p: p.endswith('/math-window.ui'), hesap),
-    ('/usr/lib64/libadwaita-1.so.0', lambda p: p.endswith('/adw-preferences-page.ui'), tercih_sayfasi),
+    (LIBADW, lambda p: p.endswith('/adw-preferences-page.ui'), tercih_sayfasi),
 ]
 
 
@@ -461,8 +477,15 @@ def main():
     except (OSError, ValueError):
         denendi = {}
     if kaydet:
-        json.dump({p: hashlib.sha1(r.lookup_data(p, 0).get_data()).hexdigest() for f, uyar, _ in ISLER if os.path.exists(f)
-                   for r in kaynaklar(f) for p in dosyalar(r) if uyar(p)}, open(OZET, 'w'), indent=0, sort_keys=True)
+        # önceki sürümlerin özetleri kalır: aynı paket birden çok GNOME sürümünde çalışır
+        for f, uyar, _ in ISLER:
+            for r in kaynaklar(f) if os.path.exists(f) else ():
+                for p in filter(uyar, dosyalar(r)):
+                    o, eski = hashlib.sha1(r.lookup_data(p, 0).get_data()).hexdigest(), denendi.get(p, [])
+                    eski = [eski] if isinstance(eski, str) else eski
+                    denendi[p] = eski if o in eski else eski + [o]
+        with open(OZET, 'w') as f:
+            json.dump(denendi, f, indent=0, sort_keys=True)
         return
     os.makedirs(os.path.dirname(HEDEF), exist_ok=True)
     gecici = tempfile.mkdtemp(prefix='uyg-', dir=os.path.dirname(HEDEF))
@@ -477,7 +500,7 @@ def main():
                 continue
             try:
                 veri = res.lookup_data(yol, 0).get_data()
-                if denendi.get(yol) != hashlib.sha1(veri).hexdigest():
+                if hashlib.sha1(veri).hexdigest() not in denendi.get(yol, ()):
                     raise Olmadi('uygulama güncellenmiş, bu sürüm denenmedi')
                 kok = ET.fromstring(veri)
                 kimlik = lambda: {e.get('id') for e in kok.iter() if e.get('id')}

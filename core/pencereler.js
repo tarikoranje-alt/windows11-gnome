@@ -35,6 +35,7 @@ import {Paneller} from './paneller.js';
 import {Gorev, masaustuEkle, masaustuKapat} from './gorev.js';
 import {panoSinifi, PanoDugme} from './pano.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
+import {PACKAGE_VERSION} from 'resource:///org/gnome/shell/misc/config.js';
 
 const AM = Clutter.AnimationMode;
 const CACHE = GLib.build_filenamev([GLib.get_user_cache_dir(), 'win11']);
@@ -42,6 +43,7 @@ const ORIG_FILE = GLib.build_filenamev([CACHE, 'pencereler.json']);
 const SCHEMA_ID = 'org.gnome.shell.extensions.win11';
 const GTK_BEGIN = '/* WINDOWS11-GNOME BAŞLANGIÇ: eklenti kapanınca kendiliğinden silinir */';
 const GTK_END = '/* WINDOWS11-GNOME BİTİŞ */';
+const GNOME = parseInt(PACKAGE_VERSION);
 
 // Kalıcı ayarlar: [şema, anahtar, tür, bizim değerimiz]
 const AYARLAR = [
@@ -127,6 +129,14 @@ headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hov
 }
 `;
 
+// GNOME 48'in GTK'sı @media tanımıyor: koyu renkler o anki duruma göre açık yazılır (değişince setDark yeniler)
+function medya(css) {
+    if (GNOME >= 49)
+        return css;
+    const koyu = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).get_string('color-scheme') === 'prefer-dark';
+    return css.replace(/^@media \(prefers-color-scheme: dark\) \{\n([\s\S]*?)^\}\n/gm, (m, ic) => koyu ? ic : '');
+}
+
 // Windows 10: köşesiz, daha düz renkler
 function surumCss(css) {
     if (!mod.on)
@@ -178,7 +188,7 @@ function setValue(settings, key, type, v) {
 
 function gtkFiles() {
     const cfg = GLib.get_user_config_dir();
-    return [[GLib.build_filenamev([cfg, 'gtk-4.0', 'gtk.css']), surumCss(gtk4Css() + uygCss())],
+    return [[GLib.build_filenamev([cfg, 'gtk-4.0', 'gtk.css']), surumCss(medya(gtk4Css() + uygCss()))],
         [GLib.build_filenamev([cfg, 'gtk-3.0', 'gtk.css']), surumCss(gtk3Css())]];
 }
 
@@ -227,6 +237,10 @@ function applySettings() {
         if (!sameValue(getValue(s, key, type), ours))
             setValue(s, key, type, ours);
     }
+    gtkYaz();
+}
+
+function gtkYaz() {
     for (const [path, css] of gtkFiles()) {
         GLib.mkdir_with_parents(GLib.path_get_dirname(path), 0o755);
         const old = stripBlock(readText(path) ?? '');
@@ -348,8 +362,16 @@ class Modal {
             const alt = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
             if (alt && alt !== this.root && this.root.contains(alt))
                 return Clutter.EVENT_PROPAGATE;
-            this.close();
-            this._disari?.(x, y, ev.get_button());
+            // Basış bitmeden kapatma: GNOME 51 aynı basışı alttaki düğmeye de verip sürükleme başlatıyor
+            const dugme = ev.get_button();
+            this._kapatId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                this._kapatId = 0;
+                if (this.isOpen) {
+                    this.close();
+                    this._disari?.(x, y, dugme);
+                }
+                return GLib.SOURCE_REMOVE;
+            });
             return Clutter.EVENT_STOP;
         });
         this.root.connect('key-press-event', (a, ev) => this._key(ev));
@@ -411,6 +433,9 @@ class Modal {
     }
 
     destroy() {
+        if (this._kapatId)
+            GLib.source_remove(this._kapatId);
+        this._kapatId = 0;
         if (this._grab)
             Main.popModal(this._grab);
         this._grab = null;
@@ -1171,8 +1196,12 @@ function placeWindow(w, z) {
     const wa = Main.layoutManager.getWorkAreaForMonitor(w.get_monitor());
     if (w.is_fullscreen())
         w.unmake_fullscreen();
-    if (w.get_maximize_flags())
-        w.unmaximize();
+    if (w.get_maximize_flags) {
+        if (w.get_maximize_flags())
+            w.unmaximize();
+    } else if (w.get_maximized()) { // GNOME 48
+        w.unmaximize(Meta.MaximizeFlags.BOTH);
+    }
     const x = Math.round(wa.x + z[0] * wa.width), y = Math.round(wa.y + z[1] * wa.height);
     const ww = Math.round(z[2] * wa.width), hh = Math.round(z[3] * wa.height);
     // büyütmeden çıkış animasyonu bitince yerine otursun
@@ -1195,7 +1224,7 @@ class TaskButton {
         this._icon.set_pivot_point(0.5, 0.5);
         this._icon.x_align = Clutter.ActorAlign.CENTER;
         v.add_child(this._icon);
-        this._dot = new St.Widget({style_class: 'win-task-dot', width: 0, x_align: Clutter.ActorAlign.CENTER});
+        this._dot = new St.Widget({style_class: 'win-task-dot', width: 1, opacity: 0, x_align: Clutter.ActorAlign.CENTER});
         v.add_child(this._dot);
         this.actor.set_child(v);
         suruklenir(this.actor, app);
@@ -1256,7 +1285,8 @@ class TaskButton {
             return;
         this._cizgiW = w;
         this._dot.remove_all_transitions();
-        this._dot.ease({width: w, duration: 220, mode: AM.EASE_OUT_QUINT});
+        // genişlik hiç 0 olmaz: GNOME 48 yuvarlak köşeli 0 genişliği çizerken çöküyor
+        this._dot.ease({width: w || 1, opacity: w ? 255 : 0, duration: 220, mode: AM.EASE_OUT_QUINT});
     }
 
     dikkat() {
@@ -1581,7 +1611,9 @@ export class Pencereler {
         const x = sol ? bas : Math.max(bas, Math.min((W - w) / 2, W - sagN - 8 - w));
         this._tutucu.set_width(sol ? Math.round(w) + 6 : 0);
         this.seritX = x;
-        this._serit.set_position(Math.round(x - this._tutucu.get_allocation_box().x1), 0);
+        // ilk yerleşimden önce kutu geçersiz sayı döner; GNOME 48 onu çizmeye kalkınca çöküyor
+        const tx = this._tutucu.get_allocation_box().x1;
+        this._serit.set_position(Math.round(x - (Number.isFinite(tx) ? tx : 0)), 0);
         for (const b of this._buttons.values())
             b.update();
     }
@@ -1741,6 +1773,8 @@ export class Pencereler {
             this._panelBlur.brightness = dark ? 0.75 : 1;
         if (this._startBlur)
             this._startBlur.brightness = dark ? 0.7 : 1;
+        if (GNOME < 49)
+            gtkYaz();
     }
 
     _tick() {

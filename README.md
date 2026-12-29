@@ -31,12 +31,12 @@ Light and dark follow the Dark Style button in Quick Settings. If you pick your 
 **[Download Windows11-Kurulum.zip](https://github.com/tarikoranje-alt/windows11-gnome/releases/latest/download/Windows11-Kurulum.zip)**
 
 1. Double-click the downloaded file to extract it.
-2. Double-click **Windows 11 Kur** in the folder and choose **Install now**.
+2. Double-click **Windows 11 Kur.AppImage** in the folder and choose **Install now**.
 3. Log out and back in once.
 
 ![Installer](ekran/kurulum.jpg)
 
-It needs GNOME 50 and does not ask for an administrator password. Open the same window again to update or remove it; removing brings your old settings back.
+It works on GNOME 48, 49, 50 and 51: the same file fits all of them, and the installer checks your version by itself. It does not ask for an administrator password. Open the same window again to update or remove it; removing brings your old settings back.
 
 From a terminal, `./install.sh` installs and `./kaldir.sh` removes.
 
@@ -44,7 +44,8 @@ From a terminal, `./install.sh` installs and `./kaldir.sh` removes.
 
 - The interface text is mostly in Turkish.
 - The app layouts replace interface files only when they exactly match a version the extension knows. After an app update with a changed file, that app simply shows its normal layout with Windows 11 colours.
-- Developed and tested on Fedora with GNOME 50.
+- Developed on Fedora with GNOME 50. Also tested with the Fedora builds of GNOME 48, 49 and 51 (in containers).
+- On GNOME 48 and 49 a few apps, such as System Monitor, keep their own layout and only get the Windows colours.
 
 ## Files
 

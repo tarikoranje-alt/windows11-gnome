@@ -385,7 +385,7 @@ export class Masaustu {
             return Clutter.EVENT_STOP;
         }
         const now = GLib.get_monotonic_time() / 1000;
-        const cift = !ctrl && !shift && this._son === it.key && now - this._sonZaman < Clutter.Settings.get_default().double_click_time;
+        const cift = !ctrl && !shift && this._son === it.key && now - this._sonZaman < new Gio.Settings({schema_id: 'org.gnome.desktop.peripherals.mouse'}).get_int('double-click');
         this._son = cift ? null : it.key;
         this._sonZaman = now;
         if (cift) {

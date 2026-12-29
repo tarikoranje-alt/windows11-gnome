@@ -11,7 +11,9 @@ const HEDEF = GLib.build_filenamev([GLib.get_user_cache_dir(), 'win11', 'uyg']);
 const BIZIM = `/org/gnome=${HEDEF}/org/gnome`;
 // güncellenirse düzen dosyaları yeniden üretilir (win-uyg.py denenmemiş sürüme dokunmaz)
 const IZLENEN = ['/usr/bin/gnome-control-center', '/usr/bin/gnome-system-monitor', '/usr/bin/gnome-clocks',
-    '/usr/bin/gnome-text-editor', '/usr/bin/ptyxis', '/usr/bin/gnome-calculator', '/usr/bin/nautilus', '/usr/lib64/libadwaita-1.so.0'];
+    '/usr/bin/gnome-text-editor', '/usr/bin/ptyxis', '/usr/bin/gnome-calculator', '/usr/bin/nautilus',
+    ...['64', '', '/x86_64-linux-gnu', '/aarch64-linux-gnu'].map(e => `/usr/lib${e}/libadwaita-1.so.0`)
+        .filter(y => GLib.file_test(y, GLib.FileTest.EXISTS)).slice(0, 1)];
 
 function cagir(ad, yol, arayuz, islev, arg) {
     Gio.DBus.session.call(ad, yol, arayuz, islev, arg, null, Gio.DBusCallFlags.NONE, -1, null, (c, r) => {

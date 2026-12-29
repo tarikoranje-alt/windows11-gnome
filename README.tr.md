@@ -31,19 +31,20 @@ Açık ve koyu görünüm Hızlı Ayarlar'daki Koyu Biçem düğmesini izler. Ke
 **[Windows11-Kurulum.zip dosyasını indir](https://github.com/tarikoranje-alt/windows11-gnome/releases/latest/download/Windows11-Kurulum.zip)**
 
 1. İnen dosyaya çift tıkla, klasör çıkar.
-2. Klasördeki **Windows 11 Kur** dosyasına çift tıkla, **Şimdi kur** de.
+2. Klasördeki **Windows 11 Kur.AppImage** dosyasına çift tıkla, **Şimdi kur** de.
 3. Oturumu bir kez kapatıp aç.
 
 ![Kurulum penceresi](ekran/kurulum.jpg)
 
-GNOME 50 gerekir, yönetici şifresi istemez. Güncellemek ya da kaldırmak için aynı pencereyi yeniden aç; kaldırınca eski ayarların geri gelir.
+GNOME 48, 49, 50 ve 51'de çalışır: dosya hepsi için aynıdır, sürümünü kurucu kendi bulur. Yönetici şifresi istemez. Güncellemek ya da kaldırmak için aynı pencereyi yeniden aç; kaldırınca eski ayarların geri gelir.
 
 Terminalden kurmak için `./install.sh`, kaldırmak için `./kaldir.sh`.
 
 ## Bilmekte yarar var
 
 - Uygulama düzenleri yalnızca tanınan sürümlerin arayüz dosyalarını değiştirir. Bir uygulama güncellenip dosyası değişirse o uygulama kendi düzeninde, Windows 11 renkleriyle açılır.
-- Fedora ve GNOME 50 üzerinde yapıldı ve denendi.
+- Fedora ve GNOME 50 üzerinde yapıldı. Fedora'nın GNOME 48, 49 ve 51 sürümleriyle de (kapsayıcı içinde) denendi.
+- GNOME 48 ve 49'da Sistem İzleyicisi gibi birkaç uygulama kendi düzeninde kalır, yalnızca Windows renklerini alır.
 
 ## Dosyalar
 

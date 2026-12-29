@@ -1,79 +1,361 @@
 {
-"/org/gnome/Adwaita/ui/adw-preferences-page.ui": "93fee6b935f386d3c813b5658e09f1118f11ed72",
-"/org/gnome/Ptyxis/ptyxis-window.ui": "82f51c53826c9671c15f384069c422a382abfbf3",
-"/org/gnome/Settings/gtk/cc-panel.ui": "31b142eb13abf7fe697e99baa41c79a463ff0852",
-"/org/gnome/Settings/gtk/cc-window.ui": "a467c02911873033c4366452924eb104c5cdfa17",
-"/org/gnome/TextEditor/ui/editor-window.ui": "333d4cf989493cf3b42e3632dab7bf5c253843ca",
-"/org/gnome/calculator/math-window.ui": "897aab9b6765b92c7e373c6181f45b4755e83367",
-"/org/gnome/clocks/ui/window.ui": "a6e86f99e625cf83c2c185656af96f279ef68acc",
-"/org/gnome/control-center/applications/cc-applications-panel.ui": "f542601d6ef1ba7f148dddfaddac3de09d4d2292",
-"/org/gnome/control-center/applications/cc-default-apps-page.ui": "8234a13d8b31e21ba4b5eb87edd13f4816a19be1",
-"/org/gnome/control-center/background/cc-background-panel.ui": "73d423d92c05822bfaf5e229461ee4f45759c7a9",
-"/org/gnome/control-center/bluetooth/cc-bluetooth-panel.ui": "442fb5c96e7f44bb648c2d69b3c99905a385ec81",
-"/org/gnome/control-center/color/cc-color-panel.ui": "ee06c5bef3ab387a3392f4da20f1763648a5078f",
-"/org/gnome/control-center/display/cc-display-panel.ui": "93003fd149c369692f9a71e8936c75335ee1cdae",
-"/org/gnome/control-center/display/cc-night-light-page.ui": "e096600d7a525b14ba13511852aa244366d59f3a",
-"/org/gnome/control-center/keyboard/cc-keyboard-panel.ui": "b745144088983184aa5786f44d7d51b648e3935b",
-"/org/gnome/control-center/keyboard/cc-xkb-modifier-page.ui": "852d0fcf61a02bc86d5269b26d89f9137fea16f3",
-"/org/gnome/control-center/mouse/cc-mouse-panel.ui": "6df2bb472a8db0b36727dab590b175554d68e044",
-"/org/gnome/control-center/multitasking/cc-multitasking-panel.ui": "ac297f3e6e6ae18e5b8c2f760485aff66df44e0a",
-"/org/gnome/control-center/network/8021x-security-page.ui": "fa6779a493c4196854532cb54a5020a247f6b39e",
-"/org/gnome/control-center/network/bluetooth-page.ui": "01dadb7a6b4a86965a4ad0fa69fe17d06a14f585",
-"/org/gnome/control-center/network/cc-net-proxy-page.ui": "8d8ab45d021a0eb7dcf8f772f569d2c6ca928244",
-"/org/gnome/control-center/network/cc-network-panel.ui": "e7b809738643f944541f0d936723e3d95ca20f04",
-"/org/gnome/control-center/network/cc-wifi-panel.ui": "fa7473c9227fba078cdcf93d8450bbce6e935997",
-"/org/gnome/control-center/network/details-page.ui": "a55b18331265c920220dde55f3edb16886e4ce47",
-"/org/gnome/control-center/network/ethernet-page.ui": "3f2218a214dd430ec0f34cfa37504f3e3ea5fdf2",
-"/org/gnome/control-center/network/ip4-page.ui": "149a558ac4fd78137f61dd8f38aa2163659abf2b",
-"/org/gnome/control-center/network/ip6-page.ui": "3cc0756d26e30db88aa5dd6ccff4289145cdb3bc",
-"/org/gnome/control-center/network/security-page.ui": "5a2b595d084714931dbbd396ca5d1883a9c4a0f0",
-"/org/gnome/control-center/network/vpn-page.ui": "e09b84831fac03d355f5951630f2cb12b2d35bdc",
-"/org/gnome/control-center/network/wifi-page.ui": "8c0cabe7bb4376cb7b7c0470487f6f1a476a85df",
-"/org/gnome/control-center/network/wireguard-page.ui": "a288eb6968ec485a03b74be4e41ce461c26debfd",
-"/org/gnome/control-center/notifications/cc-app-notifications-page.ui": "285ee2a85a55b162419791e3ede571f5411b4c92",
-"/org/gnome/control-center/notifications/cc-notifications-panel.ui": "f145dd7971e0e7966f899b99aac910e96ef2a71b",
-"/org/gnome/control-center/online-accounts/cc-online-accounts-panel.ui": "978e289d31ffd93a39171ff2e0716707fd0991aa",
-"/org/gnome/control-center/power/cc-power-panel.ui": "66bad13d8b2e782ed08f936cfa43ce221991eb9c",
-"/org/gnome/control-center/printers/cc-printers-panel.ui": "0e33fc855412eed5011c38476c48b11d698682d9",
-"/org/gnome/control-center/privacy/bolt/cc-bolt-page.ui": "6bbff2acb0b7d1d7ac885206b7ec205ee92a3174",
-"/org/gnome/control-center/privacy/camera/cc-camera-page.ui": "04797e044fc6f4e123892bbe8219aaba9253db67",
-"/org/gnome/control-center/privacy/cc-privacy-panel.ui": "8b811e173bbbc7dd72598787dd82da7aeb08f785",
-"/org/gnome/control-center/privacy/diagnostics/cc-diagnostics-page.ui": "f700792f35cdf922bd799b237f62bbce972b49b7",
-"/org/gnome/control-center/privacy/firmware-security/cc-firmware-security-page.ui": "dfa7e824e5015d655f3206c306cc94ec49327087",
-"/org/gnome/control-center/privacy/location/cc-location-page.ui": "063141c41e0b1815301b4157cb1dcac37263cc46",
-"/org/gnome/control-center/privacy/screen/cc-screen-page.ui": "80120113111fb85b900a1bddea8973f301c11b65",
-"/org/gnome/control-center/privacy/usage/cc-usage-page.ui": "de2054149adc7cd199e4fcddfe69dc020fc78053",
-"/org/gnome/control-center/search/cc-search-locations-page.ui": "8b1e77f09d5bda571f6ab59fb8d99cd1c1bd6d08",
-"/org/gnome/control-center/search/cc-search-panel.ui": "13699bc3e06b22fba52f62d3ca84a970a3b29e23",
-"/org/gnome/control-center/sharing/cc-sharing-panel.ui": "7a89b6393893ca54d69fba00f746f3c98914e41c",
-"/org/gnome/control-center/sound/cc-alert-chooser-page.ui": "0ff3d8b63bbddda9b3173b9cf632a65eeed9b31a",
-"/org/gnome/control-center/sound/cc-sound-panel.ui": "9ce8569abbb58d2e9279e824c73b18b48b7872f3",
-"/org/gnome/control-center/sound/cc-volume-levels-page.ui": "dd75b79516db18626b2bee9f5627ddacb28bcac0",
-"/org/gnome/control-center/system/about/cc-about-page.ui": "6ad11212cb16a8c2b23ecf31956a6eaa12c89557",
-"/org/gnome/control-center/system/cc-system-panel.ui": "2be8556b8ccacb04ed7961c48721f8e24bb2b962",
-"/org/gnome/control-center/system/datetime/cc-datetime-page.ui": "46ec479c14e98bae21d79324e903f213c344f579",
-"/org/gnome/control-center/system/region/cc-region-page.ui": "144ea6cc5d273e75e89791b1c04ca01fd102da5c",
-"/org/gnome/control-center/system/remote-desktop/cc-desktop-sharing-page.ui": "da65b52f1510e521bf8e735f811ad81ce445ec67",
-"/org/gnome/control-center/system/remote-desktop/cc-remote-desktop-page.ui": "f57a54a46cf177282c2865a888fe33e4bfad56ff",
-"/org/gnome/control-center/system/remote-desktop/cc-remote-login-page.ui": "4c8ed9e549e0d563e58f4488157cfe6fbd32e1b9",
-"/org/gnome/control-center/system/secure-shell/cc-secure-shell-page.ui": "51c67b83e3b05c6c0c8d0b725525e6ca70d58a33",
-"/org/gnome/control-center/system/users/cc-user-page.ui": "3664e5b1c872808f8efbcee66c563a090005f131",
-"/org/gnome/control-center/system/users/cc-users-page.ui": "12483ae85fec4b57bdcb57e4e6e7284be272e8a3",
-"/org/gnome/control-center/universal-access/cc-cursor-size-page.ui": "cb9a145e7e18b67d2a4c5e00c00046e3d590f5b8",
-"/org/gnome/control-center/universal-access/cc-ua-hearing-page.ui": "f43072384af7a59c0793c6f966ca5f3a2d8bdb42",
-"/org/gnome/control-center/universal-access/cc-ua-mouse-page.ui": "55e3f88fb7dfae57b59b296d89b7c035046f6af7",
-"/org/gnome/control-center/universal-access/cc-ua-panel.ui": "ec53d51bab77680bdaaa248d8da5492800f7fbad",
-"/org/gnome/control-center/universal-access/cc-ua-seeing-page.ui": "8701e4864ea197004219054286925027fd57c77f",
-"/org/gnome/control-center/universal-access/cc-ua-typing-page.ui": "c70dbccf88ad45a934298078f933626b92cbdbd8",
-"/org/gnome/control-center/universal-access/cc-ua-zoom-page.ui": "34d66032e2720b4859e20414cc8e845d2ea0586d",
-"/org/gnome/control-center/wacom/cc-wacom-ekr-page.ui": "2678cae81a6fe18e2a4f6d8f2da6aea1669e4d65",
-"/org/gnome/control-center/wacom/cc-wacom-page.ui": "b366a86a9a62134238494811e9054ab56e837e42",
-"/org/gnome/control-center/wacom/cc-wacom-panel.ui": "b11e029cdf910c5807c67afae07baa926f5c3fa5",
-"/org/gnome/control-center/wacom/cc-wacom-stylus-page.ui": "7be309211c5d84fa18dbd9ad5003cf23cd6a62fc",
-"/org/gnome/control-center/wellbeing/cc-wellbeing-panel.ui": "1a35be4bdafc29264eb5e77aa8a0a2664b9d86c1",
-"/org/gnome/control-center/wwan/cc-wwan-device-page.ui": "5aa92810c0561c35af23c109937f25a13cd76dea",
-"/org/gnome/control-center/wwan/cc-wwan-panel.ui": "bcd2840da637744d3dae9a3d162babd11a4f6e33",
-"/org/gnome/gnome-system-monitor/data/interface.ui": "b574982add0af42954cc9df81ff932e551c7c794",
-"/org/gnome/nautilus/ui/nautilus-toolbar.ui": "05328da02300d77244719036856c2252411582c9",
-"/org/gnome/nautilus/ui/nautilus-window.ui": "0edcd7cfae004e6d188cedf7b92e34640d83dae1"
+"/org/gnome/Adwaita/ui/adw-preferences-page.ui": [
+"93fee6b935f386d3c813b5658e09f1118f11ed72",
+"b32a008fa258b6bc29040ed24e9b656626f6b3db"
+],
+"/org/gnome/Ptyxis/ptyxis-window.ui": [
+"82f51c53826c9671c15f384069c422a382abfbf3",
+"c5e78667c4b179e13609bc043f1d5b69385c287a",
+"eca5fc3e406f96bf24746ad364683fded2a7c968"
+],
+"/org/gnome/Settings/gtk/cc-panel.ui": [
+"31b142eb13abf7fe697e99baa41c79a463ff0852",
+"da2cacdd32ec9d159871c651e8379cc127d61f0c",
+"eca9bc8b05160f0ec8383b6477ed3b4c95e09dd5"
+],
+"/org/gnome/Settings/gtk/cc-window.ui": [
+"a467c02911873033c4366452924eb104c5cdfa17",
+"13f4df197c35947eccee71ce01f8dde780a25439",
+"a314502badae7afda8680df0d5fb212662932749"
+],
+"/org/gnome/TextEditor/ui/editor-window.ui": [
+"333d4cf989493cf3b42e3632dab7bf5c253843ca",
+"0b7a2d35c2581a62e7fa8c48cebd8d6f8f6c4094"
+],
+"/org/gnome/calculator/math-window.ui": [
+"897aab9b6765b92c7e373c6181f45b4755e83367",
+"b8cad4b9ea7b7472d0e65e6f121abb1427c94b04",
+"9a7fc8489c4379da0984e3b807f3d1f6bd7a2bb6"
+],
+"/org/gnome/clocks/ui/window.ui": [
+"a6e86f99e625cf83c2c185656af96f279ef68acc"
+],
+"/org/gnome/control-center/applications/cc-applications-panel.ui": [
+"f542601d6ef1ba7f148dddfaddac3de09d4d2292",
+"bcc11cbf5f02e8dca43a974aaaa113954937abe5",
+"a5eb037fc6e1096818ea478ad2fed150cf6ed6bb",
+"14df06bb2b7d40fb8b26502933203acc7d63f458"
+],
+"/org/gnome/control-center/applications/cc-default-apps-page.ui": [
+"8234a13d8b31e21ba4b5eb87edd13f4816a19be1",
+"175e965b56c24a009cb14d5e69b4b9634f88370f",
+"e2b4a11ae59114883fff50f83d1ffd4612b327cb"
+],
+"/org/gnome/control-center/background/cc-background-panel.ui": [
+"73d423d92c05822bfaf5e229461ee4f45759c7a9",
+"1c59b962cdeb6958c1c592a5c6b6e018c6b0f334"
+],
+"/org/gnome/control-center/bluetooth/cc-bluetooth-panel.ui": [
+"442fb5c96e7f44bb648c2d69b3c99905a385ec81",
+"3162f492d51b149728368194f95ef23d19123aed"
+],
+"/org/gnome/control-center/color/cc-color-panel.ui": [
+"ee06c5bef3ab387a3392f4da20f1763648a5078f",
+"73852d83a9cae66b5f91fe16d7663e630df39ceb"
+],
+"/org/gnome/control-center/display/cc-display-panel.ui": [
+"93003fd149c369692f9a71e8936c75335ee1cdae",
+"84174ee0ba9bfd68df827b2d848edb485c5a1420",
+"8133a6c80e52d1e9edc3f8a79f07664b96e09856"
+],
+"/org/gnome/control-center/display/cc-night-light-page.ui": [
+"e096600d7a525b14ba13511852aa244366d59f3a",
+"acbdc3fb0397cad683782a302f1efe04f870cdd6",
+"4ae68ddf302d53e33b63c342c5ef3d9e6b1bacd6"
+],
+"/org/gnome/control-center/keyboard/cc-keyboard-panel.ui": [
+"b745144088983184aa5786f44d7d51b648e3935b",
+"56388fdaba22ba487c6cb6a602909f42681f3235",
+"95d6b56db3c2468769c453c9476d84aab4735ae9"
+],
+"/org/gnome/control-center/keyboard/cc-keyboard-shortcut-page.ui": [
+"a27e398f7767869f1ea618a371a3efea0a02fdd6"
+],
+"/org/gnome/control-center/keyboard/cc-xkb-modifier-page.ui": [
+"852d0fcf61a02bc86d5269b26d89f9137fea16f3",
+"7dbd362e4f1e6c0f2a27e1e5cdb9e8fb51d33643"
+],
+"/org/gnome/control-center/mouse/cc-mouse-panel.ui": [
+"6df2bb472a8db0b36727dab590b175554d68e044",
+"24e2138915c02de7558b30ebed487791ed2cbc53",
+"c8437ee22a7c47b36dc9a0052042dadc9ecebc15"
+],
+"/org/gnome/control-center/multitasking/cc-multitasking-panel.ui": [
+"ac297f3e6e6ae18e5b8c2f760485aff66df44e0a",
+"432c05acdc2fffe1586eeefdd3c570c7fc1ea09c",
+"c2f868e68cacf9307cceeeeacb896582ba512993"
+],
+"/org/gnome/control-center/network/8021x-security-page.ui": [
+"fa6779a493c4196854532cb54a5020a247f6b39e",
+"7230704f13401e3b5cdc1628c164ce030127abaf"
+],
+"/org/gnome/control-center/network/bluetooth-page.ui": [
+"01dadb7a6b4a86965a4ad0fa69fe17d06a14f585",
+"40ccdc59334cfad804ac7b95185934418eba1e1f"
+],
+"/org/gnome/control-center/network/cc-net-proxy-page.ui": [
+"8d8ab45d021a0eb7dcf8f772f569d2c6ca928244",
+"aeef891260aa2ca1bed08015728bca358dff46f3",
+"fb42cb4fcac58222c09d7561bf69ede45ce9ccaa"
+],
+"/org/gnome/control-center/network/cc-network-panel.ui": [
+"e7b809738643f944541f0d936723e3d95ca20f04",
+"553718568a24fcc06c99affadaf9cbb42cb2a87c",
+"0656cb9b77f8c7f4ed457e3d738e82fc2cf6f53d"
+],
+"/org/gnome/control-center/network/cc-wifi-panel.ui": [
+"fa7473c9227fba078cdcf93d8450bbce6e935997",
+"5b6a8a572986e8ffb3389704effaac72a0b2f5be",
+"f18f1b486fcabe3ec6317d29aca40bdbe7ddcc07"
+],
+"/org/gnome/control-center/network/details-page.ui": [
+"a55b18331265c920220dde55f3edb16886e4ce47",
+"d229e226c5d324f9f6c840ce4352359be239fac5"
+],
+"/org/gnome/control-center/network/ethernet-page.ui": [
+"3f2218a214dd430ec0f34cfa37504f3e3ea5fdf2",
+"88f88e1f4fd5bbdaa1c8b1f00fa71c8fa3e7fa65"
+],
+"/org/gnome/control-center/network/ip4-page.ui": [
+"149a558ac4fd78137f61dd8f38aa2163659abf2b",
+"7fa331569ec829e38f47fb4e2ab3571ae609b467",
+"e3339ccbfe3eb43fdbc1d5f018837eda92e9ce04"
+],
+"/org/gnome/control-center/network/ip6-page.ui": [
+"3cc0756d26e30db88aa5dd6ccff4289145cdb3bc",
+"cda3986a052b9718b13a747c1ab4c0077ecb0747",
+"a0fee5efa90151ab07d8f604dac5b12edac17d44"
+],
+"/org/gnome/control-center/network/security-page.ui": [
+"5a2b595d084714931dbbd396ca5d1883a9c4a0f0",
+"0e3bccb4d44dec3421063436d0aa77caf587e8ae"
+],
+"/org/gnome/control-center/network/vpn-page.ui": [
+"e09b84831fac03d355f5951630f2cb12b2d35bdc",
+"422bc561da9bf6ae6eddd98fdb20e738da0486b2"
+],
+"/org/gnome/control-center/network/wifi-page.ui": [
+"8c0cabe7bb4376cb7b7c0470487f6f1a476a85df",
+"eab50433d7fd8d74f01ddf563a967f093f198aec"
+],
+"/org/gnome/control-center/network/wireguard-page.ui": [
+"a288eb6968ec485a03b74be4e41ce461c26debfd",
+"c5f8cbf3c1123fd9b6b8a6ce89d041798d0948b3"
+],
+"/org/gnome/control-center/notifications/cc-app-notifications-page.ui": [
+"285ee2a85a55b162419791e3ede571f5411b4c92",
+"6d6e3cf497fba7eae98bae7af63a5741e7d1e30b",
+"9adbe7f2a35707a61e947fdd95591d62e768fed9"
+],
+"/org/gnome/control-center/notifications/cc-notifications-panel.ui": [
+"f145dd7971e0e7966f899b99aac910e96ef2a71b",
+"bed60b54617d808d4de4b1ba2d9eba5cf8e738a5",
+"757fe76f17cd3a94c30fce5273fdb87010308ea1"
+],
+"/org/gnome/control-center/online-accounts/cc-online-accounts-panel.ui": [
+"978e289d31ffd93a39171ff2e0716707fd0991aa",
+"e591b317f04b0c246dd3ab5af336e7f965a294e5"
+],
+"/org/gnome/control-center/power/cc-power-panel.ui": [
+"66bad13d8b2e782ed08f936cfa43ce221991eb9c",
+"6d41df789226db2663b484fa01d209cdf399f16f",
+"d931ed4fa7374237dfc00fd9d98736b92048483c"
+],
+"/org/gnome/control-center/printers/cc-printers-panel.ui": [
+"0e33fc855412eed5011c38476c48b11d698682d9",
+"1f46f7bbf36cfdf2e73271254b96b2b0c76775d3",
+"91a61912fc037a27804909a14a9be2175217737f"
+],
+"/org/gnome/control-center/privacy/bolt/cc-bolt-page.ui": [
+"6bbff2acb0b7d1d7ac885206b7ec205ee92a3174",
+"eda57f1dffb396f6ab671fa6e492c51cde4f3b98"
+],
+"/org/gnome/control-center/privacy/camera/cc-camera-page.ui": [
+"04797e044fc6f4e123892bbe8219aaba9253db67",
+"21195ff744000a8096cbb0d3335e322a3c23ef3c"
+],
+"/org/gnome/control-center/privacy/cc-privacy-panel.ui": [
+"8b811e173bbbc7dd72598787dd82da7aeb08f785",
+"4c3530a08a3e79b1e42f16ecc61f58cc177c31cd",
+"7440f2849a985605fc2fd84a2c817d59741a078d"
+],
+"/org/gnome/control-center/privacy/diagnostics/cc-diagnostics-page.ui": [
+"f700792f35cdf922bd799b237f62bbce972b49b7",
+"7d52b918972eff939eac380d7505e0043cf09f81"
+],
+"/org/gnome/control-center/privacy/firmware-security/cc-firmware-security-page.ui": [
+"dfa7e824e5015d655f3206c306cc94ec49327087",
+"b552277e2db9fa0eeb2b333f38cfcece61158f44"
+],
+"/org/gnome/control-center/privacy/location/cc-location-page.ui": [
+"063141c41e0b1815301b4157cb1dcac37263cc46",
+"9f85503b70969c0642deb20ef7d7b56799720eaf"
+],
+"/org/gnome/control-center/privacy/screen/cc-screen-page.ui": [
+"80120113111fb85b900a1bddea8973f301c11b65",
+"efc145c2d323804233cb9d5453448e5d38b93551"
+],
+"/org/gnome/control-center/privacy/usage/cc-usage-page.ui": [
+"de2054149adc7cd199e4fcddfe69dc020fc78053",
+"28544088dab4727bc72e195570a913b6e91e1a59"
+],
+"/org/gnome/control-center/search/cc-search-locations-page.ui": [
+"8b1e77f09d5bda571f6ab59fb8d99cd1c1bd6d08",
+"9005b6bc39bb204e364c5f67f3524d594345f242"
+],
+"/org/gnome/control-center/search/cc-search-panel.ui": [
+"13699bc3e06b22fba52f62d3ca84a970a3b29e23",
+"26e04669e8d70037bcc0e377dea0b77211c2e7de",
+"c4b6bcc99841e639a557081fb46f3ae969b6c75d"
+],
+"/org/gnome/control-center/sharing/cc-sharing-panel.ui": [
+"7a89b6393893ca54d69fba00f746f3c98914e41c",
+"528bb92d18fdaf4080933664682599ff7f08ed2a",
+"147879b69dd119401ecbe01f7255226abdeb4ef1"
+],
+"/org/gnome/control-center/sound/cc-alert-chooser-page.ui": [
+"0ff3d8b63bbddda9b3173b9cf632a65eeed9b31a",
+"7dfc86ebe2cf8776c3181368582798af232f2806"
+],
+"/org/gnome/control-center/sound/cc-sound-panel.ui": [
+"9ce8569abbb58d2e9279e824c73b18b48b7872f3",
+"1c1723d28fab4a423a9bbbb402a201f86303b4a1",
+"967667db77958a635d7ae32885380e2e7776a66f"
+],
+"/org/gnome/control-center/sound/cc-volume-levels-page.ui": [
+"dd75b79516db18626b2bee9f5627ddacb28bcac0",
+"1c8c95b5e9f45e1a41b88d4af5156aa2ff0559d9",
+"050a2bd617502dcd0873753599f06d3e6e1a324f"
+],
+"/org/gnome/control-center/system/about/cc-about-page.ui": [
+"6ad11212cb16a8c2b23ecf31956a6eaa12c89557",
+"460bdd3dd171bb43f788ea8e28554f428ee377c4",
+"4b31f603ce59de8f149806e269137b803f88f183"
+],
+"/org/gnome/control-center/system/cc-system-panel.ui": [
+"2be8556b8ccacb04ed7961c48721f8e24bb2b962",
+"ebb7153f24a314e184aa62957b8ca26a70236d26",
+"39d187b37da125e07c49dddbd1731af2b9d26080"
+],
+"/org/gnome/control-center/system/datetime/cc-datetime-page.ui": [
+"46ec479c14e98bae21d79324e903f213c344f579",
+"c020534888f9a483e03dc50ba4cdc18091646486",
+"8fa2dfb617020f1e81000ce70188bcc03d184e1a",
+"f2b9f2d50c341383db54913d92cfaf1a4f87b66a"
+],
+"/org/gnome/control-center/system/region/cc-region-page.ui": [
+"144ea6cc5d273e75e89791b1c04ca01fd102da5c",
+"9aa018926cbec47ba9849398a442780ec542f6f0",
+"d42ac05d4c73bf50325fbf62ae5c13f11cc4edbe"
+],
+"/org/gnome/control-center/system/remote-desktop/cc-desktop-sharing-page.ui": [
+"da65b52f1510e521bf8e735f811ad81ce445ec67",
+"25dc6169d95f426438dc77c512623330c10e2314",
+"49593de7b9e1a779e9113a93a3dfd0227082c3a9",
+"c0644900a3adc5465079ee9b153a07d5f5a9b88b"
+],
+"/org/gnome/control-center/system/remote-desktop/cc-remote-desktop-page.ui": [
+"f57a54a46cf177282c2865a888fe33e4bfad56ff",
+"32c86cbbe5a20c997aaaea4954f4832f2dfed248"
+],
+"/org/gnome/control-center/system/remote-desktop/cc-remote-login-page.ui": [
+"4c8ed9e549e0d563e58f4488157cfe6fbd32e1b9",
+"7f41d4872e4fb7084c54d06ff0065720ae635032",
+"98eaceac4ee231263617b70fe1a42ae2d68aedb2",
+"fcb668650550370baeaaf7156679db53532506ab"
+],
+"/org/gnome/control-center/system/secure-shell/cc-secure-shell-page.ui": [
+"51c67b83e3b05c6c0c8d0b725525e6ca70d58a33",
+"a3917825cfea9603b6fd559e8801714e87f770e0"
+],
+"/org/gnome/control-center/system/users/cc-user-page.ui": [
+"3664e5b1c872808f8efbcee66c563a090005f131",
+"959fe85cdf43ba746ae57b1ce59103a526d969f3",
+"eec96e4ff334486489c4ae90a39fadf00a70489a"
+],
+"/org/gnome/control-center/system/users/cc-users-page.ui": [
+"12483ae85fec4b57bdcb57e4e6e7284be272e8a3",
+"820944b323d484158d2728fa26f9cd921635552d",
+"d0824e04299e50d778ee1aaf3a703ab9e46eb472"
+],
+"/org/gnome/control-center/universal-access/cc-cursor-size-page.ui": [
+"cb9a145e7e18b67d2a4c5e00c00046e3d590f5b8",
+"a0602e1f41b115368135f950d8ebf12ce2262830"
+],
+"/org/gnome/control-center/universal-access/cc-ua-hearing-page.ui": [
+"f43072384af7a59c0793c6f966ca5f3a2d8bdb42",
+"5a459ec1f7d86ed83aadf0b39fa595062588e8fa"
+],
+"/org/gnome/control-center/universal-access/cc-ua-mouse-page.ui": [
+"55e3f88fb7dfae57b59b296d89b7c035046f6af7",
+"6bb15e991bfa58184286ffd9f91fe7f5ac11cc87"
+],
+"/org/gnome/control-center/universal-access/cc-ua-panel.ui": [
+"ec53d51bab77680bdaaa248d8da5492800f7fbad",
+"2d8cbad37c0b4bd658d34f5314ffc8287227b160",
+"44234a04ede75cb9e1b8414c5f392dd8559eedce"
+],
+"/org/gnome/control-center/universal-access/cc-ua-seeing-page.ui": [
+"8701e4864ea197004219054286925027fd57c77f",
+"9d265c4582841e859b06b5ff0bc32db82b461aca",
+"feba1d982076d3cd47598860586af1e1ae23dc6d",
+"b35cd3ea0ea0a444fb92849c78213bc8d10dc19e"
+],
+"/org/gnome/control-center/universal-access/cc-ua-typing-page.ui": [
+"c70dbccf88ad45a934298078f933626b92cbdbd8",
+"ab408be1f188b162ef464d5dbc776d0f74694760"
+],
+"/org/gnome/control-center/universal-access/cc-ua-zoom-page.ui": [
+"34d66032e2720b4859e20414cc8e845d2ea0586d",
+"cb6356cb8ef9e74aa5287c57c4ad31d62b065791",
+"ad832765368551a7eaeec93ec99b1e57a50424f0"
+],
+"/org/gnome/control-center/wacom/cc-wacom-ekr-page.ui": [
+"2678cae81a6fe18e2a4f6d8f2da6aea1669e4d65",
+"e68cdb47e633c11a5d74985df560ab18d2a49382"
+],
+"/org/gnome/control-center/wacom/cc-wacom-page.ui": [
+"b366a86a9a62134238494811e9054ab56e837e42",
+"dd28faeaa230632748bf6292ca2993c3758e3f4a",
+"c0b041170aafaf0895c033c47b1c680e0dbab185"
+],
+"/org/gnome/control-center/wacom/cc-wacom-panel.ui": [
+"b11e029cdf910c5807c67afae07baa926f5c3fa5",
+"72bc2f000d6e11b34d8748b08e611874e554ecb9"
+],
+"/org/gnome/control-center/wacom/cc-wacom-stylus-page.ui": [
+"7be309211c5d84fa18dbd9ad5003cf23cd6a62fc",
+"c40e2b57241b5056fb7bfd8fdbbc02f17aaf52b3"
+],
+"/org/gnome/control-center/wellbeing/cc-wellbeing-panel.ui": [
+"1a35be4bdafc29264eb5e77aa8a0a2664b9d86c1",
+"93615f578d0c3122d04fd087fff27b1f54b281e9",
+"85be2a6684cd9ba2542450e1e95a1ec8289e9c91"
+],
+"/org/gnome/control-center/wwan/cc-wwan-device-page.ui": [
+"5aa92810c0561c35af23c109937f25a13cd76dea",
+"6d887735851e4246a9a050464fb2292700a5023e",
+"27230e538a1af3b8047212da6ab8b15d39c72382",
+"5204754dbf0d83852b7bb47443df973a5c5e79b0"
+],
+"/org/gnome/control-center/wwan/cc-wwan-panel.ui": [
+"bcd2840da637744d3dae9a3d162babd11a4f6e33",
+"4ca826eeae917134b5617bb11a6a460fd9062002",
+"b36ff8d16393a288f8adb7ff1de929223f55f4fc",
+"ec8a0dced2e30136ff87232162e5880db3ebd3bc"
+],
+"/org/gnome/gnome-system-monitor/data/interface.ui": [
+"b574982add0af42954cc9df81ff932e551c7c794",
+"1937f2ae5a3ef387259394fbd4c6cf1588b8b0f1"
+],
+"/org/gnome/nautilus/ui/nautilus-toolbar.ui": [
+"05328da02300d77244719036856c2252411582c9",
+"a55c86394821517a8974a87dd7c0820445945b9b"
+],
+"/org/gnome/nautilus/ui/nautilus-window.ui": [
+"0edcd7cfae004e6d188cedf7b92e34640d83dae1",
+"01195b6feaf60748f221af16bc3270e1a189edcb",
+"9e687bfb99c145461390fc4a38f62672b9256539",
+"a6b2c25afd7ad166c4adf82ae622151ed6fc8655"
+]
 }

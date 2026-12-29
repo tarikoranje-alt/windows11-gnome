@@ -202,6 +202,14 @@ export class Gorev {
         });
         this._koy(ov, 'showApps', () => win.start.open());
         this._koy(c._searchController, 'startSearch', () => {});
+        // GNOME 51 yazılanı startSearch'e uğramadan arama kutusuna yolluyor
+        const yazi = c._searchController._text;
+        if (yazi?.set_input_interceptor) {
+            const kes = () => yazi.set_input_interceptor(null);
+            this._kes = ov.connect('showing', kes);
+            if (ov.visible)
+                kes();
+        }
         this._koy(c, '_updateThumbnailsBox', () => c._thumbnailsBox.hide());
         this._kucuk = c._thumbnailsBox.connect('notify::visible', () => c._thumbnailsBox.visible && c._thumbnailsBox.hide());
         c._thumbnailsBox.hide();
@@ -334,6 +342,8 @@ export class Gorev {
         this._geri.reverse().forEach(f => f());
         const c = this._c;
         c._thumbnailsBox.disconnect(this._kucuk);
+        if (this._kes)
+            Main.overview.disconnect(this._kes);
         c._searchEntryBin.show();
         c._updateThumbnailsBox();
         this._dash.set_height(-1);

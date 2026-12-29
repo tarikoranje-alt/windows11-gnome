@@ -6,6 +6,16 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+// kabuk kaç saniyedir çalışıyor
+function kabukYasi() {
+    try {
+        const oku = y => new TextDecoder().decode(GLib.file_get_contents(y)[1]);
+        return parseFloat(oku('/proc/uptime')) - oku('/proc/self/stat').split(') ').pop().split(' ')[19] / 100;
+    } catch {
+        return Infinity;
+    }
+}
+
 export default class Yukleyici extends Extension {
     enable() {
         this._giris();
@@ -41,8 +51,14 @@ export default class Yukleyici extends Extension {
 
     // oturum açılırken Genel Bakış yerine doğrudan masaüstü gelsin; yalnızca o açılış için
     _giris() {
-        if (!Main.layoutManager._startingUp || !Main.sessionMode.hasOverview)
+        if (!Main.sessionMode.hasOverview)
             return;
+        if (!Main.layoutManager._startingUp) {
+            // GNOME 51 eklentileri bazen açılış biter bitmez yüklüyor: oturum yeni açıldıysa yine masaüstüne dön
+            if (Main.overview.visible && kabukYasi() < 20)
+                Main.overview.hide();
+            return;
+        }
         // GNOME açılış canlandırmasına bizden önce başladıysa bitmesini bekle, sonra masaüstüne dön
         const basladi = Main.overview.visible;
         if (!basladi)
