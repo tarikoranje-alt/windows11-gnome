@@ -28,19 +28,17 @@ Açık ve koyu görünüm Hızlı Ayarlar'daki Koyu Biçem düğmesini izler. Ke
 
 ## Kurulum
 
-Gerekenler: GNOME 50, Python 3 ve `glib-compile-schemas` (glib2 geliştirme araçları).
+**[Windows11-Kurulum.zip dosyasını indir](https://github.com/tarikoranje-alt/windows11-gnome/releases/latest/download/Windows11-Kurulum.zip)**
 
-```
-./install.sh
-```
+1. İnen dosyaya çift tıkla, klasör çıkar.
+2. Klasördeki **Windows 11 Kur** dosyasına çift tıkla, **Şimdi kur** de.
+3. Oturumu bir kez kapatıp aç.
 
-İlk kurulumdan sonra oturumu bir kez kapatıp aç. Sonraki güncellemeler oturum kapatmadan geçer.
+![Kurulum penceresi](ekran/kurulum.jpg)
 
-Kaldırıp eski ayarlara dönmek için:
+GNOME 50 gerekir, yönetici şifresi istemez. Güncellemek ya da kaldırmak için aynı pencereyi yeniden aç; kaldırınca eski ayarların geri gelir.
 
-```
-./kaldir.sh
-```
+Terminalden kurmak için `./install.sh`, kaldırmak için `./kaldir.sh`.
 
 ## Bilmekte yarar var
 
@@ -53,6 +51,7 @@ Kaldırıp eski ayarlara dönmek için:
 - `core/core.js`: görünümü açar kapatır, asıl ayarları saklar
 - `core/pencereler.js`, `paneller.js`, `masaustu.js`, `gorev.js`, `pano.js`: görev çubuğu ve Başlat, paneller, masaüstü, Görev Görünümü, widget'lar
 - `core/win-uyg.py`: sistem uygulamalarını düzenler
+- `kurulum/`: kurulum penceresi ve indirilen paketi yapan `paket.py`
 - `tools/`: duvar kağıdını, simgeleri ve biçimleri üreten betikler
 
 Yazı tipi Selawik'tir (© Microsoft, SIL Open Font License 1.1, `core/yazi/LISANS.txt`).

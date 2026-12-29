@@ -28,19 +28,17 @@ Light and dark follow the Dark Style button in Quick Settings. If you pick your 
 
 ## Install
 
-Requires GNOME 50, Python 3 and `glib-compile-schemas` (glib2 development tools).
+**[Download Windows11-Kurulum.zip](https://github.com/tarikoranje-alt/windows11-gnome/releases/latest/download/Windows11-Kurulum.zip)**
 
-```
-./install.sh
-```
+1. Double-click the downloaded file to extract it.
+2. Double-click **Windows 11 Kur** in the folder and choose **Install now**.
+3. Log out and back in once.
 
-Log out and back in once after the first install. Later updates apply without logging out.
+![Installer](ekran/kurulum.jpg)
 
-To remove it and get your old settings back:
+It needs GNOME 50 and does not ask for an administrator password. Open the same window again to update or remove it; removing brings your old settings back.
 
-```
-./kaldir.sh
-```
+From a terminal, `./install.sh` installs and `./kaldir.sh` removes.
 
 ## Good to know
 
@@ -54,6 +52,7 @@ To remove it and get your old settings back:
 - `core/core.js`: turns the look on and off, keeps the original settings
 - `core/pencereler.js`, `paneller.js`, `masaustu.js`, `gorev.js`, `pano.js`: taskbar and Start, panels, desktop, task view, widgets
 - `core/win-uyg.py`: rearranges the system apps
+- `kurulum/`: the installer window, and `paket.py`, which builds the download
 - `tools/`: scripts that generated the wallpaper, icons and styles
 
 The bundled font is Selawik (© Microsoft, SIL Open Font License 1.1, see `core/yazi/LISANS.txt`).

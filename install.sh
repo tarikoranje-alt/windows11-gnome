@@ -10,7 +10,7 @@ V=${XDG_DATA_HOME:-$HOME/.local/share}
 
 G=$(gnome-shell --version 2>/dev/null | grep -oE '[0-9]+' | head -1)
 [ "$G" = 50 ] || { echo "Bu görünüm GNOME 50 için yapıldı, bu bilgisayarda: ${G:-GNOME yok}. Kurulmadı."; exit 1; }
-command -v glib-compile-schemas >/dev/null || { echo "glib-compile-schemas bulunamadı (glib2 paketi). Kurulmadı."; exit 1; }
+command -v python3 >/dev/null || { echo "Python 3 bulunamadı. Kurulmadı."; exit 1; }
 
 echo "» Dosyalar kopyalanıyor"
 mkdir -p "$E/live" "$E/arka" "$V/icons/Windows11-GNOME"
@@ -19,7 +19,7 @@ cp "$D"/core/arka/*.jpg "$E/arka/"
 S=$(date +%Y%m%d%H%M%S)
 mkdir -p "$E/live/$S/schemas"
 cp -r "$D"/core/*.js "$D"/core/tema-win*.css "$D"/core/win-uyg.* "$D/core/simge" "$E/live/$S/"
-glib-compile-schemas --strict --targetdir="$E/live/$S/schemas" "$D/core/schemas"
+cp "$D/core/schemas/gschemas.compiled" "$E/live/$S/schemas/"
 echo "» Simgeler ve yazı tipi kuruluyor"
 cp -a "$D/core/ikon/Windows11-GNOME/." "$V/icons/Windows11-GNOME/"; touch "$V/icons/Windows11-GNOME"
 mkdir -p "$V/fonts/selawik"; cp "$D"/core/yazi/* "$V/fonts/selawik/"

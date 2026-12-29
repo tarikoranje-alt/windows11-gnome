@@ -1,0 +1,11 @@
+#!/bin/bash
+# Çift tıklanınca kurulum penceresini açar.
+D=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+[ -d "$D/dosyalar" ] && D=$D/dosyalar || D=$D/..
+if python3 -c 'import gi; gi.require_version("Adw", "1"); gi.require_version("Gtk", "4.0")' 2>/dev/null; then
+  setsid -f python3 "$D/kurulum/kur.py" >/dev/null 2>&1 </dev/null      # Dosyalar terminalde açıyor; terminal hemen kapansın
+  exit 0
+fi
+# pencere kitaplığı yoksa penceresiz kur, sonucu bildirimle söyle
+S=$("$D/install.sh" 2>&1 | tail -1)
+echo "$S"; notify-send "Windows 11" "$S" 2>/dev/null
