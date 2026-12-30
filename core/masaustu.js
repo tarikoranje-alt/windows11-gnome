@@ -2,6 +2,8 @@
 // Duvar kağıdının hemen üstünde, pencerelerin altında durur (yalnız birincil ekran).
 //  - Fare: tıkla / Ctrl / Shift / çerçeveyle seç, sürükleyip yer değiştir, klasöre ya da çöpe
 //    bırak, çift tıkla aç, sağ tık menüsü. Klavye: oklar, Enter, F2, Delete, Ctrl+A/C/X/V.
+//  - Sil, simgeyi yalnızca masaüstünden kaldırır: uygulama kısayolu silinir, gerçek dosya
+//    klasöründe kalıp gizlenir (conf.kaldirilan; Görünüm menüsünden geri gelir).
 //  - Yerler ~/.config/win11/masaustu-yer.json'da (hücre olarak) saklanır.
 //  - Olayların hepsini katman (_layer) işler; simgeler düğme değil, yalnızca resimdir.
 import GLib from 'gi://GLib';
@@ -13,6 +15,7 @@ import St from 'gi://St';
 import Pango from 'gi://Pango';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import {SagTik, simge, conf, confYaz, terminalAc, uygAd, uygGicon} from './win-ortak.js';
 import {cev, dil} from './dil.js';
@@ -32,7 +35,7 @@ function acUri(uri) {
 const YER = GLib.build_filenamev([GLib.get_user_config_dir(), 'win11', 'masaustu-yer.json']);
 const KES_MIME = 'x-special/gnome-copied-files';
 const ESIK = 8;     // sürükleme sayılması için piksel
-const CTRL = Clutter.ModifierType.CONTROL_MASK, SHIFT = Clutter.ModifierType.SHIFT_MASK;
+const CTRL = Clutter.ModifierType.CONTROL_MASK, SHIFT = Clutter.ModifierType.SHIFT_MASK, ALT = Clutter.ModifierType.MOD1_MASK;
 
 const hata = (baslik, e) => {
     if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
@@ -130,15 +133,24 @@ export class Masaustu {
             return;
         this._dir.enumerate_children_async(ATTR, 0, GLib.PRIORITY_LOW, this._cancel, (d, res) => {
             const infos = [];
+            let tam = false;
             try {
                 const en = d.enumerate_children_finish(res);
                 let i;
                 while ((i = en.next_file(null)))
                     infos.push(i);
                 en.close(null);
+                tam = true;
             } catch {}
             if (this._layer)
                 this._kur(infos.filter(i => !i.get_is_hidden()));
+            // dosyası artık olmayanları unut: aynı adla yenisi gelirse görünsün
+            if (tam && conf.kaldirilan.length) {
+                const var_ = new Set(infos.map(i => i.get_name()));
+                const kalan = conf.kaldirilan.filter(k => k.startsWith(':') || var_.has(k));
+                if (kalan.length !== conf.kaldirilan.length)
+                    confYaz({kaldirilan: kalan});
+            }
         });
     }
 
@@ -189,7 +201,8 @@ export class Masaustu {
             (conf.sira === 'tarih' ? b.zaman - a.zaman : a.ad.localeCompare(b.ad, dil.kod)));
         for (const it of this._items)
             it.actor.destroy();
-        this._items = [...list, ...files];
+        const gizli = new Set(conf.kaldirilan);
+        this._items = [...list, ...files].filter(i => !gizli.has(i.key));
         const [px, w, h] = BOYLAR[conf.boy] ?? BOYLAR.orta;
         for (const it of this._items) {
             const b = it.actor = new St.Widget({style_class: 'win-masa-simge', reactive: true, track_hover: true,
@@ -496,7 +509,7 @@ export class Masaustu {
             return Clutter.EVENT_STOP;
         const dosya = its.filter(i => i.file);
         if (hedef?.key === ':cop') {
-            this._sil(dosya);
+            this._cope(dosya);
         } else if (hedef) {
             dosyalar('MoveURIs', new GLib.Variant('(assa{sv})', [dosya.map(i => i.file.get_uri()), hedef.file.get_uri(), {}]));
         } else if (alan === 'cubuk') {
@@ -535,9 +548,27 @@ export class Masaustu {
                 [Clutter.KEY_c]: () => this._panoya(s, false),
                 [Clutter.KEY_x]: () => this._panoya(s, true),
                 [Clutter.KEY_v]: () => this._yapistir(),
+                [Clutter.KEY_d]: () => this._sil(s),
+                [Clutter.KEY_r]: () => this._yukle(),
+                [Clutter.KEY_n]: () => mod & SHIFT && this._yeni(cev('Yeni klasör'), '', true),
             }[k >= Clutter.KEY_A && k <= Clutter.KEY_Z ? k + 32 : k];
             is?.();
             return is ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
+        }
+        const dosya = s.filter(i => i.file);
+        if (mod & ALT) {
+            const sa = SystemActions.getDefault();
+            if (k === Clutter.KEY_F4)
+                sa.can_power_off && sa.activatePowerOff();      // açık pencere yokken
+            else if (k === Clutter.KEY_Return && dosya.length)
+                this._ozellikler(dosya);
+            else
+                return Clutter.EVENT_PROPAGATE;
+            return Clutter.EVENT_STOP;
+        }
+        if (k === Clutter.KEY_Menu || k === Clutter.KEY_F10 && mod & SHIFT) {
+            this._menuTusu(s[0]);
+            return Clutter.EVENT_STOP;
         }
         const yon = {[Clutter.KEY_Left]: [-1, 0], [Clutter.KEY_Right]: [1, 0], [Clutter.KEY_Up]: [0, -1], [Clutter.KEY_Down]: [0, 1]}[k];
         if (yon) {
@@ -550,7 +581,7 @@ export class Masaustu {
         } else if (k === Clutter.KEY_Return || k === Clutter.KEY_KP_Enter) {
             s.forEach(i => this._ac(i));
         } else if (k === Clutter.KEY_Delete) {
-            this._sil(s.filter(i => i.file));
+            this._sil(s);
         } else if (k === Clutter.KEY_F2 && s.length === 1 && s[0].file) {
             this._adYaz(s[0]);
         } else if (k === Clutter.KEY_F5) {
@@ -584,7 +615,35 @@ export class Masaustu {
         }
     }
 
+    // yalnız masaüstünden kaldır
     _sil(its) {
+        const gizle = [];
+        for (const o of its) {
+            // yüklü bir uygulamanın kısayolu: uygulama yerinde duruyor, kısayolun saklanacak bir yanı yok
+            if (o.file && o.uyg) {
+                o.file.delete_async(GLib.PRIORITY_DEFAULT, null, (f, res) => {
+                    try {
+                        f.delete_finish(res);
+                    } catch (e) {
+                        hata(cev('Silinemedi'), e);
+                    }
+                });
+            } else {
+                gizle.push(o);
+            }
+        }
+        if (!gizle.length)
+            return;
+        confYaz({kaldirilan: [...new Set([...conf.kaldirilan, ...gizle.map(o => o.key)])]});
+        if (gizle.some(o => o.file) && !this._soylendi) {
+            this._soylendi = true;
+            Main.notify(cev('Masaüstünden kaldırıldı'),
+                cev('Dosyan silinmedi, Masaüstü klasöründe duruyor. Geri getirmek için masaüstüne sağ tıkla, Görünüm menüsünü aç.'));
+        }
+        this._yukle();
+    }
+
+    _cope(its) {
         for (const o of its) {
             o.file.trash_async(GLib.PRIORITY_DEFAULT, null, (f, res) => {
                 try {
@@ -718,6 +777,8 @@ export class Masaustu {
                 this._yer[key] = this._bosHucre(...this._hucre(x, y), dolu);
                 this._yerYaz();
             }
+            if (conf.kaldirilan.includes(key))
+                confYaz({kaldirilan: conf.kaldirilan.filter(k => k !== key)});
             this._secim = new Set([key]);
             this._yukle();
         } catch (e) {
@@ -728,10 +789,26 @@ export class Masaustu {
     uygKaldir(app) {
         const h = this._uygDosya(app);
         if (h)
-            this._sil([{file: h}]);
+            this._sil([{key: h.get_basename(), file: h, uyg: app}]);
     }
 
     // --------------------------------------------------- menüler
+    _ozellikler(dosya) {
+        dbus('org.freedesktop.FileManager1', '/org/freedesktop/FileManager1', 'org.freedesktop.FileManager1', 'ShowItemProperties',
+            new GLib.Variant('(ass)', [dosya.map(i => i.file.get_uri()), '']), cev('Özellikler açılamadı'));
+    }
+
+    // klavyenin menü tuşu ya da Shift+F10
+    _menuTusu(it) {
+        if (it) {
+            const [x, y] = it.actor.get_transformed_position();
+            this._dosyaMenu(it, x + it.actor.width / 2, y + it.actor.height / 2);
+        } else {
+            const [x, y] = global.get_pointer();
+            this._bosMenu(x, y);
+        }
+    }
+
     _dosyaMenu(it, x, y) {
         const s = this._secililer(), dosya = s.filter(i => i.file), n = dosya.length;
         const cok = s.length > 1;
@@ -753,10 +830,13 @@ export class Masaustu {
                 {ad: cev('Kopyala'), simge: 'edit-copy-symbolic', fn: () => this._panoya(dosya, false)}, null);
             if (!cok)
                 items.push({ad: cev('Yeniden adlandır'), simge: 'document-edit-symbolic', fn: () => this._sonraAd(it.key)});
-            items.push({ad: n > 1 ? cev('Sil ({0} öğe)', n) : cev('Sil'), simge: 'user-trash-symbolic', fn: () => this._sil(dosya)}, null,
-                {ad: cev('Özellikler'), simge: 'document-properties-symbolic', fn: () => dbus('org.freedesktop.FileManager1',
-                    '/org/freedesktop/FileManager1', 'org.freedesktop.FileManager1', 'ShowItemProperties',
-                    new GLib.Variant('(ass)', [dosya.map(i => i.file.get_uri()), '']), cev('Özellikler açılamadı'))});
+            items.push({ad: cok ? cev('Masaüstünden kaldır ({0} öğe)', s.length) : cev('Masaüstünden kaldır'), simge: 'edit-delete-symbolic', fn: () => this._sil(s)});
+            if (dosya.some(i => !i.uyg))
+                items.push({ad: cev('Çöp kutusuna taşı'), simge: 'user-trash-symbolic', fn: () => this._cope(dosya)});
+            items.push(null,
+                {ad: cev('Özellikler'), simge: 'document-properties-symbolic', fn: () => this._ozellikler(dosya)});
+        } else {
+            items.push(null, {ad: cev('Masaüstünden kaldır'), simge: 'edit-delete-symbolic', fn: () => this._sil(s)});
         }
         this._sagTik.ac(x, y, items);
     }
@@ -795,7 +875,11 @@ export class Masaustu {
                 {ad: cev('Masaüstü simgelerini göster'), secili: conf.simgeler, fn: () => {
                     confYaz({simgeler: !conf.simgeler});
                     this._diz();
-                }}]},
+                }},
+                ...conf.kaldirilan.length ? [null, {ad: cev('Kaldırılan simgeleri geri getir ({0})', conf.kaldirilan.length), fn: () => {
+                    confYaz({kaldirilan: []});
+                    this._yukle();
+                }}] : []]},
             {ad: cev('Sıralama ölçütü'), simge: 'view-sort-descending-symbolic', alt: [sira('ad', cev('Ad')), sira('tarih', cev('Değiştirme tarihi'))]},
             {ad: cev('Yenile'), simge: 'view-refresh-symbolic', fn: () => this._yukle()},
             null,
@@ -838,6 +922,10 @@ export class Masaustu {
                 }
             }
         }
+    }
+
+    get menuAcik() {
+        return this._sagTik.acik;
     }
 
     destroy() {

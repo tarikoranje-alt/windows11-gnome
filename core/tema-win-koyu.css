@@ -65,6 +65,7 @@ stage { font-family: Selawik, Open Sans, sans-serif; }
   transition-duration: 120ms;
 }
 .win-task-app:hover { background-color: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.win-task-app:focus, .win-start-btn:focus, #panel .panel-button:focus { background-color: rgba(255, 255, 255, 0.13); box-shadow: inset 0 0 0 2px #ffffff; }
 .win-task-app:active { background-color: rgba(255, 255, 255, 0.05); }
 .win-task-app.focused { background-color: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
 .win-task-box { spacing: 3px; padding-top: 6px; }
@@ -596,6 +597,105 @@ stage { font-family: Selawik, Open Sans, sans-serif; }
 .win-pano-dolu { height: 4px; border-radius: 2px; background-color: #4cc2ff; }
 .win-pano-giris { border-radius: 4px; padding: 6px 10px; font-size: 13px; color: #ffffff; background-color: #373737; border: 1px solid rgba(255, 255, 255, 0.11); }
 
+.win-pano-ikon { padding: 8px; border-radius: 4px; color: #ffffff; }
+.win-pano-ikon.kucuk { padding: 3px 6px; }
+.win-pano-ikon:hover, .win-pano-ikon:focus { background-color: rgba(255, 255, 255, 0.07); }
+.win-pano-ay { font-size: 14px; font-weight: 600; }
+.win-pano-gun { font-size: 12px; width: 26px; height: 26px; padding-top: 5px; text-align: center; border-radius: 13px; }
+.win-pano-gun.bas { color: #c5c5c5; font-size: 11px; }
+.win-pano-gun.bugun { color: #000000; background-color: #4cc2ff; font-weight: 600; }
+.win-pano-not { min-height: 84px; }
+.win-pano-dunya { font-size: 20px; font-weight: 600; }
+.win-pano-sayac { font-size: 40px; font-weight: 600; }
+.win-pano-tuslar { spacing: 10px; }
+.win-pano-tahmin { spacing: 4px; padding-top: 4px; }
+.win-pano-kapak { border-radius: 4px; }
+.win-pano-foto { border-radius: 6px; }
+.win-pano-hesap { font-size: 18px; text-align: right; }
+.win-pano-hesap.hata { border: 1px solid #c42b1c; }
+.win-hesap-tus { height: 32px; border-radius: 4px; font-size: 14px; color: #ffffff; background-color: rgba(255, 255, 255, 0.05); }
+.win-hesap-tus.sayi { background-color: #303030; border: 1px solid rgba(255, 255, 255, 0.07); font-weight: 600; }
+.win-hesap-tus:hover, .win-hesap-tus:focus { background-color: rgba(255, 255, 255, 0.10); }
+.win-hesap-tus.esit { color: #000000; background-color: #4cc2ff; }
+.win-hesap-tus.esit:hover { background-color: #47b1e8; }
+
+/* ------------------------------------------------------------ Görev çubuğu ayarları */
+.win-ayar {
+  color: #ffffff;
+  background-color: #303030;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px 0 rgba(0, 0, 0, 0.60);
+  padding: 16px 20px 20px 20px;
+  spacing: 10px;
+}
+.win-ayar-ust { spacing: 10px; }
+.win-ayar-baslik { font-size: 17px; font-weight: 600; }
+.win-ayar-liste { spacing: 4px; padding-right: 12px; }
+.win-ayar-bolum { font-size: 13px; font-weight: 600; padding: 12px 2px 4px 2px; }
+.win-ayar-satir {
+  spacing: 14px; padding: 9px 14px; min-height: 34px; font-size: 13px;
+  border-radius: 4px; background-color: #373737; border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.win-ayar-surgu { spacing: 12px; }
+.win-ayar-surgu .slider { height: 20px; }
+.win-ayar-deger { width: 44px; text-align: right; color: #c5c5c5; }
+.win-ayar-anahtar { border-radius: 14px; padding: 2px; }
+.win-ayar-anahtar:focus { box-shadow: inset 0 0 0 2px #4cc2ff; }
+.win-segment { spacing: 2px; }
+.win-segment-oge {
+  font-size: 12px; padding: 5px 12px; border-radius: 4px; color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.win-segment-oge:hover, .win-segment-oge:focus { background-color: rgba(255, 255, 255, 0.10); }
+.win-segment-oge:checked { color: #000000; background-color: #4cc2ff; }
+
+/* ------------------------------------------------------------ Çubuk üstte, solda, sağda */
+#panel.yan-ust { box-shadow: inset 0 -1px 0 0 rgba(255, 255, 255, 0.09); }
+#panel.yan-sol { box-shadow: inset -1px 0 0 0 rgba(255, 255, 255, 0.09); }
+#panel.yan-sag { box-shadow: inset 1px 0 0 0 rgba(255, 255, 255, 0.09); }
+#panel.dikey .panel-button, #panel.dikey .panel-button.win-saat, #panel.dikey .panel-button.win-zil,
+#panel.dikey .panel-button.win-ok, #panel.dikey .panel-button.win-clock-button {
+  margin: 1px 4px; padding: 0; border-radius: 6px; -natural-hpadding: 0; -minimum-hpadding: 0;
+}
+#panel.dikey .panel-button.win-ok, #panel.dikey .panel-button.win-zil { padding: 9px 0; }
+#panel.dikey .panel-status-indicators-box { padding: 9px 0; spacing: 10px; }
+#panel.dikey .win-tepsi-oge { padding: 0; }
+#panel.dikey .win-clock { padding: 7px 0; }
+#panel.dikey .win-clock-time, #panel.dikey .win-clock-date { font-size: 11px; text-align: center; }
+#panel.dikey .panel-button.win-pano-dugme { margin: 6px 4px 2px 4px; padding: 8px 0; }
+#panel.dikey .win-pano-kart-ust { spacing: 2px; }
+#panel.dikey .panel-button.win-start-btn { width: 0; height: 40px; margin: 0 4px; }
+#panel.dikey .win-search.dar { width: 0; height: 40px; margin: 0 4px; padding: 0; border-radius: 6px; }
+.win-hizli.win-yan, .win-takvim.win-yan { margin: 12px; }
+#panel.dikey .win-task-app { width: 0; margin: 0 4px; }
+#panel.dikey .win-show-desktop { width: 0; height: 8px; margin: 6px 8px 0 8px; box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.13); }
+
 /* ------------------------------------------------------------ Kilit ekranı saati (yalnız yazı) */
 .unlock-dialog-clock .unlock-dialog-clock-time { font-size: 92px; font-weight: 600; }
 .unlock-dialog-clock .unlock-dialog-clock-date { font-size: 24px; font-weight: 600; }
+
+/* ------------------------------------------------------------ Kısayolla açılan küçük pencereler */
+.win-ayar .win-start-search { margin: 0; border-radius: 4px; }
+.win-kutu-yazi { font-size: 13px; color: #c5c5c5; }
+.win-kutu-hata { font-size: 13px; color: #ff99a4; }
+.win-kutu-dugmeler { spacing: 8px; }
+.win-kutu-dugme {
+  font-size: 13px; min-width: 76px; padding: 6px 14px; border-radius: 4px; color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.win-kutu-dugme:hover, .win-kutu-dugme:focus { background-color: rgba(255, 255, 255, 0.11); }
+.win-kutu-dugme.mavi { color: #000000; background-color: #4cc2ff; }
+.win-kutu-dugme.mavi:hover, .win-kutu-dugme.mavi:focus { background-color: #47b1e8; }
+.win-emoji-sekmeler { spacing: 2px; }
+.win-emoji-sekme { font-size: 15px; padding: 5px 0; border-radius: 4px; }
+.win-emoji-sekme:hover, .win-emoji-sekme:focus { background-color: rgba(255, 255, 255, 0.07); }
+.win-emoji-sekme:checked { background-color: rgba(255, 255, 255, 0.11); }
+.win-emoji-oge { font-size: 22px; padding: 5px 0; border-radius: 4px; }
+.win-emoji-oge:hover, .win-emoji-oge:focus { background-color: rgba(255, 255, 255, 0.11); }
+.win-emoji-ad { min-height: 16px; }
+.win-gecmis-oge:hover, .win-gecmis-oge:focus { background-color: rgba(255, 255, 255, 0.07); }
+.win-guvenlik { background-color: #0a4f97; }
+.win-guvenlik-kutu { spacing: 6px; }
+.win-guvenlik-oge { font-size: 19px; color: #fefefe; padding: 11px 20px; border-radius: 4px; }
+.win-guvenlik-oge:hover, .win-guvenlik-oge:focus { background-color: rgba(254, 254, 254, 0.18); }

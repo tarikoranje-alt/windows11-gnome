@@ -356,11 +356,17 @@ def oge(tr, en, eylem, hedef=None):
 CIZGI = '<object class="GtkSeparator"><property name="orientation">vertical</property><style><class name="win-ayrac"/></style></object>'
 
 
+def tuslar(ciftler, ek=''):
+    """Windows'un Dosya Gezgini tuşları (Nautilus'un kendi tuşlarına ek)"""
+    return cocuk(X('<object class="GtkShortcutController">' + ek + ''.join(
+        f'<child><object class="GtkShortcut"><property name="trigger">{t}</property><property name="action">action({e})</property></object></child>'
+        for t, e in ciftler) + '</object>'))
+
+
 def gezgin(k):
     """üstte sekmeler, altında adres satırı, onun altında komut çubuğu; sol liste ve içerik en altta"""
     p = pencere(k)
-    sinif(p, 'win-gezgin')
-    ozellik(p, 'width-request', '560')
+    p.append(tuslar((('F3', 'slot.focus-search'), ('&lt;Control&gt;e', 'slot.focus-search'), ('BackSpace', 'slot.back'))))
     sv, tb, bar = nesne(k, id='split_view'), nesne(k, id='toolbar'), nesne(k, id='tab_bar')
     # sol listenin kendi başlığı kalkar, ana menü komut çubuğunun sonuna gider
     yan = ust(k, ust(k, nesne(k, id='places_sidebar')))
@@ -440,6 +446,9 @@ def gezgin_adres(k):
     tut = X('<object class="GtkWindowHandle"/>')
     ET.SubElement(tut, 'property', name='child').append(kutu)
     sar.append(tut)
+    # adres satırına yazma: eylem bu araca bağlı, tuş pencerenin her yerinde geçerli
+    k.find('template').append(tuslar((('F4', 'toolbar.edit-location'), ('&lt;Alt&gt;d', 'toolbar.edit-location')),
+                                     '<property name="scope">global</property>'))
 
 
 # ---------------------------------------------------------------- Hesap Makinesi

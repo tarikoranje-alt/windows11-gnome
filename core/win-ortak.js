@@ -82,13 +82,18 @@ export function suruklenir(b, app) {
     DND.makeDraggable(b, {dragActorOpacity: 200});
 }
 
-export const conf = {hiza: 'orta', boy: 'orta', simgeler: true, sira: 'ad', tepsi: true, otoDiz: false};
+// kalin / simgeBoy 0 ve saydam -1: görünümün kendi ölçüsü (core/cubuk.js)
+export const CUBUK = {hiza: 'orta', yan: 'alt', kalin: 0, simgeBoy: 0, saydam: -1, bulanik: true, gizle: false,
+    arama: 'kutu', gorevDugme: true, panoDugme: true, tarih: true, saniye: false};
+export const conf = {...CUBUK, boy: 'orta', simgeler: true, sira: 'ad', tepsi: true, otoDiz: false, kaldirilan: [], havaBirim: 'oto'};
 
 // ortak kodda Windows 10 için ayrılan dallar; bu sürümde hep kapalı
 export const mod = {on: false};
 try {
     Object.assign(conf, JSON.parse(new TextDecoder().decode(GLib.file_get_contents(CONF)[1])));
 } catch {}
+if (!Array.isArray(conf.kaldirilan))
+    conf.kaldirilan = [];
 export function confYaz(part) {
     Object.assign(conf, part);
     GLib.mkdir_with_parents(GLib.path_get_dirname(CONF), 0o755);
@@ -132,6 +137,10 @@ export class SagTik {
         this._mgr.addMenu(m);
         this._doldur(m, items);
         m.open(BoxPointer.PopupAnimation.FULL);
+    }
+
+    get acik() {
+        return !!this._menu?.isOpen;
     }
 
     _doldur(menu, items) {

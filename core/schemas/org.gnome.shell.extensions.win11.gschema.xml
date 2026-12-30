@@ -1,17 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
   <schema id="org.gnome.shell.extensions.win11" path="/org/gnome/shell/extensions/win11/">
+    <key name="win-ara" type="as"><default><![CDATA[['<Super>s', '<Super>q', '<Super>c']]]></default><summary>Arama</summary></key>
+    <key name="win-baslat" type="as"><default><![CDATA[['<Control>Escape']]]></default><summary>Başlat</summary></key>
+    <key name="win-menu" type="as"><default><![CDATA[['<Super>x']]]></default><summary>Başlat sağ tık menüsü</summary></key>
+    <key name="win-odak" type="as"><default><![CDATA[['<Super>t']]]></default><summary>Görev çubuğunda sonraki uygulama</summary></key>
+    <key name="win-odak-geri" type="as"><default><![CDATA[['<Super><Shift>t']]]></default><summary>Görev çubuğunda önceki uygulama</summary></key>
+    <key name="win-tepsi" type="as"><default><![CDATA[['<Super>b']]]></default><summary>Sistem tepsisine geç</summary></key>
+    <key name="win-cubuk-ayar" type="as"><default><![CDATA[['<Super><Alt>Return']]]></default><summary>Görev çubuğu ayarları</summary></key>
+    <key name="win-takvim" type="as"><default><![CDATA[['<Super><Alt>d']]]></default><summary>Takvim</summary></key>
+    <key name="win-ses" type="as"><default><![CDATA[['<Super><Control>v']]]></default><summary>Ses çıkışı</summary></key>
+    <key name="win-rakam" type="as"><default><![CDATA[['<Super>1', '<Super>2', '<Super>3', '<Super>4', '<Super>5', '<Super>6', '<Super>7', '<Super>8', '<Super>9', '<Super>0']]]></default><summary>Görev çubuğundaki uygulama</summary></key>
+    <key name="win-simge" type="as"><default><![CDATA[['<Super>comma', '<Super>period', '<Super>semicolon', '<Super>plus', '<Super>equal', '<Super>asterisk', '<Super>minus', '<Super>KP_Add', '<Super>KP_Subtract']]]></default><summary>Masaüstüne bakış, emoji, büyüteç</summary></key>
+    <key name="win-rakam-yeni" type="as"><default><![CDATA[['<Super><Shift>1', '<Super><Shift>2', '<Super><Shift>3', '<Super><Shift>4', '<Super><Shift>5', '<Super><Shift>6', '<Super><Shift>7', '<Super><Shift>8', '<Super><Shift>9', '<Super><Shift>0']]]></default><summary>Uygulamanın yeni penceresi</summary></key>
+    <key name="win-tire" type="as"><default><![CDATA[['<Super><Shift>minus']]]></default><summary>Uzun tire</summary></key>
+    <key name="win-rakam-son" type="as"><default><![CDATA[['<Super><Control>1', '<Super><Control>2', '<Super><Control>3', '<Super><Control>4', '<Super><Control>5', '<Super><Control>6', '<Super><Control>7', '<Super><Control>8', '<Super><Control>9', '<Super><Control>0']]]></default><summary>Uygulamanın son penceresi</summary></key>
+    <key name="win-rakam-menu" type="as"><default><![CDATA[['<Super><Alt>1', '<Super><Alt>2', '<Super><Alt>3', '<Super><Alt>4', '<Super><Alt>5', '<Super><Alt>6', '<Super><Alt>7', '<Super><Alt>8', '<Super><Alt>9', '<Super><Alt>0']]]></default><summary>Uygulamanın sağ tık menüsü</summary></key>
     <key name="win-yerlesim" type="as"><default><![CDATA[['<Super>z']]]></default><summary>Yerleşim şablonları</summary></key>
     <key name="win-masaustu" type="as"><default><![CDATA[['<Super>d']]]></default><summary>Masaüstünü göster</summary></key>
-    <key name="win-dosyalar" type="as"><default><![CDATA[['<Super>e']]]></default><summary>Dosyalar</summary></key>
-    <key name="win-ayarlar" type="as"><default><![CDATA[['<Super>i']]]></default><summary>Ayarlar</summary></key>
-    <key name="win-menu" type="as"><default><![CDATA[['<Super>x']]]></default><summary>Başlat sağ tık menüsü</summary></key>
-    <key name="win-gorevler" type="as"><default><![CDATA[['<Control><Shift>Escape']]]></default><summary>Görev Yöneticisi</summary></key>
-    <key name="win-gorev" type="as"><default><![CDATA[['<Super>Tab']]]></default><summary>Görev Görünümü</summary></key>
-    <key name="win-ara" type="as"><default><![CDATA[['<Super>s', '<Super>q']]]></default><summary>Arama</summary></key>
-    <key name="win-pano" type="as"><default><![CDATA[['<Super>w']]]></default><summary>Widget paneli</summary></key>
     <key name="win-kucult" type="as"><default><![CDATA[['<Super>m']]]></default><summary>Tümünü küçült</summary></key>
+    <key name="win-geri-ac" type="as"><default><![CDATA[['<Super><Shift>m']]]></default><summary>Küçültülenleri geri aç</summary></key>
+    <key name="win-yalniz" type="as"><default><![CDATA[['<Super>Home']]]></default><summary>Öbür pencereleri küçült</summary></key>
+    <key name="win-yukari" type="as"><default><![CDATA[['<Super>Up']]]></default><summary>Büyüt ya da üst köşeye yasla</summary></key>
+    <key name="win-asagi" type="as"><default><![CDATA[['<Super>Down']]]></default><summary>Küçült ya da alt köşeye yasla</summary></key>
+    <key name="win-ust-yari" type="as"><default><![CDATA[['<Super><Alt>Up']]]></default><summary>Üst yarıya yasla</summary></key>
+    <key name="win-alt-yari" type="as"><default><![CDATA[['<Super><Alt>Down']]]></default><summary>Alt yarıya yasla</summary></key>
+    <key name="win-onar" type="as"><default><![CDATA[['<Super><Shift>Down']]]></default><summary>Eski boyuna döndür</summary></key>
+    <key name="win-tam-ekran" type="as"><default><![CDATA[['<Super><Shift>Return']]]></default><summary>Tam ekran</summary></key>
+    <key name="win-gorev" type="as"><default><![CDATA[['<Super>Tab']]]></default><summary>Görev Görünümü</summary></key>
     <key name="win-yeni-masa" type="as"><default><![CDATA[['<Super><Control>d']]]></default><summary>Yeni masaüstü</summary></key>
     <key name="win-kapat-masa" type="as"><default><![CDATA[['<Super><Control>F4']]]></default><summary>Masaüstünü kapat</summary></key>
+    <key name="win-dosyalar" type="as"><default><![CDATA[['<Super>e']]]></default><summary>Dosyalar</summary></key>
+    <key name="win-gorevler" type="as"><default><![CDATA[['<Control><Shift>Escape']]]></default><summary>Görev Yöneticisi</summary></key>
+    <key name="win-ayarlar" type="as"><default><![CDATA[['<Super>i']]]></default><summary>Ayarlar</summary></key>
+    <key name="win-erisim" type="as"><default><![CDATA[['<Super>u', '<Super><Control>n', '<Super><Control>m']]]></default><summary>Erişilebilirlik ayarları</summary></key>
+    <key name="win-yansit" type="as"><default><![CDATA[['<Super>k']]]></default><summary>Ekran yansıtma</summary></key>
+    <key name="win-hakkinda" type="as"><default><![CDATA[['<Super>Pause']]]></default><summary>Sistem bilgisi</summary></key>
+    <key name="win-ag" type="as"><default><![CDATA[['<Super><Control>f']]]></default><summary>Ağdaki cihazlar</summary></key>
+    <key name="win-yardim" type="as"><default><![CDATA[['<Super><Control>q']]]></default><summary>Uzak yardım</summary></key>
+    <key name="win-kayit" type="as"><default><![CDATA[['<Super><Shift>r', '<Super><Alt>r', '<Super>g']]]></default><summary>Ekran kaydı</summary></key>
+    <key name="win-pano" type="as"><default><![CDATA[['<Super>w']]]></default><summary>Widget paneli</summary></key>
+    <key name="win-calistir" type="as"><default><![CDATA[['<Super>r']]]></default><summary>Çalıştır</summary></key>
+    <key name="win-gecmis" type="as"><default><![CDATA[['<Super>v']]]></default><summary>Pano geçmişi</summary></key>
+    <key name="win-guvenlik" type="as"><default><![CDATA[['<Control><Alt>Delete']]]></default><summary>Güvenlik ekranı</summary></key>
+    <key name="win-ekran-okuyucu" type="as"><default><![CDATA[['<Super><Control>Return']]]></default><summary>Ekran okuyucu</summary></key>
+    <key name="win-ekran-klavye" type="as"><default><![CDATA[['<Super><Control>o']]]></default><summary>Ekran klavyesi</summary></key>
+    <key name="win-renk" type="as"><default><![CDATA[['<Super><Control>c']]]></default><summary>Renk filtresi</summary></key>
+    <key name="win-uyandir" type="as"><default><![CDATA[['<Super><Control><Shift>b']]]></default><summary>Ekranı uyandır</summary></key>
+    <key name="win-mikrofon" type="as"><default><![CDATA[['<Super><Alt>k']]]></default><summary>Mikrofonu kapat / aç</summary></key>
+    <key name="win-giris" type="as"><default><![CDATA[['<Super><Control>space']]]></default><summary>Önceki klavye düzeni</summary></key>
+    <key name="win-bildir" type="as"><default><![CDATA[['<Super>f']]]></default><summary>Sorun bildir</summary></key>
   </schema>
 </schemalist>

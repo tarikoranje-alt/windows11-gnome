@@ -59,10 +59,13 @@ export const yuzde = n => new Intl.NumberFormat(dil.kod, {style: 'percent', maxi
 export const ondalik = n => new Intl.NumberFormat(dil.kod, {minimumFractionDigits: 1, maximumFractionDigits: 1}).format(n);
 export const uzunTarih = d => new Intl.DateTimeFormat(dil.kod, {weekday: 'long', day: 'numeric', month: 'long'}).format(d);
 // sayılı kısa tarih: 30.12.2026, 12/30/2026, 30-12-2026 …
-export const kisaTarih = d => new Intl.DateTimeFormat(dil.kod === 'en' ? undefined : dil.kod, {day: '2-digit', month: '2-digit', year: 'numeric'}).format(d);
+export const kisaTarih = (d, dar = false) => new Intl.DateTimeFormat(dil.kod === 'en' ? undefined : dil.kod,
+    {day: '2-digit', month: '2-digit', ...dar ? {} : {year: 'numeric'}}).format(d);
 
 // saat biçimi bilgisayarın ayarını izler (12 ya da 24 saat)
 const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
-export const saatYaz = d => d.format(dil.kod === 'en' && iface.get_string('clock-format') === '12h' ? '%-I:%M %p' : '%H:%M');
+// dar: yandaki çubuğa AM/PM sığmaz
+export const saatYaz = (d, sn = false, dar = false) => (dil.kod === 'en' && iface.get_string('clock-format') === '12h'
+    ? d.format(`%-I:%M${sn ? ':%S' : ''}${dar ? '' : ' %p'}`) : d.format(sn ? '%H:%M:%S' : '%H:%M'));
 
 dilYukle();

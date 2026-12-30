@@ -2,7 +2,7 @@
 
 *[English](README.md)*
 
-Bütün masaüstünü Windows 11'e benzeten bir GNOME eklentisi. Seçilecek bir şey yok: kurunca masaüstü Windows 11 olur, kapatınca her şey eski haline döner.
+Bütün masaüstünü Windows 11'e benzeten bir GNOME eklentisi. Kurunca masaüstü Windows 11 olur, kapatınca her şey eski haline döner.
 
 ![Başlat menüsü](ekran/baslat.jpg)
 
@@ -10,10 +10,11 @@ Bu resmi olmayan bir hayran projesidir, Microsoft ile hiçbir bağı yoktur. Duv
 
 ## Neler değişiyor
 
-- **Görev çubuğu**: ortalanmış uygulamalar, pencere önizlemeleri, arama kutusu, görev görünümü, sistem tepsisi, saat ve bildirim merkezi
+- **Görev çubuğu**: uygulamalar ve pencere önizlemeleri, arama kutusu, görev görünümü, sistem tepsisi, saat ve bildirim merkezi. Alta, üste, sola ya da sağa alabilir; kalınlığını, simge boyunu ve saydamlığını ayarlayabilir, kendiliğinden gizletebilirsin
 - **Başlat menüsü**: arama, sabitlenmiş uygulamalar, tüm uygulamalar, son dosyalar, güç düğmesi
-- Windows 11 düzeninde **Hızlı Ayarlar, takvim ve widget panosu**; Wi-Fi, ses ve güç kendi sayfasında açılır
-- **Masaüstü simgeleri**: açma, taşıma, toplu seçme, yeniden adlandırma, silme, sağ tık menüsü
+- Windows 11 düzeninde **Hızlı Ayarlar ve takvim**; Wi-Fi, ses ve güç kendi sayfasında açılır
+- **Widget paneli**, on bir widget: hava durumu, takvim, sistem, yapılacaklar, not, çalan parça, dünya saati, zamanlayıcı, hesap makinesi, fotoğraflar ve son dosyalar. Ekle, kaldır, sürükle, ayarla
+- **Masaüstü simgeleri**: açma, taşıma, toplu seçme, yeniden adlandırma, kaldırma, sağ tık menüsü
 - **Pencere yerleştirme**: pencereyi üst kenara sürükleyince ya da `Super + Z` ile düzenler
 - GNOME'un genel bakışı yerine **Görev Görünümü**, üç parmakla kaydırınca da
 - **Sistem uygulamaları**: Ayarlar, Dosyalar, Metin Düzenleyici, Hesap Makinesi ve Terminal Windows'taki karşılıklarına benzer
@@ -26,6 +27,7 @@ Açık ve koyu görünüm Hızlı Ayarlar'daki Koyu tema düğmesini izler. Kend
 |---|---|
 | ![Dosya Gezgini](ekran/dosya.jpg) | ![Ayarlar](ekran/ayar.jpg) |
 | ![Hızlı Ayarlar](ekran/hizli.jpg) | ![Görev Görünümü](ekran/gorev.jpg) |
+| ![Widget'lar](ekran/widget.jpg) | ![Görev çubuğu ayarları, çubuk solda](ekran/cubuk.jpg) |
 
 ## Kurulum
 
@@ -47,8 +49,56 @@ GNOME 48, 49, 50 ve 51'de çalışır: dosya hepsi için aynıdır, sürümünü
 
 Bu deponun bir kopyasından penceresiz kurmak için `./install.sh`, kaldırmak için `./kaldir.sh`.
 
+## Klavye kısayolları
+
+Windows'un kısayolları burada da çalışır. Win, Super tuşudur.
+
+| Tuşlar | |
+|---|---|
+| Win | Başlat |
+| Win + S, Q, C | Arama |
+| Win + 1 … 0 | Görev çubuğundaki o uygulamayı aç ya da ona geç. Shift ile yeni pencere, Ctrl ile son pencere, Alt ile menüsü |
+| Win + T, Win + B | Görev çubuğunda ya da sistem tepsisinde klavyeyle gez |
+| Win + A, N, W | Hızlı Ayarlar, bildirimler, widget'lar |
+| Win + X | Başlat'ın sağ tık menüsü |
+| Win + R | Çalıştır |
+| Win + V | Pano geçmişi (yazılar) |
+| Win + . ya da ; | Emoji paneli |
+| Win + E, I, U, K | Dosyalar, Ayarlar, Erişilebilirlik, Ekranlar |
+| Win + Pause | Bilgisayar hakkında |
+| Win + ok tuşları | Büyüt, küçült, yanlara ve köşelere yasla |
+| Win + Alt + ↑ ↓ | Üst ya da alt yarıya yasla |
+| Win + Shift + ↑ ↓ | Boydan uzat, eski boyuna döndür |
+| Win + Shift + ← → | Öbür ekrana taşı |
+| Win + Shift + Enter | Tam ekran |
+| Win + Z | Yerleşim şablonları |
+| Win + D, M, Shift + M | Masaüstünü göster, tümünü küçült, geri aç |
+| Win + Home | Etkin pencere dışındakileri küçült |
+| Win + , | Basılı tuttukça masaüstüne bak |
+| Win + Tab | Görev Görünümü |
+| Win + Ctrl + D, F4, ← → | Masaüstü ekle, kapat, değiştir |
+| PrtSc, Win + Shift + S | Ekran alıntısı |
+| Win + PrtSc | Bütün ekranı kaydet |
+| Win + Shift + R, Win + G | Ekran kaydı |
+| Win + artı, eksi, Esc | Büyüteç: yaklaş, uzaklaş, kapat |
+| Win + Ctrl + Enter, O, C | Ekran okuyucu, ekran klavyesi, gri tonlama |
+| Win + Ctrl + V | Ses çıkışı |
+| Win + Alt + K | Mikrofonu kapat ya da aç |
+| Win + Space | Sonraki klavye düzeni. Ctrl ile önceki kullanılan |
+| Win + P, L, O | Ekran seçimi, kilit, döndürme kilidi |
+| Ctrl + Shift + Esc | Görev Yöneticisi |
+| Ctrl + Alt + Del | Güvenlik ekranı |
+| Alt + F4 | Pencereyi kapat; masaüstündeyken bilgisayarı kapat |
+| Dosyalar: F3, F4, Alt + D, Backspace | Arama, adres çubuğu, geri |
+
+Bir tuşu sen ya da başka bir eklenti zaten kullanıyorsa seninki kalır, bu atlanır.
+
+GNOME'da karşılığı olmayanlar yok: sesle yazma (Win + H), Recall (Win + J), HDR (Win + Alt + B) ve Ctrl + Shift ile yönetici olarak açma.
+
 ## Bilmekte yarar var
 
+- Görev çubuğunun yerini ve boyunu değiştirmek için boş yerine sağ tıkla, **Görev çubuğu ayarları**'nı seç.
+- **Masaüstünden kaldır** yalnızca simgeyi masaüstünden alır. Dosyan Masaüstü klasöründe durur, masaüstünün **Görünüm** menüsünden geri gelir. Dosyayı gerçekten silmek için **Çöp kutusuna taşı**'yı seç.
 - Dili sonradan değiştirmek için görev çubuğunun boş yerine sağ tıkla. Takvim ve uygulamaların içi gibi GNOME'dan gelen yazılar bilgisayarının dilinde kalır.
 - Uygulama düzenleri yalnızca tanınan sürümlerin arayüz dosyalarını değiştirir. Bir uygulama güncellenip dosyası değişirse o uygulama kendi düzeninde, Windows 11 renkleriyle açılır.
 - Fedora ve GNOME 50 üzerinde yapıldı. Fedora'nın GNOME 48, 49 ve 51 sürümleriyle de (kapsayıcı içinde) denendi.
@@ -58,7 +108,11 @@ Bu deponun bir kopyasından penceresiz kurmak için `./install.sh`, kaldırmak i
 
 - `extension/`: yükleyici, yeni sürüme oturum kapatmadan geçer
 - `core/core.js`: görünümü açar kapatır, asıl ayarları saklar
-- `core/pencereler.js`, `paneller.js`, `masaustu.js`, `gorev.js`, `pano.js`: görev çubuğu ve Başlat, paneller, masaüstü, Görev Görünümü, widget'lar
+- `core/pencereler.js`, `paneller.js`, `masaustu.js`, `gorev.js`: görev çubuğu ve Başlat, paneller, masaüstü, Görev Görünümü
+- `core/cubuk.js`, `cubuk-ayar.js`: görev çubuğunun yeri ve boyu, ayar penceresi
+- `core/pano.js`, `widgetlar.js`: widget paneli ve widget'lar
+- `core/kisayol.js`, `kutular.js`: klavye kısayolları; Çalıştır, emoji, pano ve güvenlik pencereleri
+- `core/emoji.txt`: Unicode CLDR'den emoji adları (© Unicode, Inc., Unicode License v3)
 - `core/win-uyg.py`: sistem uygulamalarını düzenler
 - `core/dil.txt`, `kurulum/dil.txt`: çeviriler, her satır bir yazı
 - `kurulum/`: kurulum penceresi ve indirilen paketi yapan `paket.py`

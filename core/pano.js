@@ -1,250 +1,314 @@
-// Windows 11 widget paneli (Super+W ya da çubuğun en solundaki düğme): soldan kayar.
-// Hava (GNOME Hava Durumu'nda seçili konum varsa), sistem durumu, yapılacaklar, son dosyalar.
-// İnternete kendisi çıkmaz; hava bilgisi GNOME'un kendi hava istemcisinden okunur.
+// Windows 11 widget paneli (Super+W ya da çubuktaki hava düğmesi). Kartlar widgetlar.js'de.
+//  - Kartın başlığından tutup sürükleyerek yeri değişir; üç noktasında ayarları, taşıma ve kaldırma var.
+//  - "Widget ekle" bütün türleri gösterir. Dizilim ~/.config/win11/widgetlar.json'da durur.
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
-import GWeather from 'gi://GWeather';
 import GLib from 'gi://GLib';
-import Pango from 'gi://Pango';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {cev, ondalik, saatYaz, uzunTarih, yuzde} from './dil.js';
-import {gorevYoneticisi, uygAc} from './win-ortak.js';
+import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
+import {cev, saatYaz, uzunTarih} from './dil.js';
+import {conf, confYaz} from './win-ortak.js';
+import {basta, bosAlan, dikey, yan} from './cubuk.js';
+import {TURLER, hava, havaIstemci, oku, sayacDur} from './widgetlar.js';
 
 const V = Clutter.Orientation.VERTICAL;
 const ORTA = Clutter.ActorAlign.CENTER;
-const YAPILACAK = GLib.build_filenamev([GLib.get_user_config_dir(), 'win11', 'yapilacaklar.json']);
+const DOSYA = GLib.build_filenamev([GLib.get_user_config_dir(), 'win11', 'widgetlar.json']);
+const SUTUN = 293, ARA = 12, KENAR = 42;        // sütun eni, aralık, panelin iki yan boşluğu
+const ILK = [['hava', 0], ['takvim', 0], ['sistem', 0], ['medya', 1], ['yapilacak', 1], ['not', 1], ['dosyalar', 1]];
 
-function oku(yol) {
+function dizilimOku() {
     try {
-        return new TextDecoder().decode(GLib.file_get_contents(yol)[1]);
-    } catch {
-        return '';
-    }
+        const d = JSON.parse(oku(DOSYA));
+        if (Array.isArray(d.liste)) {
+            return {sutun: Math.max(1, Math.min(3, Math.round(d.sutun) || 2)),
+                liste: d.liste.filter(w => Object.hasOwn(TURLER, w?.tur)).map(w => ({...w, s: Math.max(0, Math.min(2, Math.round(w.s) || 0))}))};
+        }
+    } catch {}
+    return ilkDizilim();
 }
+const ilkDizilim = () => ({sutun: 2, liste: ILK.map(([tur, s]) => ({tur, s}))});
 
-const havaIstemci = () => Main.panel.statusArea.dateMenu?._weatherItem?._weatherClient ?? null;
-
-// {derece, simge, yer} ya da null
-export function hava() {
-    try {
-        const h = havaIstemci();
-        if (!h?.available || !h.hasLocation || h.loading || !h.info?.is_valid())
-            return null;
-        const [ok, d] = h.info.get_value_temp(GWeather.TemperatureUnit.DEFAULT);
-        return {
-            derece: ok ? `${Math.round(d)}°` : h.info.get_temp_summary(), simge: h.info.get_symbolic_icon_name(),
-            yer: h.info.get_location()?.get_name() ?? '',
-        };
-    } catch (e) {
-        logError(e, 'Windows11: hava');
-        return null;
-    }
-}
-
-export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
+export function panoSinifi(Modal, yardim) {
     return class Pano extends Modal {
         constructor(win) {
             super('win-pano');
-            this._win = win;
+            this.win = win;
+            this.yardim = yardim;           // recentFiles, relTime, launchUri
+            this._d = dizilimOku();
+            this._canli = [];
             const ust = new St.BoxLayout({style_class: 'win-pano-ust', x_expand: true});
             this._saat = new St.Label({style_class: 'win-pano-saat', y_align: ORTA});
             this._tarih = new St.Label({style_class: 'win-pano-tarih', y_align: ORTA, x_expand: true});
             ust.add_child(this._saat);
             ust.add_child(this._tarih);
+            this._ekleBtn = new St.Button({style_class: 'win-pano-ikon', can_focus: true, y_align: ORTA, accessible_name: cev('Widget ekle'),
+                child: new St.Icon({icon_name: 'list-add-symbolic', icon_size: 16})});
+            this._ekleBtn.connect('clicked', () => this._sayfa(!this._galeri));
+            const daha = new St.Button({style_class: 'win-pano-ikon', can_focus: true, y_align: ORTA, accessible_name: cev('Panel ayarları'),
+                child: new St.Icon({icon_name: 'view-more-horizontal-symbolic', icon_size: 16})});
+            daha.connect('clicked', () => this._panelMenu(daha));
+            ust.add_child(this._ekleBtn);
+            ust.add_child(daha);
             this.box.add_child(ust);
-            const sv = new St.ScrollView({x_expand: true, y_expand: true, overlay_scrollbars: true,
+            this._sv = new St.ScrollView({x_expand: true, y_expand: true, overlay_scrollbars: true,
                 hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC});
-            const ikili = new St.BoxLayout({style_class: 'win-pano-ikili', x_expand: true});
-            sv.set_child(new St.BoxLayout({orientation: V}));
-            sv.get_child().add_child(ikili);
-            this.box.add_child(sv);
-            this._sol = new St.BoxLayout({orientation: V, style_class: 'win-pano-sutun', x_expand: true});
-            this._sag = new St.BoxLayout({orientation: V, style_class: 'win-pano-sutun', x_expand: true});
-            ikili.add_child(this._sol);
-            ikili.add_child(this._sag);
-
-            this._hava = this._kart(this._sol, cev('Hava durumu'), 'weather-few-clouds-symbolic');
-            this._sistem = this._kart(this._sol, cev('Sistem'), 'computer-symbolic');
-            this._olc = {};
-            for (const [k, ad] of [['cpu', cev('İşlemci')], ['ram', cev('Bellek')], ['disk', cev('Disk')], ['pil', cev('Pil')]]) {
-                const s = new St.BoxLayout({orientation: V, style_class: 'win-pano-olcum', x_expand: true});
-                const b = new St.BoxLayout({x_expand: true});
-                b.add_child(new St.Label({text: ad, x_expand: true}));
-                const deger = new St.Label({style_class: 'win-pano-deger'});
-                b.add_child(deger);
-                s.add_child(b);
-                const cubuk = new St.Widget({style_class: 'win-pano-cubuk', x_expand: true, width: 240});
-                const dolu = new St.Widget({style_class: 'win-pano-dolu'});
-                cubuk.add_child(dolu);
-                s.add_child(cubuk);
-                this._sistem.add_child(s);
-                this._olc[k] = {deger, dolu, s};
-            }
-            const gy = new St.Button({style_class: 'win-start-more', label: cev('Görev Yöneticisi'), x_align: Clutter.ActorAlign.START, can_focus: true});
-            gy.connect('clicked', () => {
-                this.close();
-                gorevYoneticisi();
-            });
-            this._sistem.add_child(gy);
-
-            this._yap = this._kart(this._sag, cev('Yapılacaklar'), 'checkbox-checked-symbolic');
-            this._giris = new St.Entry({style_class: 'win-pano-giris', hint_text: cev('Görev ekle'), can_focus: true, x_expand: true});
-            this._giris.clutter_text.connect('activate', () => {
-                const t = this._giris.get_text().trim();
-                if (!t)
-                    return;
-                this._giris.set_text('');
-                this._yapYaz([...this._yapOku(), {ad: t, bitti: false}]);
-            });
-            this._yap.add_child(this._giris);
-            this._yapListe = new St.BoxLayout({orientation: V, x_expand: true});
-            this._yap.add_child(this._yapListe);
-
-            // şehir seçilince ya da hava bilgisi gelince açık panel yenilenir
-            this._istemci = havaIstemci();
-            this._havaId = this._istemci?.connect('changed', () => this.isOpen && this._dene(this._havaDoldur)) ?? 0;
-
-            this._dosya = this._kart(this._sag, cev('Son dosyalar'), 'document-open-recent-symbolic');
-            this._dosyaListe = new St.BoxLayout({orientation: V, x_expand: true});
-            this._dosya.add_child(this._dosyaListe);
+            this._ic = new St.BoxLayout({orientation: V});
+            this._sv.set_child(this._ic);
+            this.box.add_child(this._sv);
         }
 
-        _kart(kutu, ad, simge) {
+        // bir kart doldurulamazsa panel yine de açılır
+        dene(fn) {
+            try {
+                return fn.call(this);
+            } catch (e) {
+                logError(e, 'Windows11: widget paneli');
+                return null;
+            }
+        }
+
+        // ------------------------------------------------ dizilim
+        _yaz() {
+            this.dene(() => {
+                GLib.mkdir_with_parents(GLib.path_get_dirname(DOSYA), 0o755);
+                GLib.file_set_contents(DOSYA, JSON.stringify(this._d));
+            });
+        }
+
+        // kartın bir ayarı (not yazısı gibi sık değişenler kartı yeniden kurmaz)
+        koy(w, k, v) {
+            w[k] = v;
+            this._yaz();
+        }
+
+        // ekrana sığan sütun sayısı
+        _n() {
+            const m = this._monitor(), b = bosAlan(m);
+            return Math.max(1, Math.min(this._d.sutun, Math.floor((b.w - 24 - KENAR + ARA) / (SUTUN + ARA))));
+        }
+
+        _sutundakiler(s) {
+            const n = this._n();
+            return this._d.liste.filter(w => Math.min(w.s, n - 1) === s);
+        }
+
+        // w kartını s sütununda önceki sıradaki i. yere koy
+        _tasi(w, s, i) {
+            const l = this._sutundakiler(s).filter(o => o !== w), sonraki = l[i];
+            this._d.liste = this._d.liste.filter(o => o !== w);
+            w.s = s;
+            this._d.liste.splice(sonraki ? this._d.liste.indexOf(sonraki) : this._d.liste.length, 0, w);
+            this._yaz();
+            this._doldur();
+        }
+
+        _ekle(tur) {
+            const n = this._n(), dolu = [...Array(n).keys()].map(s => this._sutunlar?.[s] ?? 0);
+            this._d.liste.push({tur, s: dolu.indexOf(Math.min(...dolu))});
+            this._yaz();
+            this._sayfa(false);
+            // yeni kart görünsün
+            this._kaydir = GLib.idle_add(GLib.PRIORITY_LOW, () => {
+                this._kaydir = 0;
+                const a = this._sv.vadjustment;
+                a.ease(a.upper - a.page_size, {duration: 250, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+
+        // ------------------------------------------------ çizim
+        _bosalt() {
+            for (const c of this._canli)
+                this.dene(() => c.kapan?.());
+            this._canli = [];
+            this._ic.destroy_all_children();
+        }
+
+        _sayfa(galeri) {
+            this._galeri = galeri;
+            this._ekleBtn.child.icon_name = galeri ? 'win-geri-symbolic' : 'list-add-symbolic';
+            this._doldur();
+            this._sv.vadjustment.value = 0;
+        }
+
+        _doldur() {
+            const y = this._sv.vadjustment.value;
+            // yeni kart en kısa sütuna gider: galeri açılırken boyları sakla
+            if (this._galeri && this._kaplar)
+                this._sutunlar = this._kaplar.map(k => k.get_children().reduce((t, c) => t + c.height, 0));
+            this._bosalt();
+            this._kaplar = null;
+            if (this._galeri) {
+                this._galeriDoldur();
+                return;
+            }
+            const satir = new St.BoxLayout({style_class: 'win-pano-ikili', x_expand: true});
+            this._ic.add_child(satir);
+            this._kaplar = [];
+            for (let s = 0; s < this._n(); s++) {
+                const k = new St.BoxLayout({orientation: V, style_class: 'win-pano-sutun', x_expand: true, y_expand: true, reactive: true});
+                k._delegate = {
+                    handleDragOver: src => (src?.winWidget ? DND.DragMotionResult.MOVE_DROP : DND.DragMotionResult.CONTINUE),
+                    acceptDrop: src => {
+                        if (!src?.winWidget)
+                            return false;
+                        const py = global.get_pointer()[1], w = src.winWidget;
+                        const i = k.get_children().filter(c => c.winWidget && c.winWidget !== w && c.get_transformed_position()[1] + c.height / 2 < py).length;
+                        // sürükleme bitmeden kartı yıkma
+                        this._birak = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                            this._birak = 0;
+                            this._tasi(w, s, i);
+                            return GLib.SOURCE_REMOVE;
+                        });
+                        return true;
+                    },
+                };
+                satir.add_child(k);
+                this._kaplar.push(k);
+                for (const w of this._sutundakiler(s))
+                    k.add_child(this._kart(w));
+            }
+            if (!this._d.liste.length) {
+                const b = new St.Button({style_class: 'win-start-more', label: cev('Widget ekle'), can_focus: true, x_align: Clutter.ActorAlign.START});
+                b.connect('clicked', () => this._sayfa(true));
+                this._kaplar[0].add_child(b);
+            }
+            this._sv.vadjustment.value = y;
+        }
+
+        _kart(w) {
+            const t = TURLER[w.tur];
             const k = new St.BoxLayout({orientation: V, style_class: 'win-pano-kart', x_expand: true});
-            const b = new St.BoxLayout({style_class: 'win-pano-kart-ust'});
-            b.add_child(new St.Icon({icon_name: simge, icon_size: 16, y_align: ORTA}));
-            b.add_child(new St.Label({text: ad, y_align: ORTA}));
+            k.winWidget = w;
+            const b = new St.BoxLayout({style_class: 'win-pano-kart-ust', reactive: true, x_expand: true});
+            b.add_child(new St.Icon({icon_name: t.simge, icon_size: 16, y_align: ORTA}));
+            b.add_child(new St.Label({text: cev(t.ad), y_align: ORTA, x_expand: true}));
+            const nokta = new St.Button({style_class: 'win-pano-ikon kucuk', can_focus: true, y_align: ORTA, accessible_name: cev('Widget ayarları'),
+                child: new St.Icon({icon_name: 'view-more-horizontal-symbolic', icon_size: 14})});
+            nokta.connect('clicked', () => this._kartMenu(w, nokta));
+            b.add_child(nokta);
+            b._delegate = {winWidget: w,
+                getDragActor: () => new Clutter.Clone({source: k, width: k.width, height: k.height}), getDragActorSource: () => k};
+            DND.makeDraggable(b, {dragActorOpacity: 190});
             k.add_child(b);
-            kutu.add_child(k);
+            const ic = new St.BoxLayout({orientation: V, style_class: 'win-pano-sutun', x_expand: true});
+            k.add_child(ic);
+            const c = this.dene(() => t.kur(ic, w, this));
+            if (c)
+                this._canli.push(c);
             return k;
         }
 
-        // bir bölüm doldurulamazsa panel yine de açılır
-        _dene(fn) {
-            try {
-                fn.call(this);
-            } catch (e) {
-                logError(e, 'Windows11: widget paneli');
-            }
-        }
-
-        _dosyaDoldur() {
-            this._dosyaListe.destroy_all_children();
-            const ds = recentFiles(5);
-            if (!ds.length)
-                this._dosyaListe.add_child(new St.Label({text: cev('Son açılan dosya yok'), style_class: 'win-row-sub win-empty'}));
-            for (const f of ds) {
-                this._dosyaListe.add_child(this._win.start._row(f.gicon, f.name, relTime(f.time), () => {
-                    this.close();
-                    launchUri(f.uri);
-                }));
-            }
-        }
-
-        _yapOku() {
-            try {
-                const l = JSON.parse(oku(YAPILACAK));
-                return Array.isArray(l) ? l : [];
-            } catch {
-                return [];
-            }
-        }
-
-        _yapYaz(l) {
-            GLib.mkdir_with_parents(GLib.path_get_dirname(YAPILACAK), 0o755);
-            GLib.file_set_contents(YAPILACAK, JSON.stringify(l));
-            this._yapDoldur();
-        }
-
-        _yapDoldur() {
-            this._yapListe.destroy_all_children();
-            const l = this._yapOku();
-            if (!l.length)
-                this._yapListe.add_child(new St.Label({text: cev('Liste boş'), style_class: 'win-row-sub win-empty'}));
-            l.forEach((g, i) => {
-                const s = new St.BoxLayout({x_expand: true, style_class: 'win-pano-gorev'});
-                const b = new St.Button({style_class: 'win-app-row', can_focus: true, x_expand: true});
-                const h = new St.BoxLayout({style_class: 'win-pano-kart-ust', x_expand: true});
-                h.add_child(new St.Icon({icon_name: g.bitti ? 'checkbox-checked-symbolic' : 'checkbox-symbolic', icon_size: 16}));
-                const t = new St.Label({text: g.ad, x_expand: true, y_align: ORTA, opacity: g.bitti ? 130 : 255});
-                t.clutter_text.set({line_wrap: true, line_wrap_mode: Pango.WrapMode.WORD_CHAR, ellipsize: Pango.EllipsizeMode.NONE});
-                h.add_child(t);
-                b.set_child(h);
-                b.connect('clicked', () => this._yapYaz(this._yapOku().map((o, j) => j === i ? {...o, bitti: !o.bitti} : o)));
-                const x = new St.Button({style_class: 'win-oniz-kapat', can_focus: true, y_align: ORTA,
-                    child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 12})});
-                x.connect('clicked', () => this._yapYaz(this._yapOku().filter((o, j) => j !== i)));
+        _galeriDoldur() {
+            const l = new St.BoxLayout({orientation: V, style_class: 'win-pano-sutun', x_expand: true});
+            this._ic.add_child(l);
+            l.add_child(new St.Label({text: cev('Widget ekle'), style_class: 'win-pano-ay'}));
+            for (const [k, t] of Object.entries(TURLER)) {
+                const s = new St.BoxLayout({style_class: 'win-ayar-satir', x_expand: true});
+                s.add_child(new St.Icon({icon_name: t.simge, icon_size: 24, y_align: ORTA}));
+                const y = new St.BoxLayout({orientation: V, x_expand: true, y_align: ORTA});
+                y.add_child(new St.Label({text: cev(t.ad)}));
+                const alt = new St.Label({text: cev(t.anlat), style_class: 'win-row-sub'});
+                alt.clutter_text.set({line_wrap: true, ellipsize: 0});
+                y.add_child(alt);
+                s.add_child(y);
+                const var_ = !t.cok && this._d.liste.some(w => w.tur === k);
+                const b = new St.Button({style_class: 'win-start-more', label: var_ ? cev('Eklendi') : cev('Ekle'), y_align: ORTA,
+                    can_focus: !var_, reactive: !var_, opacity: var_ ? 130 : 255});
+                b.connect('clicked', () => this._ekle(k));
                 s.add_child(b);
-                s.add_child(x);
-                this._yapListe.add_child(s);
-            });
-        }
-
-        _havaDoldur() {
-            this._havaIc?.destroy();
-            const ic = this._havaIc = new St.BoxLayout({orientation: V, x_expand: true, style_class: 'win-pano-sutun'});
-            this._hava.add_child(ic);
-            const h = hava();
-            if (h) {
-                const b = new St.BoxLayout({style_class: 'win-row-box'});
-                b.add_child(new St.Icon({icon_name: h.simge, icon_size: 44}));
-                b.add_child(new St.Label({text: h.derece, style_class: 'win-pano-derece', y_align: ORTA}));
-                ic.add_child(b);
-                ic.add_child(new St.Label({text: h.yer, style_class: 'win-row-sub'}));
-            } else {
-                const secili = havaIstemci()?.hasLocation;
-                const t = new St.Label({style_class: 'win-row-sub',
-                    text: secili ? cev('Hava bilgisi alınıyor ya da şu an ulaşılamıyor.') : cev('Konum seçilmemiş. Hava Durumu uygulamasında şehrini seçince burada ve görev çubuğunda görünür.')});
-                t.clutter_text.set({line_wrap: true, ellipsize: Pango.EllipsizeMode.NONE});
-                ic.add_child(t);
+                l.add_child(s);
             }
-            const d = new St.Button({style_class: 'win-start-more', label: h ? cev('Tahmini aç') : cev('Hava Durumu'), x_align: Clutter.ActorAlign.START, can_focus: true});
-            d.connect('clicked', () => {
-                this.close();
-                uygAc(['org.gnome.Weather.desktop'], 'Hava Durumu');
-            });
-            ic.add_child(d);
         }
 
-        _olcum(k, oran, yazi) {
-            const o = this._olc[k];
-            o.deger.text = yazi;
-            o.dolu.ease({width: Math.round(240 * Math.max(0, Math.min(1, oran))), duration: 300, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        // ------------------------------------------------ menüler
+        _menu(oge, items) {
+            const [x, y] = oge.get_transformed_position();
+            this.win.sagTik.ac(x + oge.width / 2, y + oge.height, items);
         }
 
-        _sistemOlc() {
-            const c = oku('/proc/stat').split('\n')[0].trim().split(/\s+/).slice(1, 9).map(Number);
-            const top = c.reduce((a, b) => a + b, 0), bos = c[3] + c[4];
-            if (this._cpu) {
-                const dt = top - this._cpu[0], db = bos - this._cpu[1];
-                if (dt > 0)
-                    this._olcum('cpu', 1 - db / dt, yuzde(100 * (1 - db / dt)));
-            } else {
-                this._olcum('cpu', 0, '…');
+        // widgetlar.js'deki ayar tanımından menü satırı
+        _ayarSatiri(w, a) {
+            const deger = (a.genel ? conf[a.k] : w[a.k]) ?? a.ilk;
+            const koy = v => {
+                if (a.genel) {
+                    confYaz({[a.k]: v});
+                    this.win._panoD?.yaz();
+                } else {
+                    this.koy(w, a.k, v);
+                }
+                this._doldur();
+            };
+            if (a.sec)
+                return {ad: a.ad, alt: a.sec.map(([v, ad]) => ({ad, secili: v === deger, fn: () => koy(v)}))};
+            if (a.coklu) {
+                return {ad: a.ad, alt: a.coklu.map(([v, ad]) => ({ad, secili: deger.includes(v),
+                    fn: () => koy(deger.includes(v) ? deger.filter(o => o !== v) : [...deger, v])}))};
             }
-            this._cpu = [top, bos];
-            const m = oku('/proc/meminfo');
-            const al = k => Number(m.match(new RegExp(`${k}:\\s+(\\d+)`))?.[1] ?? 0) / 1048576;
-            const T = al('MemTotal'), K = T - al('MemAvailable');
-            this._olcum('ram', T ? K / T : 0, `${ondalik(K)} / ${ondalik(T)} GB`);
+            return {ad: a.ad, secili: !!deger, fn: () => koy(!deger)};
         }
 
-        _yavas() {
+        _kartMenu(w, oge) {
+            const n = this._n(), s = Math.min(w.s, n - 1), l = this._sutundakiler(s), i = l.indexOf(w);
+            const ayar = TURLER[w.tur].ayar?.() ?? [];
+            this._menu(oge, [
+                ...ayar.map(a => this._ayarSatiri(w, a)), ...ayar.length ? [null] : [],
+                ...i > 0 ? [{ad: cev('Yukarı taşı'), simge: 'go-up-symbolic', fn: () => this._tasi(w, s, i - 1)}] : [],
+                ...i < l.length - 1 ? [{ad: cev('Aşağı taşı'), simge: 'go-down-symbolic', fn: () => this._tasi(w, s, i + 1)}] : [],
+                ...s > 0 ? [{ad: cev('Sola taşı'), simge: 'go-previous-symbolic', fn: () => this._tasi(w, s - 1, i)}] : [],
+                ...s < n - 1 ? [{ad: cev('Sağa taşı'), simge: 'go-next-symbolic', fn: () => this._tasi(w, s + 1, i)}] : [],
+                {ad: cev('Kaldır'), simge: 'edit-delete-symbolic', fn: () => {
+                    this._d.liste = this._d.liste.filter(o => o !== w);
+                    this._yaz();
+                    this._doldur();
+                }},
+            ]);
+        }
+
+        _panelMenu(oge) {
+            this._menu(oge, [
+                ...[1, 2, 3].map(n => ({ad: n === 1 ? cev('1 sütun') : cev('{0} sütun', n), secili: this._d.sutun === n, fn: () => {
+                    this._d.sutun = n;
+                    this._yaz();
+                    this._yerles();
+                    this._doldur();
+                }})), null,
+                {ad: cev('Widget ekle'), simge: 'list-add-symbolic', fn: () => this._sayfa(true)},
+                // notlar silinmesin: yazılı olanlar yeni dizilimde de durur
+                {ad: cev('Varsayılan dizilim'), simge: 'view-refresh-symbolic', fn: () => {
+                    this._bosalt();
+                    const yazili = this._d.liste.filter(w => w.tur === 'not' && w.yazi);
+                    this._d = ilkDizilim();
+                    if (yazili.length)
+                        this._d.liste = [...this._d.liste.filter(w => w.tur !== 'not'), ...yazili.map(w => ({...w, s: 1}))];
+                    this._yaz();
+                    this._yerles();
+                    this._doldur();
+                }},
+            ]);
+        }
+
+        // ------------------------------------------------ açılış
+        _sn() {
             this._saat.text = saatYaz(GLib.DateTime.new_now_local());
-            this._tarih.text = uzunTarih(new Date());
-            Gio.File.new_for_path(GLib.get_home_dir()).query_filesystem_info_async('filesystem::size,filesystem::free', 0, null, (f, r) => {
-                try {
-                    const i = f.query_filesystem_info_finish(r);
-                    const T = i.get_attribute_uint64('filesystem::size'), B = i.get_attribute_uint64('filesystem::free');
-                    if (!this._bitti)
-                        this._olcum('disk', 1 - B / T, cev('{0} GB boş', Math.round(B / 1e9)));
-                } catch {}
-            });
-            const pil = Main.panel.statusArea.quickSettings?._system?._systemItem?._powerToggle?._proxy;
-            this._olc.pil.s.visible = !!pil?.IsPresent;
-            if (pil?.IsPresent)
-                this._olcum('pil', pil.Percentage / 100, `${yuzde(pil.Percentage)}${pil.State === 1 ? ` · ${cev('şarj oluyor')}` : ''}`);
+            for (const c of this._canli)
+                this.dene(() => c.saniye?.());
+        }
+
+        // panel, düğmesinin olduğu tarafta durur
+        _yerles() {
+            const m = this._monitor(), b = bosAlan(m), n = this._n();
+            const w = n * SUTUN + (n - 1) * ARA + KENAR, h = Math.min(760, b.h - 24);
+            const sagda = yan() === 'sag' || !dikey() && basta();
+            this.box.set_size(w, h);
+            this.box.set_position(sagda ? b.x + b.w - w - 12 : b.x + 12,
+                yan() === 'ust' || dikey() && !basta() ? b.y + 12 : b.y + b.h - h - 12);
+            this._yon = sagda ? 80 : -80;
+        }
+
+        _kapanis() {
+            return {translation_x: this._yon / 2};
         }
 
         toggle() {
@@ -258,70 +322,73 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             if (this.isOpen)
                 return false;
             Main.overview.hide();
-            this._dene(() => havaIstemci()?.update());
-            this._dene(this._havaDoldur);
-            this._dene(this._yapDoldur);
-            this._dene(this._dosyaDoldur);
+            this.win.cubuk.goster();
+            this.dene(() => havaIstemci()?.update());
             if (!super.open())
                 return false;
-            const m = this._monitor(), ph = Main.layoutManager.panelBox.height;
-            const w = Math.min(640, m.width - 24), h = Math.min(760, m.height - ph - 24);
-            this.box.set_size(w, h);
-            this.box.set_position(12, m.height - ph - h - 12);
+            this._yerles();
+            this.dene(() => this._sayfa(false));
             this.box.remove_all_transitions();
-            this.box.opacity = 0;
-            this.box.translation_y = 0;
-            this.box.translation_x = -80;
+            this.box.set({opacity: 0, translation_x: this._yon, translation_y: 0});
             this.box.ease({opacity: 255, translation_x: 0, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_EXPO});
             this.root.grab_key_focus();
-            this._cpu = null;
-            this._dene(this._yavas);
-            this._dene(this._sistemOlc);
+            this._tarih.text = this._n() > 1 ? uzunTarih(new Date()) : '';
+            this._sn();
             this._zaman = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
-                this._sistemOlc();
+                this._sn();
                 return GLib.SOURCE_CONTINUE;
             });
             return true;
         }
 
         _dur() {
-            if (this._zaman)
-                GLib.source_remove(this._zaman);
-            this._zaman = 0;
+            for (const k of ['_zaman', '_kaydir', '_birak']) {
+                if (this[k])
+                    GLib.source_remove(this[k]);
+                this[k] = 0;
+            }
         }
 
         close() {
+            if (!this.isOpen)
+                return;
             this._dur();
+            // kartların arka plan işleri durur; görüntü kapanma animasyonu için kalır
+            for (const c of this._canli)
+                this.dene(() => c.kapan?.());
+            this._canli = [];
             super.close();
         }
 
         destroy() {
-            this._bitti = true;
             this._dur();
-            if (this._havaId)
-                this._istemci.disconnect(this._havaId);
-            this._havaId = 0;
+            this._bosalt();
+            sayacDur();
             super.destroy();
         }
     };
 }
 
-// görev çubuğunun en solundaki düğme: hava varsa derece, yoksa yalnız simge
+// görev çubuğundaki düğme: hava varsa derece, yoksa yalnız simge
 export class PanoDugme {
     constructor(pano) {
-        this._ic = new St.Icon({icon_name: 'weather-few-clouds-symbolic', icon_size: 20, y_align: ORTA});
-        this._yazi = new St.Label({y_align: ORTA, style_class: 'win-pano-dugme-yazi', visible: false});
-        const b = new St.BoxLayout({style_class: 'win-pano-kart-ust', y_align: ORTA});
-        b.add_child(this._ic);
-        b.add_child(this._yazi);
-        this.actor = new St.Button({style_class: 'panel-button win-pano-dugme', can_focus: true, child: b});
+        this._ic = new St.Icon({icon_name: 'weather-few-clouds-symbolic', icon_size: 20, y_align: ORTA, x_align: ORTA});
+        this._yazi = new St.Label({y_align: ORTA, x_align: ORTA, style_class: 'win-pano-dugme-yazi', visible: false});
+        this._kutu = new St.BoxLayout({style_class: 'win-pano-kart-ust', y_align: ORTA});
+        this._kutu.add_child(this._ic);
+        this._kutu.add_child(this._yazi);
+        this.actor = new St.Button({style_class: 'panel-button win-pano-dugme', can_focus: true, child: this._kutu});
         this.actor.connect('clicked', () => pano.toggle());
         this._h = havaIstemci();
-        this._id = this._h?.connect('changed', () => this._yaz()) ?? 0;
-        this._yaz();
+        this._id = this._h?.connect('changed', () => this.yaz()) ?? 0;
+        this.yaz();
     }
 
-    _yaz() {
+    dikey(d) {
+        this._kutu.orientation = d ? V : Clutter.Orientation.HORIZONTAL;
+    }
+
+    yaz() {
         const h = hava();
         this._ic.icon_name = h?.simge ?? 'weather-few-clouds-symbolic';
         this._yazi.visible = !!h;

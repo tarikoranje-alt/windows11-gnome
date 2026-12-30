@@ -15,6 +15,7 @@ s = s.replace('Windows 11 ŞABLONU (açık). tema-win-koyu.css bundan türetilir
 s = re.sub(r'color: #ffffff;(\s*)background-color: #005fb8', r'color: #000000;\1background-color: #4cc2ff', s)
 s = s.replace('selected-color: #ffffff', 'selected-color: #000000')
 s = s.replace('background-color: #ffffff', 'background-color: rgba(255, 255, 255, 0.09)')
+s = s.replace('#c42b1d', '#ff99a4')
 s = s.replace('#005fb8', '#4cc2ff').replace('#1a6fc2', '#47b1e8')
 # gölgeler siyah ve daha koyu kalır; ince kenar / iç çizgiler beyaza döner
 def black(m):

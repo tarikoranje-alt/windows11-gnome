@@ -1,0 +1,182 @@
+// Görev çubuğu ayarları penceresi: Windows Ayarlar'daki gibi satırlar. Değişiklik anında görünür.
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import St from 'gi://St';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
+import {conf, confYaz, CUBUK, mod} from './win-ortak.js';
+import {KALIN, SIMGE, dikey, kalinlik, saydamlik, simgeBoy} from './cubuk.js';
+import {cev} from './dil.js';
+
+const V = Clutter.Orientation.VERTICAL, ORTA = Clutter.ActorAlign.CENTER;
+
+export const ayarSinifi = Modal => class CubukAyar extends Modal {
+    constructor(degisti) {
+        super('win-ayar');
+        this._degisti = degisti;
+        const ust = new St.BoxLayout({style_class: 'win-ayar-ust', x_expand: true});
+        ust.add_child(new St.Icon({icon_name: 'preferences-system-symbolic', icon_size: 18, y_align: ORTA}));
+        ust.add_child(new St.Label({text: cev('Görev çubuğu ayarları'), style_class: 'win-ayar-baslik', x_expand: true, y_align: ORTA}));
+        const x = new St.Button({style_class: 'win-geri', can_focus: true, accessible_name: cev('Kapat'),
+            child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 16})});
+        x.connect('clicked', () => this.close());
+        ust.add_child(x);
+        this.box.add_child(ust);
+        const sv = new St.ScrollView({x_expand: true, y_expand: true, overlay_scrollbars: true,
+            hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC});
+        this._liste = new St.BoxLayout({orientation: V, style_class: 'win-ayar-liste', x_expand: true});
+        sv.set_child(this._liste);
+        this.box.add_child(sv);
+    }
+
+    open() {
+        this._doldur();
+        if (!super.open())
+            return false;
+        const m = this._monitor(), w = Math.min(600, m.width - 120), h = Math.min(640, m.height - 140);
+        this.box.set_size(w, h);
+        this.box.set_position(Math.round((m.width - w) / 2), Math.round((m.height - h) / 2));
+        this.box.remove_all_transitions();
+        this.box.set({opacity: 0, translation_y: 30});
+        this.box.ease({opacity: 255, translation_y: 0, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUINT});
+        this.root.grab_key_focus();
+        return true;
+    }
+
+    // sürgü sürüklenirken her adımda bütün pencereler yeniden boyutlanmasın: kısa bir bekleme
+    _koy(k, v, hemen = true) {
+        conf[k] = v;
+        if (this._id)
+            GLib.source_remove(this._id);
+        this._id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, hemen ? 10 : 90, () => {
+            this._id = 0;
+            confYaz({});
+            this._degisti();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _bolum(ad) {
+        this._liste.add_child(new St.Label({text: ad, style_class: 'win-ayar-bolum'}));
+    }
+
+    _satir(ad, alt, denetim) {
+        const s = new St.BoxLayout({style_class: 'win-ayar-satir', x_expand: true});
+        const y = new St.BoxLayout({orientation: V, x_expand: true, y_align: ORTA});
+        y.add_child(new St.Label({text: ad}));
+        if (alt) {
+            const l = new St.Label({text: alt, style_class: 'win-row-sub'});
+            l.clutter_text.set({line_wrap: true, ellipsize: 0});
+            y.add_child(l);
+        }
+        s.add_child(y);
+        denetim.y_align = ORTA;
+        s.add_child(denetim);
+        this._liste.add_child(s);
+    }
+
+    // yan yana düğmeler: biri seçili
+    _secim(ad, alt, k, simdiki, secenek) {
+        const kutu = new St.BoxLayout({style_class: 'win-segment'});
+        const btn = secenek.map(([deger, yazi]) => {
+            const b = new St.Button({label: yazi, can_focus: true, checked: deger === simdiki, style_class: 'win-segment-oge'});
+            b.connect('clicked', () => {
+                btn.forEach(o => (o.checked = o === b));
+                this._koy(k, deger);
+                if (k === 'yan')
+                    this._hizaAd();
+            });
+            kutu.add_child(b);
+            return b;
+        });
+        this._satir(ad, alt, kutu);
+        return btn;
+    }
+
+    _surgu(ad, alt, k, deger, [a, b], birim) {
+        const kutu = new St.BoxLayout({style_class: 'win-ayar-surgu'});
+        const s = new Slider((deger - a) / (b - a));
+        s.set({width: 190, y_align: ORTA, accessible_name: ad});
+        const y = new St.Label({text: `${deger}${birim}`, style_class: 'win-ayar-deger', y_align: ORTA});
+        s.connect('notify::value', () => {
+            const v = Math.round(a + s.value * (b - a));
+            y.text = `${v}${birim}`;
+            if (v !== conf[k] && !this._izle)
+                this._koy(k, v, false);
+            // ayrıca seçilmemişse simge boyu çubukla birlikte değişir
+            if (k === 'kalin' && !conf.simgeBoy)
+                this._simgeSurgu?.(simgeBoy());
+        });
+        if (k === 'simgeBoy') {
+            this._simgeSurgu = v => {
+                this._izle = true;
+                s.value = (v - a) / (b - a);
+                this._izle = false;
+            };
+        }
+        kutu.add_child(s);
+        kutu.add_child(y);
+        this._satir(ad, alt, kutu);
+    }
+
+    _anahtar(ad, alt, k) {
+        const an = new PopupMenu.Switch(!!conf[k]);
+        an.reactive = false;        // tıklamayı saran düğme alır
+        const b = new St.Button({can_focus: true, style_class: 'win-ayar-anahtar', child: an, accessible_name: ad});
+        b.connect('clicked', () => {
+            an.state = !an.state;
+            this._koy(k, an.state);
+        });
+        this._satir(ad, alt, b);
+    }
+
+    _hizaAd() {
+        if (this._hiza)
+            this._hiza[1].label = dikey() ? cev('Üstte') : cev('Solda');
+    }
+
+    _doldur() {
+        this._liste.destroy_all_children();
+        this._hiza = this._simgeSurgu = null;
+        this._bolum(cev('Konum'));
+        this._secim(cev('Ekrandaki yeri'), '', 'yan', conf.yan,
+            [['alt', cev('Alt')], ['ust', cev('Üst')], ['sol', cev('Sol')], ['sag', cev('Sağ')]]);
+        if (!mod.on) {
+            this._hiza = this._secim(cev('Simgelerin yeri'), '', 'hiza', conf.hiza === 'sol' ? 'sol' : 'orta', [['orta', cev('Ortada')], ['sol', '']]);
+            this._hizaAd();
+        }
+        this._anahtar(cev('Otomatik gizle'), cev('Fareyi ekranın kenarına götürünce görünür.'), 'gizle');
+        this._bolum(cev('Boyut'));
+        this._surgu(cev('Çubuğun kalınlığı'), '', 'kalin', kalinlik(), KALIN, ' px');
+        this._surgu(cev('Simge boyu'), '', 'simgeBoy', simgeBoy(), SIMGE, ' px');
+        this._bolum(cev('Görünüş'));
+        this._surgu(cev('Saydamlık'), '', 'saydam', saydamlik(this._koyu), [0, 100], '%');
+        this._anahtar(cev('Arkasını bulanıklaştır'), '', 'bulanik');
+        this._bolum(cev('Öğeler'));
+        this._secim(cev('Arama'), dikey() ? cev('Yandaki çubukta arama kutusu simge olarak görünür.') : '', 'arama', conf.arama,
+            [['kutu', cev('Kutu')], ['simge', cev('Simge')], ['yok', cev('Gizli')]]);
+        this._anahtar(cev('Görev Görünümü düğmesi'), '', 'gorevDugme');
+        if (!mod.on)
+            this._anahtar(cev('Widget düğmesi'), '', 'panoDugme');
+        this._anahtar(cev('Saatte tarih'), '', 'tarih');
+        this._anahtar(cev('Saatte saniye'), '', 'saniye');
+        const sifir = new St.Button({style_class: 'win-start-more', label: cev('Varsayılana dön'), can_focus: true, x_align: Clutter.ActorAlign.START});
+        sifir.connect('clicked', () => {
+            Object.assign(conf, CUBUK);
+            this._koy('hiza', CUBUK.hiza);
+            this._doldur();
+        });
+        this._liste.add_child(sifir);
+    }
+
+    koyu(v) {
+        this._koyu = v;
+    }
+
+    destroy() {
+        if (this._id)
+            GLib.source_remove(this._id);
+        this._id = 0;
+        super.destroy();
+    }
+};

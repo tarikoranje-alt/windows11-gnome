@@ -163,3 +163,147 @@ Değiştirme tarihi (önce yeni)|Date modified (newest)|Änderungsdatum (neueste
 Değiştirme tarihi (önce eski)|Date modified (oldest)|Änderungsdatum (älteste zuerst)|Gewijzigd op (oudste eerst)|Modifié le (plus ancien)|Fecha de modificación (más antiguo)|Data de modificação (mais antigo)
 Tür|Type|Typ|Type|Type|Tipo|Tipo
 Boyut|Size|Größe|Grootte|Taille|Tamaño|Tamanho
+1 dakika azalt|1 minute less|1 Minute weniger|1 minuut minder|1 minute de moins|1 minuto menos|1 minuto a menos
+1 dakika ekle|1 minute more|1 Minute mehr|1 minuut meer|1 minute de plus|1 minuto más|Mais 1 minuto
+1 sütun|1 column|1 Spalte|1 kolom|1 colonne|1 columna|1 coluna
+{0} sütun|{0} columns|{0} Spalten|{0} kolommen|{0} colonnes|{0} columnas|{0} colunas
+Adsız parça|Untitled track|Unbenannter Titel|Naamloos nummer|Titre inconnu|Pista sin título|Faixa sem título
+Aklındakini yaz. Birden çok not ekleyebilirsin.|Write down a thought. You can add more than one note.|Schreib einen Gedanken auf. Mehrere Notizen sind möglich.|Schrijf iets op. Je kunt meer dan één notitie toevoegen.|Écrivez une idée. Vous pouvez ajouter plusieurs notes.|Escribe una idea. Puedes añadir varias notas.|Escreva uma ideia. Pode adicionar várias notas.
+Alt|Bottom|Unten|Onder|Bas|Abajo|Baixo
+Üst|Top|Oben|Boven|Haut|Arriba|Cima
+Sol|Left|Links|Links|Gauche|Izquierda|Esquerda
+Sağ|Right|Rechts|Rechts|Droite|Derecha|Direita
+Amsterdam|Amsterdam|Amsterdam|Amsterdam|Amsterdam|Ámsterdam|Amesterdão
+Arama|Search|Suche|Zoeken|Recherche|Búsqueda|Pesquisa
+Arkasını bulanıklaştır|Blur the background|Hintergrund weichzeichnen|Achtergrond vervagen|Flouter l'arrière-plan|Desenfocar el fondo|Desfocar o fundo
+Ayın günlerine göz at.|See the days of the month.|Die Tage des Monats im Blick.|Bekijk de dagen van de maand.|Consultez les jours du mois.|Consulta los días del mes.|Veja os dias do mês.
+Ağ|Network|Netzwerk|Netwerk|Réseau|Red|Rede
+Aşağı taşı|Move down|Nach unten|Omlaag|Descendre|Bajar|Mover para baixo
+Yukarı taşı|Move up|Nach oben|Omhoog|Monter|Subir|Mover para cima
+Sola taşı|Move left|Nach links|Naar links|Vers la gauche|Mover a la izquierda|Mover para a esquerda
+Sağa taşı|Move right|Nach rechts|Naar rechts|Vers la droite|Mover a la derecha|Mover para a direita
+Bakü|Baku|Baku|Bakoe|Bakou|Bakú|Baku
+Berlin|Berlin|Berlin|Berlijn|Berlin|Berlín|Berlim
+İstanbul|Istanbul|Istanbul|Istanbul|Istanbul|Estambul|Istambul
+Londra|London|London|Londen|Londres|Londres|Londres
+Paris|Paris|Paris|Parijs|Paris|París|Paris
+Madrid|Madrid|Madrid|Madrid|Madrid|Madrid|Madrid
+Moskova|Moscow|Moskau|Moskou|Moscou|Moscú|Moscovo
+Mekke|Mecca|Mekka|Mekka|La Mecque|La Meca|Meca
+Dubai|Dubai|Dubai|Dubai|Dubaï|Dubái|Dubai
+Yeni Delhi|New Delhi|Neu-Delhi|New Delhi|New Delhi|Nueva Delhi|Nova Deli
+Pekin|Beijing|Peking|Beijing|Pékin|Pekín|Pequim
+Seul|Seoul|Seoul|Seoul|Séoul|Seúl|Seul
+Tokyo|Tokyo|Tokio|Tokio|Tokyo|Tokio|Tóquio
+Sidney|Sydney|Sydney|Sydney|Sydney|Sídney|Sydney
+New York|New York|New York|New York|New York|Nueva York|Nova Iorque
+Chicago|Chicago|Chicago|Chicago|Chicago|Chicago|Chicago
+Los Angeles|Los Angeles|Los Angeles|Los Angeles|Los Angeles|Los Ángeles|Los Angeles
+São Paulo|São Paulo|São Paulo|São Paulo|São Paulo|São Paulo|São Paulo
+Başlat ya da duraklat|Start or pause|Starten oder anhalten|Starten of pauzeren|Démarrer ou mettre en pause|Iniciar o pausar|Iniciar ou pausar
+Bu klasörde resim yok|No pictures in this folder|Keine Bilder in diesem Ordner|Geen afbeeldingen in deze map|Aucune image dans ce dossier|No hay imágenes en esta carpeta|Não há imagens nesta pasta
+Bugün|Today|Heute|Vandaag|Aujourd'hui|Hoy|Hoje
+Yarın|Tomorrow|Morgen|Morgen|Demain|Mañana|Amanhã
+Buraya yaz|Write here|Hier schreiben|Schrijf hier|Écrivez ici|Escribe aquí|Escreva aqui
+Dosya sayısı|Number of files|Anzahl der Dateien|Aantal bestanden|Nombre de fichiers|Número de archivos|Número de ficheiros
+Dosyan silinmedi, Masaüstü klasöründe duruyor. Geri getirmek için masaüstüne sağ tıkla, Görünüm menüsünü aç.|Your file was not deleted, it is still in the Desktop folder. To bring it back, right-click the desktop and open View.|Die Datei wurde nicht gelöscht, sie liegt weiter im Ordner Desktop. Zum Zurückholen mit rechts auf den Desktop klicken und Ansicht öffnen.|Je bestand is niet verwijderd, het staat nog in de map Bureaublad. Klik met rechts op het bureaublad en open Beeld om het terug te halen.|Le fichier n'est pas supprimé, il reste dans le dossier Bureau. Pour le remettre, clic droit sur le Bureau puis Affichage.|El archivo no se ha eliminado, sigue en la carpeta Escritorio. Para recuperarlo, haz clic derecho en el escritorio y abre Ver.|O ficheiro não foi eliminado, continua na pasta Ambiente de trabalho. Para o repor, clique com o botão direito no ambiente de trabalho e abra Ver.
+Dünya saati|World clock|Weltuhr|Wereldklok|Horloge mondiale|Reloj mundial|Relógio mundial
+Ekle|Add|Hinzufügen|Toevoegen|Ajouter|Añadir|Adicionar
+Eklendi|Added|Hinzugefügt|Toegevoegd|Ajouté|Añadido|Adicionado
+Ekrandaki yeri|Position on screen|Position auf dem Bildschirm|Plaats op het scherm|Position à l'écran|Posición en la pantalla|Posição no ecrã
+En son açtığın dosyalar.|The files you opened last.|Die zuletzt geöffneten Dateien.|De laatst geopende bestanden.|Les derniers fichiers ouverts.|Los últimos archivos que abriste.|Os últimos ficheiros abertos.
+Fareyi ekranın kenarına götürünce görünür.|Appears when you move the mouse to the edge of the screen.|Erscheint, wenn die Maus den Bildschirmrand berührt.|Verschijnt als je de muis naar de schermrand beweegt.|Apparaît quand la souris touche le bord de l'écran.|Aparece al llevar el ratón al borde de la pantalla.|Aparece quando leva o rato à margem do ecrã.
+Gizli|Hidden|Ausgeblendet|Verborgen|Masqué|Oculto|Oculto
+Görev Görünümü düğmesi|Task View button|Schaltfläche für Taskansicht|Knop voor taakweergave|Bouton Vue des tâches|Botón Vista de tareas|Botão Vista de tarefas
+Görev çubuğu ayarları|Taskbar settings|Taskleisteneinstellungen|Taakbalkinstellingen|Paramètres de la barre des tâches|Configuración de la barra de tareas|Definições da barra de tarefas
+Görünüş|Appearance|Darstellung|Uiterlijk|Apparence|Apariencia|Aspeto
+Gösterilenler|Shown items|Angezeigte Werte|Getoonde onderdelen|Éléments affichés|Elementos mostrados|Itens apresentados
+Hesap makinesi|Calculator|Rechner|Rekenmachine|Calculatrice|Calculadora|Calculadora
+Hızlı hesaplar için.|For quick sums.|Für schnelle Rechnungen.|Voor snelle berekeningen.|Pour les calculs rapides.|Para cálculos rápidos.|Para contas rápidas.
+Kaldır|Remove|Entfernen|Verwijderen|Retirer|Quitar|Remover
+Kaldırılan simgeleri geri getir ({0})|Bring back removed icons ({0})|Entfernte Symbole zurückholen ({0})|Verwijderde pictogrammen terugzetten ({0})|Remettre les icônes retirées ({0})|Recuperar los iconos quitados ({0})|Repor os ícones removidos ({0})
+Konum|Position|Position|Positie|Position|Posición|Posição
+Kutu|Box|Feld|Vak|Zone|Cuadro|Caixa
+Masaüstünden kaldır ({0} öğe)|Remove from desktop ({0} items)|Vom Desktop entfernen ({0} Elemente)|Van bureaublad verwijderen ({0} items)|Retirer du Bureau ({0} éléments)|Quitar del escritorio ({0} elementos)|Remover do ambiente de trabalho ({0} itens)
+Masaüstünden kaldırıldı|Removed from desktop|Vom Desktop entfernt|Van bureaublad verwijderd|Retiré du Bureau|Quitado del escritorio|Removido do ambiente de trabalho
+Müzik ya da video açınca burada görünür.|Music or video you play appears here.|Laufende Musik oder Videos erscheinen hier.|Muziek of video die je afspeelt, verschijnt hier.|La musique ou la vidéo en cours s'affiche ici.|Aquí aparece la música o el vídeo que reproduzcas.|A música ou o vídeo em reprodução aparece aqui.
+Müziği ve videoyu buradan yönet.|Control music and video from here.|Musik und Videos von hier aus steuern.|Bedien muziek en video vanaf hier.|Contrôlez la musique et la vidéo d'ici.|Controla la música y el vídeo desde aquí.|Controle música e vídeo a partir daqui.
+Nem ve rüzgâr|Humidity and wind|Luftfeuchte und Wind|Luchtvochtigheid en wind|Humidité et vent|Humedad y viento|Humidade e vento
+Nem: {0}|Humidity: {0}|Feuchte: {0}|Vochtigheid: {0}|Humidité : {0}|Humedad: {0}|Humidade: {0}
+Rüzgâr: {0}|Wind: {0}|Wind: {0}|Wind: {0}|Vent : {0}|Viento: {0}|Vento: {0}
+Not|Note|Notiz|Notitie|Note|Nota|Nota
+Ortada|Centre|Zentriert|Midden|Centré|Centro|Centro
+Solda|Left|Links|Links|À gauche|Izquierda|Esquerda
+Üstte|Top|Oben|Boven|En haut|Arriba|Cima
+Otomatik|Automatic|Automatisch|Automatisch|Automatique|Automático|Automático
+Otomatik gizle|Hide automatically|Automatisch ausblenden|Automatisch verbergen|Masquer automatiquement|Ocultar automáticamente|Ocultar automaticamente
+Oynat ya da duraklat|Play or pause|Wiedergabe oder Pause|Afspelen of pauzeren|Lecture ou pause|Reproducir o pausar|Reproduzir ou pausar
+Önceki|Previous|Zurück|Vorige|Précédent|Anterior|Anterior
+Sonraki|Next|Weiter|Volgende|Suivant|Siguiente|Seguinte
+Önceki ay|Previous month|Voriger Monat|Vorige maand|Mois précédent|Mes anterior|Mês anterior
+Sonraki ay|Next month|Nächster Monat|Volgende maand|Mois suivant|Mes siguiente|Mês seguinte
+Sonraki saatler|Next hours|Nächste Stunden|Komende uren|Prochaines heures|Próximas horas|Próximas horas
+Panel ayarları|Panel settings|Paneleinstellungen|Paneelinstellingen|Paramètres du panneau|Ajustes del panel|Definições do painel
+Resimler|Pictures|Bilder|Afbeeldingen|Images|Imágenes|Imagens
+Resimler klasöründeki fotoğrafların.|The photos in your Pictures folder.|Die Fotos aus deinem Ordner Bilder.|De foto's in je map Afbeeldingen.|Les photos de votre dossier Images.|Las fotos de tu carpeta Imágenes.|As fotografias da sua pasta Imagens.
+Saatte saniye|Seconds in the clock|Sekunden in der Uhr|Seconden in de klok|Secondes dans l'horloge|Segundos en el reloj|Segundos no relógio
+Saatte tarih|Date in the clock|Datum in der Uhr|Datum in de klok|Date dans l'horloge|Fecha en el reloj|Data no relógio
+Saniyeyi göster|Show seconds|Sekunden anzeigen|Seconden tonen|Afficher les secondes|Mostrar segundos|Mostrar segundos
+Saydamlık|Transparency|Transparenz|Doorzichtigheid|Transparence|Transparencia|Transparência
+Seçtiğin şehirlerde saat kaç?|The time in the cities you choose.|Die Uhrzeit in deinen Städten.|De tijd in de steden die je kiest.|L'heure dans les villes de votre choix.|La hora en las ciudades que elijas.|As horas nas cidades que escolher.
+Simge|Icon|Symbol|Pictogram|Icône|Icono|Ícone
+Simge boyu|Icon size|Symbolgröße|Pictogramgrootte|Taille des icônes|Tamaño de los iconos|Tamanho dos ícones
+Simgelerin yeri|Icon alignment|Ausrichtung der Symbole|Uitlijning van pictogrammen|Alignement des icônes|Alineación de los iconos|Alinhamento dos ícones
+Simgeleri yukarı yasla|Align icons to the top|Symbole oben ausrichten|Pictogrammen boven uitlijnen|Aligner les icônes en haut|Alinear los iconos arriba|Alinhar os ícones em cima
+Süre doldu|Time is up|Zeit abgelaufen|Tijd is om|Temps écoulé|Se acabó el tiempo|O tempo acabou
+Süre dolunca bildirim gelir.|Notifies you when the time is up.|Meldet sich, wenn die Zeit abgelaufen ist.|Geeft een melding als de tijd om is.|Vous prévient quand le temps est écoulé.|Te avisa cuando se acaba el tiempo.|Avisa quando o tempo acabar.
+Sıcaklık birimi|Temperature unit|Temperatureinheit|Temperatuureenheid|Unité de température|Unidad de temperatura|Unidade de temperatura
+Varsayılan dizilim|Default layout|Standardanordnung|Standaardindeling|Disposition par défaut|Disposición predeterminada|Disposição predefinida
+Varsayılana dön|Reset to default|Auf Standard zurücksetzen|Standaard herstellen|Rétablir les valeurs par défaut|Restablecer|Repor predefinições
+Widget ayarları|Widget settings|Widget-Einstellungen|Widgetinstellingen|Paramètres du widget|Ajustes del widget|Definições do widget
+Widget düğmesi|Widgets button|Schaltfläche für Widgets|Knop voor widgets|Bouton Widgets|Botón de widgets|Botão de widgets
+Widget ekle|Add widget|Widget hinzufügen|Widget toevoegen|Ajouter un widget|Añadir widget|Adicionar widget
+Yandaki çubukta arama kutusu simge olarak görünür.|On a side taskbar the search box is shown as an icon.|Bei seitlicher Taskleiste erscheint das Suchfeld als Symbol.|Bij een taakbalk aan de zijkant wordt het zoekvak een pictogram.|Sur une barre latérale, la zone de recherche devient une icône.|En una barra lateral, el cuadro de búsqueda se muestra como icono.|Numa barra lateral, a caixa de pesquisa aparece como ícone.
+Yükleniyor…|Loading…|Wird geladen…|Laden…|Chargement…|Cargando…|A carregar…
+Zamanlayıcı|Timer|Timer|Timer|Minuteur|Temporizador|Temporizador
+Zamanlayıcı bitti.|The timer has finished.|Der Timer ist abgelaufen.|De timer is afgelopen.|Le minuteur est terminé.|El temporizador ha terminado.|O temporizador terminou.
+aynı saat|same time|gleiche Zeit|zelfde tijd|même heure|misma hora|mesma hora
+{0} dk|{0} min|{0} Min.|{0} min|{0} min|{0} min|{0} min
+{0} sa|{0} h|{0} Std.|{0} u|{0} h|{0} h|{0} h
+Çalan bir şey yok|Nothing is playing|Nichts wird abgespielt|Er speelt niets|Aucune lecture en cours|No se reproduce nada|Nada em reprodução
+Çalan parça|Now playing|Aktuelle Wiedergabe|Speelt nu|En cours de lecture|En reproducción|A reproduzir
+Çubuğun kalınlığı|Taskbar thickness|Dicke der Taskleiste|Dikte van de taakbalk|Épaisseur de la barre|Grosor de la barra|Espessura da barra
+Çöp kutusuna taşı|Move to Recycle Bin|In den Papierkorb verschieben|Naar Prullenbak verplaatsen|Mettre à la corbeille|Mover a la papelera|Mover para a Reciclagem
+Öğeler|Items|Elemente|Onderdelen|Éléments|Elementos|Itens
+İşaretlenebilir yapılacaklar listesi.|A to-do list you can tick off.|Eine Aufgabenliste zum Abhaken.|Een takenlijst om af te vinken.|Une liste de tâches à cocher.|Una lista de tareas para marcar.|Uma lista de tarefas para assinalar.
+İşlemci, bellek, disk, pil ve ağ hızı.|Processor, memory, disk, battery and network speed.|Prozessor, Speicher, Datenträger, Akku und Netzwerk.|Processor, geheugen, schijf, batterij en netwerk.|Processeur, mémoire, disque, batterie et réseau.|Procesador, memoria, disco, batería y red.|Processador, memória, disco, bateria e rede.
+Şehir seçilmemiş. Karttaki üç noktadan ekleyebilirsin.|No city chosen. Add one from the three dots on the card.|Keine Stadt gewählt. Über die drei Punkte der Karte hinzufügen.|Geen stad gekozen. Voeg er een toe via de drie puntjes.|Aucune ville choisie. Ajoutez-en avec les trois points de la carte.|Ninguna ciudad elegida. Añádela con los tres puntos de la tarjeta.|Nenhuma cidade escolhida. Adicione com os três pontos do cartão.
+Şehirler|Cities|Städte|Steden|Villes|Ciudades|Cidades
+Şehrindeki hava ve sonraki saatler.|The weather in your city and the next hours.|Das Wetter in deiner Stadt und die nächsten Stunden.|Het weer in je stad en de komende uren.|La météo de votre ville et les prochaines heures.|El tiempo en tu ciudad y las próximas horas.|O tempo na sua cidade e as próximas horas.
+Bayraklar|Flags|Flaggen|Vlaggen|Drapeaux|Banderas|Bandeiras
+Açmak istediğin programın, klasörün, belgenin ya da internet sayfasının adını yaz.|Type the name of a program, folder, document or web page to open it.|Gib den Namen eines Programms, Ordners, Dokuments oder einer Webseite ein.|Typ de naam van een programma, map, document of webpagina.|Saisissez le nom d’un programme, d’un dossier, d’un document ou d’une page web.|Escribe el nombre de un programa, carpeta, documento o página web.|Escreva o nome de um programa, pasta, documento ou página web.
+“{0}” bulunamadı. Adı doğru yazdığından emin olup yeniden dene.|Cannot find “{0}”. Check the name and try again.|„{0}“ wurde nicht gefunden. Prüfe den Namen und versuche es erneut.|Kan “{0}” niet vinden. Controleer de naam en probeer het opnieuw.|« {0} » est introuvable. Vérifiez le nom et réessayez.|No se encuentra “{0}”. Revisa el nombre e inténtalo de nuevo.|Não foi possível encontrar “{0}”. Verifique o nome e tente novamente.
+Son kullanılanlar|Recently used|Zuletzt verwendet|Recent gebruikt|Récents|Usados recientemente|Usados recentemente
+Yüzler|Faces|Gesichter|Gezichten|Visages|Caras|Rostos
+İnsanlar|People|Personen|Mensen|Personnes|Personas|Pessoas
+Doğa|Nature|Natur|Natuur|Nature|Naturaleza|Natureza
+Yiyecek|Food|Essen|Eten|Nourriture|Comida|Comida
+Yolculuk|Travel|Reisen|Reizen|Voyage|Viajes|Viagem
+Etkinlik|Activities|Aktivitäten|Activiteiten|Activités|Actividades|Atividades
+Nesneler|Objects|Objekte|Voorwerpen|Objets|Objetos|Objetos
+Simgeler|Symbols|Symbole|Symbolen|Symboles|Símbolos|Símbolos
+Emoji|Emoji|Emoji|Emoji|Émojis|Emojis|Emojis
+Emoji ara|Search emoji|Emoji suchen|Emoji zoeken|Rechercher un émoji|Buscar emojis|Procurar emojis
+Pano geçmişi|Clipboard history|Zwischenablageverlauf|Klembordgeschiedenis|Historique du presse-papiers|Historial del portapapeles|Histórico da área de transferência
+Pano geçmişini kapat|Turn off clipboard history|Zwischenablageverlauf ausschalten|Klembordgeschiedenis uitzetten|Désactiver l’historique|Desactivar el historial|Desativar o histórico
+Kopyaladığın yazılar burada birikir, istediğini yeniden yapıştırırsın. Yalnızca bellekte durur, oturumu kapatınca silinir.|Text you copy is kept here so you can paste it again. It stays in memory only and is gone when you log out.|Kopierter Text wird hier gesammelt und kann erneut eingefügt werden. Er bleibt nur im Arbeitsspeicher und verschwindet beim Abmelden.|Gekopieerde tekst blijft hier staan, zodat je die opnieuw kunt plakken. Alleen in het geheugen, en weg zodra je je afmeldt.|Le texte copié est conservé ici pour être collé à nouveau. Il reste en mémoire et disparaît à la fermeture de session.|El texto que copias se guarda aquí para volver a pegarlo. Solo está en memoria y se borra al cerrar sesión.|O texto copiado fica aqui para colar novamente. Fica apenas na memória e é apagado ao terminar a sessão.
+Henüz bir şey yok. Bir yazı kopyalayınca burada görünür.|Nothing here yet. Text you copy will appear here.|Noch nichts vorhanden. Kopierter Text erscheint hier.|Nog niets. Gekopieerde tekst verschijnt hier.|Rien pour l’instant. Le texte copié apparaîtra ici.|Todavía no hay nada. El texto que copies aparecerá aquí.|Ainda não há nada. O texto copiado aparecerá aqui.
+Kullanıcı değiştir|Switch user|Benutzer wechseln|Andere gebruiker|Changer d’utilisateur|Cambiar de usuario|Mudar de utilizador
+Parola değiştir|Change a password|Kennwort ändern|Wachtwoord wijzigen|Modifier un mot de passe|Cambiar una contraseña|Alterar uma palavra-passe
+Mikrofon kapalı|Microphone off|Mikrofon aus|Microfoon uit|Micro désactivé|Micrófono apagado|Microfone desligado
+Mikrofon açık|Microphone on|Mikrofon an|Microfoon aan|Micro activé|Micrófono encendido|Microfone ligado
+Tamam|OK|OK|OK|OK|Aceptar|OK
+İptal|Cancel|Abbrechen|Annuleren|Annuler|Cancelar|Cancelar
+Sonuç yok|No results|Keine Ergebnisse|Geen resultaten|Aucun résultat|Sin resultados|Sem resultados
+Ses|Sound|Sound|Geluid|Son|Sonido|Som
+Etkinleştir|Turn on|Einschalten|Inschakelen|Activer|Activar|Ativar

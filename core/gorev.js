@@ -101,7 +101,7 @@ class Serit {
         this.box.destroy_all_children();
         const n = wsm().n_workspaces;
         // çok masaüstünde kutular küçülür, şerit ekrana sığar
-        const H = Math.max(44, Math.min(84, Math.floor(((wa.width - 40) / (n + 1) - 24) * mon.height / mon.width)));
+        const H = Math.max(44, Math.min(84, Math.round(wa.height * 0.105), Math.floor(((wa.width - 40) / (n + 1) - 24) * mon.height / mon.width)));
         const W = Math.round(H * mon.width / mon.height);
         for (let i = 0; i < n; i++)
             this.box.add_child(this._kutu(wsm().get_workspace_by_index(i), i, W, H, mon));
@@ -118,6 +118,11 @@ class Serit {
         const [, w] = this.box.get_preferred_width(-1);
         const [, h] = this.box.get_preferred_height(-1);
         this.box.set_position(Math.round(wa.x + (wa.width - w) / 2), Math.round(wa.y + wa.height - h - 10));
+        // pencerelere kalan alan şeridin üstünde biter
+        if (this.boy !== h + 10) {
+            this.boy = h + 10;
+            Main.overview._overview._controls.layout_manager.layout_changed();
+        }
         this._kay();
     }
 
@@ -137,8 +142,14 @@ class Serit {
         const k = H / mon.height;
         const ekran = new St.Widget({style_class: 'win-masa-ekran', clip_to_allocation: true, width: W, height: H});
         const bg = Main.layoutManager._bgManagers?.[mon.index]?.backgroundActor;
-        if (bg)
-            ekran.add_child(new Clutter.Clone({source: bg, width: W, height: H}));
+        if (bg?.content?.background) {
+            // kopya (Clone) olmaz: GNOME duvar kağıdının pencere altında kalan yerini hiç çizmez, orası gri çıkar
+            const z = new Meta.BackgroundActor({meta_display: global.display, monitor: mon.index});
+            z.content.background = bg.content.background;
+            z.set_size(mon.width, mon.height);
+            z.set_scale(k, k);
+            ekran.add_child(z);
+        }
         for (const w of global.display.sort_windows_by_stacking(ws.list_windows().filter(o => normal(o) && !o.minimized && o.get_monitor() === mon.index))) {
             const f = w.get_frame_rect();
             const c = kopya(w, k);
@@ -215,10 +226,20 @@ export class Gorev {
         this._kucuk = c._thumbnailsBox.connect('notify::visible', () => c._thumbnailsBox.visible && c._thumbnailsBox.hide());
         c._thumbnailsBox.hide();
         c._searchEntryBin.hide();
-        // rıhtım gizli ama yer tutar: pencereler alttaki şeride binmesin
         this._dash = ov.dash;
         this._dash.hide();
-        this._dash.set_height(150);
+        // Pencereler yalnız şeridin üstünde kalan yere dizilir. GNOME alta en çok ekranın %16'sını
+        // ayırıyor: küçük ekranda şerit pencerelerin üstüne biniyordu.
+        const lm = c.layout_manager, kutuHesap = lm._computeWorkspacesBoxForState;
+        this._koy(lm, '_computeWorkspacesBoxForState', (durum, ...a) => {
+            const b = kutuHesap.call(lm, durum, ...a);
+            if (durum === PENCERE && this.serit) {
+                const wa = lm._workAreaBox, ust = wa.y1 + BAS + 14;      // pencerenin üstündeki başlık da sığsın
+                b.set_origin(wa.x1, ust);
+                b.set_size(wa.get_width(), Math.max(60, wa.y2 - (this.serit.boy ?? 150) - 14 - ust));
+            }
+            return b;
+        });
 
         this._yamala();
         this.serit = new Serit(c._stateAdjustment);
@@ -347,7 +368,6 @@ export class Gorev {
             Main.overview.disconnect(this._kes);
         c._searchEntryBin.show();
         c._updateThumbnailsBox();
-        this._dash.set_height(-1);
         this._dash.show();
     }
 }

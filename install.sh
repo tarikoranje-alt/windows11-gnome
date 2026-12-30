@@ -47,7 +47,7 @@ cp "$D"/extension/* "$E/"
 cp "$D"/core/arka/*.jpg "$E/arka/"
 S=$(date +%Y%m%d%H%M%S)
 mkdir -p "$E/live/$S/schemas"
-cp -r "$D"/core/*.js "$D"/core/tema-win*.css "$D"/core/win-uyg.* "$D/core/dil.txt" "$D/core/simge" "$E/live/$S/"
+cp -r "$D"/core/*.js "$D"/core/tema-win*.css "$D"/core/win-uyg.* "$D/core/dil.txt" "$D/core/emoji.txt" "$D/core/simge" "$E/live/$S/"
 cp "$D/core/schemas/gschemas.compiled" "$E/live/$S/schemas/"
 echo "» Simgeler ve yazı tipi kuruluyor"
 cp -a "$D/core/ikon/Windows11-GNOME/." "$V/icons/Windows11-GNOME/"; touch "$V/icons/Windows11-GNOME"
