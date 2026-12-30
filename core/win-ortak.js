@@ -1,11 +1,13 @@
 // Windows görünümünün ortak parçaları: ayar dosyası, simge/ad eşlemesi, sağ tık menüsü.
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
+import {cev} from './dil.js';
 
 const HERE = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
 const CONF = GLib.build_filenamev([GLib.get_user_config_dir(), 'win11', 'windows.json']);
@@ -44,7 +46,26 @@ const UYGULAMALAR = {
     'org.gnome.FileRoller.desktop': ['arsiv'],
 };
 
-export const uygAd = app => UYGULAMALAR[app.get_id()]?.[1] ?? app.get_name();
+export const uygAd = app => {
+    const ad = UYGULAMALAR[app.get_id()]?.[1];
+    return ad ? cev(ad) : app.get_name();
+};
+
+// ilk yüklü olanı açar; hiçbiri yoksa sessiz kalmak yerine söyler
+export function uygAc(kimlikler, ad, cozum = 'Mağazadan yükleyebilirsin.') {
+    const sys = Shell.AppSystem.get_default();
+    const app = kimlikler.map(k => sys.lookup_app(k)).find(a => a);
+    if (app)
+        app.activate();
+    else
+        Main.notifyError(cev('Bu uygulama yüklü değil: {0}', cev(ad)), cev(cozum));
+}
+
+// GNOME 51 sistem izleyicisiz gelebilir: kurucu yükler, başka biri varsa o açılır
+export const gorevYoneticisi = () => uygAc(['org.gnome.SystemMonitor.desktop', 'gnome-system-monitor.desktop',
+    'net.nokyan.Resources.desktop', 'io.missioncenter.MissionCenter.desktop', 'org.kde.plasma-systemmonitor.desktop'],
+'Görev Yöneticisi', 'Kurulum dosyasını yeniden açıp Güncelle dersen yüklenir.');
+
 export function uygSimge(app, size) {
     const own = UYGULAMALAR[app.get_id()]?.[0];
     return own ? new St.Icon({gicon: simge(own), icon_size: size}) : app.create_icon_texture(size);
@@ -78,7 +99,7 @@ export function calistir(argv) {
     try {
         Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
     } catch (e) {
-        Main.notifyError('Başlatılamadı', e.message);
+        Main.notifyError(cev('Başlatılamadı'), e.message);
     }
 }
 
@@ -90,7 +111,7 @@ export function terminalAc(klasor = null) {
             return;
         }
     }
-    Main.notifyError('Başlatılamadı', 'Terminal bulunamadı');
+    Main.notifyError(cev('Başlatılamadı'), cev('Terminal bulunamadı'));
 }
 
 // Sağ tık menüsü. items: null = çizgi, {ad, fn, simge?, secili?, alt?: [...]}

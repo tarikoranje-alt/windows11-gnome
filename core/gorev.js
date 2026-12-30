@@ -17,6 +17,7 @@ import * as SwitcherPopup from 'resource:///org/gnome/shell/ui/switcherPopup.js'
 import {WindowPreview} from 'resource:///org/gnome/shell/ui/windowPreview.js';
 import {Workspace} from 'resource:///org/gnome/shell/ui/workspace.js';
 import {uygSimge} from './win-ortak.js';
+import {cev} from './dil.js';
 
 const IZGARA = 2, PENCERE = 1;      // ControlsState.APP_GRID, WINDOW_PICKER
 const AM = Clutter.AnimationMode;
@@ -106,7 +107,7 @@ class Serit {
             this.box.add_child(this._kutu(wsm().get_workspace_by_index(i), i, W, H, mon));
         const yeni = new St.Button({style_class: 'win-masa-kutusu', can_focus: true, name: 'yeni'});
         const v = new St.BoxLayout({orientation: V, style_class: 'win-masa-ici'});
-        v.add_child(new St.Label({text: 'Yeni masaüstü', style_class: 'win-masa-yazi', height: 20}));
+        v.add_child(new St.Label({text: cev('Yeni masaüstü'), style_class: 'win-masa-yazi', height: 20}));
         const art = new St.Bin({style_class: 'win-masa-yeni', width: W, height: H,
             child: new St.Icon({icon_name: 'list-add-symbolic', icon_size: 20})});
         v.add_child(art);
@@ -124,7 +125,7 @@ class Serit {
         const b = new St.Button({style_class: 'win-masa-kutusu', can_focus: true, track_hover: true});
         const v = new St.BoxLayout({orientation: V, style_class: 'win-masa-ici'});
         const ust = new St.BoxLayout({x_expand: true, height: 20});
-        ust.add_child(new St.Label({text: `Masaüstü ${i + 1}`, style_class: 'win-masa-yazi', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
+        ust.add_child(new St.Label({text: cev('Masaüstü {0}', i + 1), style_class: 'win-masa-yazi', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
         if (wsm().n_workspaces > 1) {
             const x = new St.Button({style_class: 'win-masa-kapat', child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 12}), opacity: 0});
             x.connect('clicked', () => masaustuKapat(ws));

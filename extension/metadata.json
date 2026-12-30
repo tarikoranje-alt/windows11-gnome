@@ -4,5 +4,5 @@
   "description": "GNOME masaüstünü Windows 11'e benzetir: görev çubuğu, Başlat, Hızlı Ayarlar, masaüstü simgeleri, kilit ekranı ve sistem uygulamaları. Kapatınca her şey eski haline döner. Microsoft ile ilgisi yoktur.",
   "shell-version": ["48", "49", "50", "51"],
   "session-modes": ["user", "unlock-dialog"],
-  "version-name": "1.0"
+  "version-name": "1.3"
 }

@@ -15,6 +15,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import {SagTik, simge, conf, confYaz, terminalAc, uygAd, uygGicon} from './win-ortak.js';
+import {cev, dil} from './dil.js';
 
 const BOYLAR = {buyuk: [72, 112, 130], orta: [48, 88, 102], kucuk: [32, 80, 82]};   // simge, hücre g/y
 const ATTR = 'standard::name,standard::display-name,standard::type,standard::icon,standard::content-type,' +
@@ -24,7 +25,7 @@ function acUri(uri) {
     try {
         Gio.AppInfo.launch_default_for_uri(uri, global.create_app_launch_context(0, -1));
     } catch (e) {
-        Main.notifyError('Açılamadı', e.message);
+        Main.notifyError(cev('Açılamadı'), e.message);
     }
 }
 
@@ -49,7 +50,7 @@ function dbus(ad, yol, arayuz, islev, arg, baslik) {
 }
 // kopyala/taşı işini Dosyalar yapar: aynı ad sorusu, ilerleme ve Ctrl+Z onda hazır
 const dosyalar = (islev, arg) => dbus('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2',
-    'org.gnome.Nautilus.FileOperations2', islev, arg, 'Dosya işlemi yapılamadı');
+    'org.gnome.Nautilus.FileOperations2', islev, arg, cev('Dosya işlemi yapılamadı'));
 
 function yerOku() {
     try {
@@ -149,8 +150,8 @@ export class Masaustu {
         }
         const ev = Gio.File.new_for_path(GLib.get_home_dir()).get_uri();
         const list = [
-            {key: ':bilgisayar', ad: 'Bu Bilgisayar', gicon: simge('bilgisayar'), ac: () => acUri(ev)},
-            {key: ':cop', ad: 'Geri Dönüşüm Kutusu', gicon: simge(this._dolu ? 'cop-dolu' : 'cop-bos'), ac: () => acUri('trash:///')},
+            {key: ':bilgisayar', ad: cev('Bu Bilgisayar'), gicon: simge('bilgisayar'), ac: () => acUri(ev)},
+            {key: ':cop', ad: cev('Geri Dönüşüm Kutusu'), gicon: simge(this._dolu ? 'cop-dolu' : 'cop-bos'), ac: () => acUri('trash:///')},
         ];
         const files = infos.map(i => {
             const file = this._dir.get_child(i.get_name());
@@ -185,7 +186,7 @@ export class Masaustu {
             return o;
         });
         files.sort((a, b) => b.klasor - a.klasor ||
-            (conf.sira === 'tarih' ? b.zaman - a.zaman : a.ad.localeCompare(b.ad, 'tr')));
+            (conf.sira === 'tarih' ? b.zaman - a.zaman : a.ad.localeCompare(b.ad, dil.kod)));
         for (const it of this._items)
             it.actor.destroy();
         this._items = [...list, ...files];
@@ -463,7 +464,7 @@ export class Masaustu {
         Shell.util_set_hidden_from_pick(b.golge, true);
         b.its.forEach(i => (i.actor.opacity = 90));
         if (b.its.length > 1) {
-            b.sayi = new St.Label({text: `${b.its.length} öğe`, style_class: 'win-tooltip'});
+            b.sayi = new St.Label({text: cev('{0} öğe', b.its.length), style_class: 'win-tooltip'});
             Main.uiGroup.add_child(b.sayi);
             Shell.util_set_hidden_from_pick(b.sayi, true);
         }
@@ -579,7 +580,7 @@ export class Masaustu {
         try {
             it.ac();
         } catch (e) {
-            Main.notifyError('Açılamadı', e.message);
+            Main.notifyError(cev('Açılamadı'), e.message);
         }
     }
 
@@ -589,7 +590,7 @@ export class Masaustu {
                 try {
                     f.trash_finish(res);
                 } catch (e) {
-                    hata('Silinemedi', e);
+                    hata(cev('Silinemedi'), e);
                 }
             });
         }
@@ -683,7 +684,7 @@ export class Masaustu {
                 this._secim = new Set([yeni]);
             }
         } catch (err) {
-            hata('Adı değiştirilemedi', err);
+            hata(cev('Adı değiştirilemedi'), err);
         }
         this._sonra();
     }
@@ -701,7 +702,7 @@ export class Masaustu {
     uygEkle(app, x = null, y = null) {
         const h = this._uygDosya(app);
         if (!h) {
-            Main.notifyError('Eklenemedi', `${uygAd(app)} için kısayol dosyası yok`);
+            Main.notifyError(cev('Eklenemedi'), cev('{0} için kısayol dosyası yok', uygAd(app)));
             return;
         }
         const key = h.get_basename();
@@ -720,7 +721,7 @@ export class Masaustu {
             this._secim = new Set([key]);
             this._yukle();
         } catch (e) {
-            hata('Eklenemedi', e);
+            hata(cev('Eklenemedi'), e);
         }
     }
 
@@ -734,28 +735,28 @@ export class Masaustu {
     _dosyaMenu(it, x, y) {
         const s = this._secililer(), dosya = s.filter(i => i.file), n = dosya.length;
         const cok = s.length > 1;
-        const items = [{ad: cok ? `Aç (${s.length} öğe)` : 'Aç', simge: 'document-open-symbolic', fn: () => s.forEach(i => this._ac(i))}];
+        const items = [{ad: cok ? cev('Aç ({0} öğe)', s.length) : cev('Aç'), simge: 'document-open-symbolic', fn: () => s.forEach(i => this._ac(i))}];
         if (!cok && it.key === ':cop' && this._dolu) {
-            items.push({ad: 'Geri Dönüşüm Kutusu’nu boşalt', simge: 'user-trash-symbolic',
+            items.push({ad: cev('Geri Dönüşüm Kutusu’nu boşalt'), simge: 'user-trash-symbolic',
                 fn: () => dosyalar('EmptyTrash', new GLib.Variant('(ba{sv})', [true, {}]))});
         }
         if (n) {
             if (!cok && it.uyg) {
                 const favs = AppFavorites.getAppFavorites(), id = it.uyg.get_id();
                 items.push(favs.isFavorite(id)
-                    ? {ad: 'Görev çubuğundan kaldır', simge: 'view-pin-symbolic', fn: () => favs.removeFavorite(id)}
-                    : {ad: 'Görev çubuğuna sabitle', simge: 'view-pin-symbolic', fn: () => favs.addFavorite(id)});
+                    ? {ad: cev('Görev çubuğundan kaldır'), simge: 'view-pin-symbolic', fn: () => favs.removeFavorite(id)}
+                    : {ad: cev('Görev çubuğuna sabitle'), simge: 'view-pin-symbolic', fn: () => favs.addFavorite(id)});
             }
             items.push(
-                {ad: 'Dosya konumunu aç', simge: 'folder-open-symbolic', fn: () => acUri(this._dir.get_uri())}, null,
-                {ad: 'Kes', simge: 'edit-cut-symbolic', fn: () => this._panoya(dosya, true)},
-                {ad: 'Kopyala', simge: 'edit-copy-symbolic', fn: () => this._panoya(dosya, false)}, null);
+                {ad: cev('Dosya konumunu aç'), simge: 'folder-open-symbolic', fn: () => acUri(this._dir.get_uri())}, null,
+                {ad: cev('Kes'), simge: 'edit-cut-symbolic', fn: () => this._panoya(dosya, true)},
+                {ad: cev('Kopyala'), simge: 'edit-copy-symbolic', fn: () => this._panoya(dosya, false)}, null);
             if (!cok)
-                items.push({ad: 'Yeniden adlandır', simge: 'document-edit-symbolic', fn: () => this._sonraAd(it.key)});
-            items.push({ad: n > 1 ? `Sil (${n} öğe)` : 'Sil', simge: 'user-trash-symbolic', fn: () => this._sil(dosya)}, null,
-                {ad: 'Özellikler', simge: 'document-properties-symbolic', fn: () => dbus('org.freedesktop.FileManager1',
+                items.push({ad: cev('Yeniden adlandır'), simge: 'document-edit-symbolic', fn: () => this._sonraAd(it.key)});
+            items.push({ad: n > 1 ? cev('Sil ({0} öğe)', n) : cev('Sil'), simge: 'user-trash-symbolic', fn: () => this._sil(dosya)}, null,
+                {ad: cev('Özellikler'), simge: 'document-properties-symbolic', fn: () => dbus('org.freedesktop.FileManager1',
                     '/org/freedesktop/FileManager1', 'org.freedesktop.FileManager1', 'ShowItemProperties',
-                    new GLib.Variant('(ass)', [dosya.map(i => i.file.get_uri()), '']), 'Özellikler açılamadı')});
+                    new GLib.Variant('(ass)', [dosya.map(i => i.file.get_uri()), '']), cev('Özellikler açılamadı'))});
         }
         this._sagTik.ac(x, y, items);
     }
@@ -783,33 +784,33 @@ export class Masaustu {
         }});
         const panel = id => () => Shell.AppSystem.get_default().lookup_app(id)?.activate();
         this._sagTik.ac(x, y, [
-            {ad: 'Görünüm', simge: 'view-grid-symbolic', alt: [
-                boy('buyuk', 'Büyük simgeler'), boy('orta', 'Orta simgeler'), boy('kucuk', 'Küçük simgeler'), null,
-                {ad: 'Simgeleri otomatik düzenle', secili: !!conf.otoDiz, fn: () => {
+            {ad: cev('Görünüm'), simge: 'view-grid-symbolic', alt: [
+                boy('buyuk', cev('Büyük simgeler')), boy('orta', cev('Orta simgeler')), boy('kucuk', cev('Küçük simgeler')), null,
+                {ad: cev('Simgeleri otomatik düzenle'), secili: !!conf.otoDiz, fn: () => {
                     confYaz({otoDiz: !conf.otoDiz});
                     if (conf.otoDiz)
                         this._yerSifirla();
                     this._diz();
                 }},
-                {ad: 'Masaüstü simgelerini göster', secili: conf.simgeler, fn: () => {
+                {ad: cev('Masaüstü simgelerini göster'), secili: conf.simgeler, fn: () => {
                     confYaz({simgeler: !conf.simgeler});
                     this._diz();
                 }}]},
-            {ad: 'Sıralama ölçütü', simge: 'view-sort-descending-symbolic', alt: [sira('ad', 'Ad'), sira('tarih', 'Değiştirme tarihi')]},
-            {ad: 'Yenile', simge: 'view-refresh-symbolic', fn: () => this._yukle()},
+            {ad: cev('Sıralama ölçütü'), simge: 'view-sort-descending-symbolic', alt: [sira('ad', cev('Ad')), sira('tarih', cev('Değiştirme tarihi'))]},
+            {ad: cev('Yenile'), simge: 'view-refresh-symbolic', fn: () => this._yukle()},
             null,
-            {ad: 'Yapıştır', simge: 'edit-paste-symbolic', fn: () => this._yapistir()},
-            {ad: 'Tümünü seç', simge: 'edit-select-all-symbolic', fn: () => this._sec(this._items)},
+            {ad: cev('Yapıştır'), simge: 'edit-paste-symbolic', fn: () => this._yapistir()},
+            {ad: cev('Tümünü seç'), simge: 'edit-select-all-symbolic', fn: () => this._sec(this._items)},
             null,
-            {ad: 'Uygulama ekle…', simge: 'view-app-grid-symbolic', fn: () => this.uygSec?.()},
-            {ad: 'Yeni', simge: 'list-add-symbolic', alt: [
-                {ad: 'Klasör', fn: () => this._yeni('Yeni klasör', '', true)},
-                {ad: 'Metin Belgesi', fn: () => this._yeni('Yeni Metin Belgesi', '.txt', false)}]},
+            {ad: cev('Uygulama ekle…'), simge: 'view-app-grid-symbolic', fn: () => this.uygSec?.()},
+            {ad: cev('Yeni'), simge: 'list-add-symbolic', alt: [
+                {ad: cev('Klasör'), fn: () => this._yeni(cev('Yeni klasör'), '', true)},
+                {ad: cev('Metin Belgesi'), fn: () => this._yeni(cev('Yeni Metin Belgesi'), '.txt', false)}]},
             null,
-            {ad: 'Görüntü ayarları', simge: 'video-display-symbolic', fn: panel('gnome-display-panel.desktop')},
-            {ad: 'Kişiselleştir', simge: 'preferences-desktop-wallpaper-symbolic', fn: panel('gnome-background-panel.desktop')},
+            {ad: cev('Görüntü ayarları'), simge: 'video-display-symbolic', fn: panel('gnome-display-panel.desktop')},
+            {ad: cev('Kişiselleştir'), simge: 'preferences-desktop-wallpaper-symbolic', fn: panel('gnome-background-panel.desktop')},
             null,
-            {ad: "Terminal'de aç", simge: 'utilities-terminal-symbolic',
+            {ad: cev("Terminal'de aç"), simge: 'utilities-terminal-symbolic',
                 fn: () => terminalAc(this._dir.get_path())},
         ]);
     }
@@ -832,7 +833,7 @@ export class Masaustu {
                 return;
             } catch (e) {
                 if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.EXISTS)) {
-                    Main.notifyError('Oluşturulamadı', e.message);
+                    Main.notifyError(cev('Oluşturulamadı'), e.message);
                     return;
                 }
             }

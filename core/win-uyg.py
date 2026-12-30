@@ -16,8 +16,17 @@ from gi.repository import Gio, GLib
 
 HEDEF, KISI, RESIM, DIL = (sys.argv[1:] + ['', '', ''])[:4]
 TR = DIL.startswith('tr')
-OZET = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'win-uyg.json')
-D = lambda tr, en: tr if TR else en
+YOL = os.path.dirname(os.path.abspath(__file__))
+OZET = os.path.join(YOL, 'win-uyg.json')
+SIRA = ('tr', 'en', 'de', 'nl', 'fr', 'es', 'pt')
+SOZLUK = {}
+if DIL[:2] in SIRA[2:]:
+    with open(os.path.join(YOL, 'dil.txt'), encoding='utf-8') as f:
+        for s in f:
+            p = s.rstrip('\n').split('|')
+            if len(p) == len(SIRA) and s[0] != '#':
+                SOZLUK[p[0]] = p[SIRA.index(DIL[:2])]
+D = lambda tr, en: tr if TR else SOZLUK.get(tr, en)
 
 
 def surum(kitaplik, islev):
@@ -139,8 +148,8 @@ def ayar_pencere(k):
     # arama kutusu hep görünür; yazı yazılınca arama sonuçlarına geçilir
     cikar(k, giris)
     for x in giris.findall('property'):
-        if x.get('name') == 'placeholder-text' and TR:
-            x.text = 'Bir ayar bulun'
+        if x.get('name') == 'placeholder-text' and (TR or SOZLUK):
+            x.text = D('Bir ayar bulun', 'Find a setting')
             x.attrib.pop('translatable', None)
     if GTK >= 22:  # daha eski GTK'da bu özellik yok, pencere boş açılıyor
         ozellik(giris, 'key-capture-widget', p.get('class'))

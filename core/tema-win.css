@@ -274,20 +274,26 @@ stage { font-family: Selawik, Open Sans, sans-serif; }
 
 .popup-menu-boxpointer { -arrow-rise: 0; -boxpointer-gap: 8px; }
 .quick-settings { padding: 18px; }
-.win-hizli { margin: 0 12px; padding: 20px 20px 10px 20px; width: 336px; }
-.win-hizli .quick-settings-grid { spacing-columns: 12px; spacing-rows: 12px; }
-.win-ha { spacing: 6px; }
-.win-ha-ad { font-size: 12px; font-weight: normal; color: #1a1a1a; max-width: 100px; }
-.win-ha-oge { background-color: transparent; box-shadow: none; padding: 0; min-width: 0; border-radius: 6px; }
+.win-hizli {
+  margin: 0 12px;
+  padding: 24px 24px 0 24px;
+  width: 312px;
+}
+.win-alt-serit { background-color: rgba(0, 0, 0, 0.05); border-top: 1px solid rgba(0, 0, 0, 0.06); border-radius: 0 0 7px 7px; }
+.win-hizli.sayfada .win-alt-serit { background-color: transparent; border-color: transparent; }
+.win-hizli .quick-settings-grid { spacing-columns: 12px; spacing-rows: 14px; }
+.win-ha { spacing: 7px; }
+.win-ha-ad { font-size: 12px; font-weight: normal; color: #1a1a1a; max-width: 98px; }
+.win-ha-oge { background-color: transparent; box-shadow: none; padding: 0; min-width: 0; border-radius: 4px; }
 .win-ha-kutu { height: 48px; }
-.win-ha-kutu .quick-toggle { min-width: 0; padding: 0 4px; }
-.win-ha-kutu .quick-toggle-icon { icon-size: 16px; padding: 0; }
-.win-ha-kutu .quick-toggle-menu-button { padding: 0 9px; min-width: 0; }
-.win-ha-kutu .quick-toggle-menu-button StIcon { icon-size: 14px; }
+.win-ha-kutu .quick-toggle { min-width: 0; padding: 0 4px; border-radius: 4px; }
+.win-ha-kutu .quick-toggle-icon { icon-size: 18px; padding: 0; }
+.win-ha-kutu .quick-toggle-menu-button { padding: 0; width: 38px; min-width: 0; }
+.win-ha-kutu .quick-toggle-menu-button StIcon { icon-size: 12px; }
 .win-ha-duz .win-ha-kutu {
   color: #1a1a1a;
   background-color: #fbfbfb;
-  border-radius: 6px;
+  border-radius: 4px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07);
 }
 .win-ha-duz:hover .win-ha-kutu { background-color: #f6f6f6; }
@@ -298,11 +304,51 @@ stage { font-family: Selawik, Open Sans, sans-serif; }
   box-shadow: none;
 }
 .win-ha-duz:checked:hover .win-ha-kutu { background-color: #1a6fc2; }
-.win-hizli .quick-settings-system-item { border-top: 1px solid rgba(0, 0, 0, 0.08); padding-top: 8px; }
-.win-hizli .quick-settings-system-item .icon-button, .win-hizli .quick-settings-system-item .button {
-  background-color: transparent; box-shadow: none; border-radius: 4px;
+
+/* sürgüler: kutusuz simge, ince çizgi */
+.win-hizli .quick-slider { padding: 0; }
+.win-hizli .quick-slider > StBoxLayout { spacing: 4px; }
+.win-hizli .quick-slider .icon-button {
+  background-color: transparent; box-shadow: none; border-radius: 4px; padding: 8px;
 }
+.win-hizli .quick-slider .icon-button:hover { background-color: rgba(0, 0, 0, 0.05); }
+.win-hizli .quick-slider .icon-button StIcon { icon-size: 16px; }
+.win-hizli .slider { color: transparent; -slider-handle-radius: 10px; }
+.win-topuz { background-color: #fbfbfb; border-radius: 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.win-topuz-ic { border-radius: 10px; background-color: #005fb8; }
+
+/* alt şerit */
+.win-hizli .quick-settings-system-item { height: 48px; padding: 0; }
+.win-hizli .quick-settings-system-item > StBoxLayout { spacing: 2px; }
+.win-hizli .quick-settings-system-item .icon-button, .win-hizli .quick-settings-system-item .button,
+.win-hizli .quick-settings-system-item .power-item {
+  background-color: transparent; box-shadow: none; border-radius: 4px; font-size: 12px; font-weight: normal;
+}
+.win-hizli .power-item .quick-toggle-title { font-size: 12px; font-weight: normal; }
+.win-hizli .quick-settings-system-item .icon-button { padding: 10px; margin: 6px 0; }
+.win-hizli .quick-settings-system-item .icon-button StIcon { icon-size: 16px; }
 .win-hizli .quick-settings-system-item .icon-button:hover, .win-hizli .quick-settings-system-item .button:hover { background-color: rgba(0, 0, 0, 0.05); }
+
+/* Wi-Fi, ses çıkışı, güç modu: panelin yerini alan sayfa */
+.win-sayfa .quick-toggle-menu { background-color: transparent; box-shadow: none; border-radius: 0; margin: 0; padding: 0; }
+.win-sayfa-ust { spacing: 8px; padding-bottom: 10px; }
+.win-sayfa .header { spacing-columns: 8px; padding: 0; margin: 0; }
+.win-sayfa .header .title { font-size: 14px; font-weight: 600; }
+.win-sayfa .header .subtitle { font-size: 12px; font-weight: normal; }
+.win-geri { padding: 8px; border-radius: 4px; color: #1a1a1a; }
+.win-geri:hover, .win-geri:focus { background-color: rgba(0, 0, 0, 0.05); }
+.win-sayfa .popup-menu-item { min-height: 28px; padding: 6px 10px; border-radius: 4px; font-size: 14px; }
+
+/* tepsi: üç simge tek düğme, saat ile zil tek düğme */
+#panel .win-tepsi-oge { padding: 0 3px; spacing: 6px; }
+#panel .panel-button .panel-status-indicators-box { spacing: 6px; }
+#panel .panel-button .power-status { font-size: 12px; }
+#panel .panel-button.win-saat { border-radius: 4px 0 0 4px; margin: 4px 0 4px 1px; padding: 0 5px 0 9px; }
+#panel .panel-button.win-zil { border-radius: 0 4px 4px 0; margin: 4px 0; padding: 0 9px 0 5px; }
+#panel .panel-button.win-ikiz, #panel .panel-button.win-ikiz:hover, #panel .panel-button.win-ikiz:checked {
+  background-color: rgba(255, 255, 255, 0.7); box-shadow: none;
+}
+#panel .system-status-icon, .win-hizli .power-item { success-color: #0f7b0f; warning-color: #9d5d00; error-color: #c42b1c; }
 
 .win-takvim { padding: 0; margin: 0 12px; }
 .win-takvim #calendarArea { spacing: 0; }

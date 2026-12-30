@@ -1,0 +1,165 @@
+# Her satır: tr|en|de|nl|fr|es|pt   ({0} yerine sayı ya da ad gelir). İlk sütun koddaki yazının aynısıdır.
+# Okuyanlar: dil.js, win-uyg.py, kurulum/kur.py
+Az önce|Just now|Gerade eben|Zojuist|À l'instant|Ahora mismo|Agora mesmo
+{0} dk önce|{0} min ago|vor {0} Min.|{0} min geleden|il y a {0} min|hace {0} min|há {0} min
+{0} sa önce|{0} h ago|vor {0} Std.|{0} uur geleden|il y a {0} h|hace {0} h|há {0} h
+Dün|Yesterday|Gestern|Gisteren|Hier|Ayer|Ontem
+{0} gün önce|{0} days ago|vor {0} Tagen|{0} dagen geleden|il y a {0} jours|hace {0} días|há {0} dias
+Uygulamaları, ayarları ve belgeleri ara|Search for apps, settings and documents|Apps, Einstellungen und Dokumente suchen|Zoek naar apps, instellingen en documenten|Rechercher des applications, des paramètres et des documents|Buscar aplicaciones, configuración y documentos|Pesquisar aplicações, definições e documentos
+Sabitlenmiş|Pinned|Angeheftet|Vastgemaakt|Épinglé|Anclado|Afixado
+Tüm uygulamalar|All apps|Alle Apps|Alle apps|Toutes les applications|Todas las aplicaciones|Todas as aplicações
+Önerilenler|Recommended|Empfohlen|Aanbevolen|Nos recommandations|Recomendaciones|Recomendado
+Geri|Back|Zurück|Vorige|Retour|Atrás|Anterior
+Son açılan dosya yok|No recent files|Keine zuletzt geöffneten Dateien|Geen recente bestanden|Aucun fichier récent|No hay archivos recientes|Não existem ficheiros recentes
+En iyi eşleşme|Best match|Höchste Übereinstimmung|Beste overeenkomst|Meilleur résultat|Mejor coincidencia|Melhor correspondência
+Uygulamalar|Apps|Apps|Apps|Applications|Aplicaciones|Aplicações
+Uygulama|App|App|App|Application|Aplicación|Aplicação
+Dosyalar|Files|Dateien|Bestanden|Fichiers|Archivos|Ficheiros
+"{0}" için sonuç yok|No results for "{0}"|Keine Ergebnisse für "{0}"|Geen resultaten voor "{0}"|Aucun résultat pour "{0}"|No hay resultados para "{0}"|Sem resultados para "{0}"
+Aç|Open|Öffnen|Openen|Ouvrir|Abrir|Abrir
+Dosya konumunu aç|Open file location|Dateispeicherort öffnen|Bestandslocatie openen|Ouvrir l'emplacement du fichier|Abrir ubicación del archivo|Abrir localização do ficheiro
+Görev çubuğundan kaldır|Unpin from taskbar|Von Taskleiste lösen|Van taakbalk losmaken|Désépingler de la barre des tâches|Desanclar de la barra de tareas|Remover da barra de tarefas
+Görev çubuğuna sabitle|Pin to taskbar|An Taskleiste anheften|Aan taakbalk vastmaken|Épingler à la barre des tâches|Anclar a la barra de tareas|Afixar na barra de tarefas
+Kilitle|Lock|Sperren|Vergrendelen|Verrouiller|Bloquear|Bloquear
+Oturumu kapat|Sign out|Abmelden|Afmelden|Se déconnecter|Cerrar sesión|Terminar sessão
+Uyku|Sleep|Energie sparen|Slaapstand|Mettre en veille|Suspender|Suspender
+Yeniden başlat|Restart|Neu starten|Opnieuw opstarten|Redémarrer|Reiniciar|Reiniciar
+Kapat|Shut down|Herunterfahren|Afsluiten|Arrêter|Apagar|Encerrar
+Ara|Search|Suchen|Zoeken|Rechercher|Buscar|Procurar
+Görev Görünümü|Task view|Aktive Anwendungen|Taakweergave|Affichage des tâches|Vista de tareas|Vista de tarefas
+Simgeleri gizle|Hide icons|Symbole ausblenden|Pictogrammen verbergen|Masquer les icônes|Ocultar iconos|Ocultar ícones
+Gizli simgeleri göster|Show hidden icons|Ausgeblendete Symbole einblenden|Verborgen pictogrammen weergeven|Afficher les icônes cachées|Mostrar iconos ocultos|Mostrar ícones ocultos
+Bildirimler|Notifications|Benachrichtigungen|Meldingen|Notifications|Notificaciones|Notificações
+Tümünü temizle|Clear all|Alle löschen|Alles wissen|Effacer tout|Borrar todo|Limpar tudo
+Yeni bildirim yok|No new notifications|Keine neuen Benachrichtigungen|Geen nieuwe meldingen|Aucune nouvelle notification|No hay notificaciones nuevas|Sem novas notificações
+Widget'lar|Widgets|Widgets|Widgets|Widgets|Widgets|Widgets
+Masaüstünden kaldır|Remove from desktop|Vom Desktop entfernen|Van bureaublad verwijderen|Supprimer du Bureau|Quitar del escritorio|Remover do ambiente de trabalho
+Masaüstüne ekle|Add to desktop|Zum Desktop hinzufügen|Aan bureaublad toevoegen|Ajouter au Bureau|Agregar al escritorio|Adicionar ao ambiente de trabalho
+Tüm pencereleri kapat|Close all windows|Alle Fenster schließen|Alle vensters sluiten|Fermer toutes les fenêtres|Cerrar todas las ventanas|Fechar todas as janelas
+Pencereyi kapat|Close window|Fenster schließen|Venster sluiten|Fermer la fenêtre|Cerrar ventana|Fechar janela
+Yüklü uygulamalar|Installed apps|Installierte Apps|Geïnstalleerde apps|Applications installées|Aplicaciones instaladas|Aplicações instaladas
+Güç Seçenekleri|Power Options|Energieoptionen|Energiebeheer|Options d'alimentation|Opciones de energía|Opções de energia
+Sistem|System|System|Systeem|Système|Sistema|Sistema
+Ağ Bağlantıları|Network Connections|Netzwerkverbindungen|Netwerkverbindingen|Connexions réseau|Conexiones de red|Ligações de rede
+Disk Yönetimi|Disk Management|Datenträgerverwaltung|Schijfbeheer|Gestion des disques|Administración de discos|Gestão de discos
+Olay Görüntüleyicisi|Event Viewer|Ereignisanzeige|Logboeken|Observateur d'événements|Visor de eventos|Visualizador de eventos
+Terminal|Terminal|Terminal|Terminal|Terminal|Terminal|Terminal
+Görev Yöneticisi|Task Manager|Task-Manager|Taakbeheer|Gestionnaire des tâches|Administrador de tareas|Gestor de Tarefas
+Ayarlar|Settings|Einstellungen|Instellingen|Paramètres|Configuración|Definições
+Dosya Gezgini|File Explorer|Explorer|Verkenner|Explorateur de fichiers|Explorador de archivos|Explorador de Ficheiros
+Çalıştır|Run|Ausführen|Uitvoeren|Exécuter|Ejecutar|Executar
+Kapat veya oturumu kapat|Shut down or sign out|Herunterfahren oder abmelden|Afsluiten of afmelden|Arrêter ou se déconnecter|Apagar o cerrar sesión|Encerrar ou terminar sessão
+Masaüstü|Desktop|Desktop|Bureaublad|Bureau|Escritorio|Ambiente de trabalho
+Simgeleri ortala|Center icons|Symbole zentrieren|Pictogrammen centreren|Centrer les icônes|Centrar iconos|Centrar ícones
+Simgeleri sola yasla|Align icons left|Symbole linksbündig|Pictogrammen links uitlijnen|Aligner les icônes à gauche|Alinear iconos a la izquierda|Alinhar ícones à esquerda
+Masaüstünü göster|Show desktop|Desktop anzeigen|Bureaublad weergeven|Afficher le Bureau|Mostrar escritorio|Mostrar ambiente de trabalho
+Açılamadı|Couldn't open|Öffnen fehlgeschlagen|Kan niet openen|Ouverture impossible|No se pudo abrir|Não foi possível abrir
+Dosya işlemi yapılamadı|The file operation failed|Dateivorgang fehlgeschlagen|Bestandsbewerking mislukt|L'opération sur le fichier a échoué|Error en la operación de archivo|A operação de ficheiro falhou
+Bu Bilgisayar|This PC|Dieser PC|Deze pc|Ce PC|Este equipo|Este PC
+Geri Dönüşüm Kutusu|Recycle Bin|Papierkorb|Prullenbak|Corbeille|Papelera de reciclaje|Reciclagem
+{0} öğe|{0} items|{0} Elemente|{0} items|{0} éléments|{0} elementos|{0} itens
+Silinemedi|Couldn't delete|Löschen fehlgeschlagen|Kan niet verwijderen|Suppression impossible|No se pudo eliminar|Não foi possível eliminar
+Adı değiştirilemedi|Couldn't rename|Umbenennen fehlgeschlagen|Kan naam niet wijzigen|Impossible de renommer|No se pudo cambiar el nombre|Não foi possível mudar o nome
+Eklenemedi|Couldn't add|Hinzufügen fehlgeschlagen|Kan niet toevoegen|Ajout impossible|No se pudo agregar|Não foi possível adicionar
+{0} için kısayol dosyası yok|There is no shortcut file for {0}|Für {0} gibt es keine Verknüpfungsdatei|Er is geen snelkoppelingsbestand voor {0}|Aucun fichier de raccourci pour {0}|No hay archivo de acceso directo para {0}|Não existe ficheiro de atalho para {0}
+Aç ({0} öğe)|Open ({0} items)|Öffnen ({0} Elemente)|Openen ({0} items)|Ouvrir ({0} éléments)|Abrir ({0} elementos)|Abrir ({0} itens)
+Geri Dönüşüm Kutusu’nu boşalt|Empty Recycle Bin|Papierkorb leeren|Prullenbak leegmaken|Vider la Corbeille|Vaciar Papelera de reciclaje|Esvaziar Reciclagem
+Kes|Cut|Ausschneiden|Knippen|Couper|Cortar|Cortar
+Kopyala|Copy|Kopieren|Kopiëren|Copier|Copiar|Copiar
+Yeniden adlandır|Rename|Umbenennen|Naam wijzigen|Renommer|Cambiar nombre|Mudar o nome
+Sil ({0} öğe)|Delete ({0} items)|Löschen ({0} Elemente)|Verwijderen ({0} items)|Supprimer ({0} éléments)|Eliminar ({0} elementos)|Eliminar ({0} itens)
+Sil|Delete|Löschen|Verwijderen|Supprimer|Eliminar|Eliminar
+Özellikler|Properties|Eigenschaften|Eigenschappen|Propriétés|Propiedades|Propriedades
+Özellikler açılamadı|Couldn't open the properties|Eigenschaften konnten nicht geöffnet werden|Kan eigenschappen niet openen|Impossible d'ouvrir les propriétés|No se pudieron abrir las propiedades|Não foi possível abrir as propriedades
+Görünüm|View|Ansicht|Beeld|Affichage|Ver|Ver
+Büyük simgeler|Large icons|Große Symbole|Grote pictogrammen|Grandes icônes|Iconos grandes|Ícones grandes
+Orta simgeler|Medium icons|Mittelgroße Symbole|Normale pictogrammen|Icônes moyennes|Iconos medianos|Ícones médios
+Küçük simgeler|Small icons|Kleine Symbole|Kleine pictogrammen|Petites icônes|Iconos pequeños|Ícones pequenos
+Simgeleri otomatik düzenle|Auto arrange icons|Symbole automatisch anordnen|Pictogrammen automatisch schikken|Réorganiser automatiquement les icônes|Organizar iconos automáticamente|Dispor ícones automaticamente
+Masaüstü simgelerini göster|Show desktop icons|Desktopsymbole anzeigen|Bureaubladpictogrammen weergeven|Afficher les icônes du Bureau|Mostrar iconos del escritorio|Mostrar ícones do ambiente de trabalho
+Sıralama ölçütü|Sort by|Sortieren nach|Sorteren op|Trier par|Ordenar por|Ordenar por
+Ad|Name|Name|Naam|Nom|Nombre|Nome
+Değiştirme tarihi|Date modified|Änderungsdatum|Gewijzigd op|Modifié le|Fecha de modificación|Data de modificação
+Yenile|Refresh|Aktualisieren|Vernieuwen|Actualiser|Actualizar|Atualizar
+Yapıştır|Paste|Einfügen|Plakken|Coller|Pegar|Colar
+Tümünü seç|Select all|Alles auswählen|Alles selecteren|Tout sélectionner|Seleccionar todo|Selecionar tudo
+Uygulama ekle…|Add app…|App hinzufügen…|App toevoegen…|Ajouter une application…|Agregar aplicación…|Adicionar aplicação…
+Yeni|New|Neu|Nieuw|Nouveau|Nuevo|Novo
+Klasör|Folder|Ordner|Map|Dossier|Carpeta|Pasta
+Yeni klasör|New folder|Neuer Ordner|Nieuwe map|Nouveau dossier|Nueva carpeta|Nova pasta
+Metin Belgesi|Text Document|Textdokument|Tekstdocument|Document texte|Documento de texto|Documento de texto
+Yeni Metin Belgesi|New Text Document|Neues Textdokument|Nieuw tekstdocument|Nouveau document texte|Nuevo documento de texto|Novo documento de texto
+Görüntü ayarları|Display settings|Anzeigeeinstellungen|Beeldscherminstellingen|Paramètres d'affichage|Configuración de pantalla|Definições de visualização
+Kişiselleştir|Personalize|Anpassen|Aan persoonlijke voorkeur aanpassen|Personnaliser|Personalizar|Personalizar
+Terminal'de aç|Open in Terminal|In Terminal öffnen|Openen in Terminal|Ouvrir dans le terminal|Abrir en Terminal|Abrir no Terminal
+Oluşturulamadı|Couldn't create|Erstellen fehlgeschlagen|Kan niet maken|Création impossible|No se pudo crear|Não foi possível criar
+Hava durumu|Weather|Wetter|Weer|Météo|El tiempo|Meteorologia
+İşlemci|CPU|CPU|CPU|Processeur|CPU|CPU
+Bellek|Memory|Arbeitsspeicher|Geheugen|Mémoire|Memoria|Memória
+Disk|Disk|Datenträger|Schijf|Disque|Disco|Disco
+Pil|Battery|Akku|Batterij|Batterie|Batería|Bateria
+Yapılacaklar|To do|Aufgaben|Taken|Tâches|Tareas|Tarefas
+Görev ekle|Add a task|Aufgabe hinzufügen|Een taak toevoegen|Ajouter une tâche|Agregar una tarea|Adicionar uma tarefa
+Son dosyalar|Recent files|Zuletzt verwendet|Recente bestanden|Fichiers récents|Archivos recientes|Ficheiros recentes
+Liste boş|The list is empty|Die Liste ist leer|De lijst is leeg|La liste est vide|La lista está vacía|A lista está vazia
+Hava bilgisi alınıyor ya da şu an ulaşılamıyor.|Loading the weather, or it can't be reached right now.|Das Wetter wird geladen oder ist gerade nicht erreichbar.|Het weer wordt geladen of is nu niet bereikbaar.|La météo est en cours de chargement ou n'est pas accessible pour le moment.|Cargando el tiempo, o no está disponible ahora.|A carregar a meteorologia, ou não está disponível de momento.
+Konum seçilmemiş. Hava Durumu uygulamasında şehrini seçince burada ve görev çubuğunda görünür.|No location chosen. Pick your city in the Weather app and it will show here and on the taskbar.|Kein Ort ausgewählt. Wähle deine Stadt in der Wetter-App, dann erscheint sie hier und in der Taskleiste.|Geen locatie gekozen. Kies je stad in de app Weer, dan verschijnt die hier en op de taakbalk.|Aucun lieu choisi. Choisissez votre ville dans l'application Météo : elle s'affichera ici et dans la barre des tâches.|No hay ubicación elegida. Elige tu ciudad en la aplicación El tiempo y aparecerá aquí y en la barra de tareas.|Nenhum local escolhido. Escolha a sua cidade na aplicação Meteorologia e ela aparece aqui e na barra de tarefas.
+Tahmini aç|Open forecast|Vorhersage öffnen|Weersverwachting openen|Ouvrir les prévisions|Abrir el pronóstico|Abrir previsão
+Hava Durumu|Weather|Wetter|Weer|Météo|El tiempo|Meteorologia
+{0} GB boş|{0} GB free|{0} GB frei|{0} GB vrij|{0} Go libres|{0} GB libres|{0} GB livres
+şarj oluyor|charging|wird geladen|wordt opgeladen|en charge|cargando|a carregar
+Yeni masaüstü|New desktop|Neuer Desktop|Nieuw bureaublad|Nouveau bureau|Nuevo escritorio|Novo ambiente
+Masaüstü {0}|Desktop {0}|Desktop {0}|Bureaublad {0}|Bureau {0}|Escritorio {0}|Ambiente {0}
+Mağaza|Store|Store|Store|Store|Store|Store
+Hesap Makinesi|Calculator|Rechner|Rekenmachine|Calculatrice|Calculadora|Calculadora
+Not Defteri|Notepad|Editor|Kladblok|Bloc-notes|Bloc de notas|Bloco de notas
+Fotoğraflar|Photos|Fotos|Foto's|Photos|Fotos|Fotografias
+Takvim|Calendar|Kalender|Agenda|Calendrier|Calendario|Calendário
+Saat|Clock|Uhr|Klok|Horloge|Reloj|Relógio
+Kamera|Camera|Kamera|Camera|Caméra|Cámara|Câmara
+Filmler ve TV|Movies & TV|Filme & TV|Films en tv|Films et TV|Películas y TV|Filmes e TV
+Medya Oynatıcı|Media Player|Medienwiedergabe|Mediaspeler|Lecteur multimédia|Reproductor multimedia|Leitor de Multimédia
+Haritalar|Maps|Karten|Kaarten|Cartes|Mapas|Mapas
+Kişiler|People|Kontakte|Personen|Contacts|Contactos|Contactos
+Depolama|Storage|Speicher|Opslag|Stockage|Almacenamiento|Armazenamento
+Karakter Eşlem|Character Map|Zeichentabelle|Speciale tekens|Table des caractères|Mapa de caracteres|Mapa de caracteres
+Uzak Masaüstü|Remote Desktop|Remotedesktop|Extern bureaublad|Bureau à distance|Escritorio remoto|Ambiente de Trabalho Remoto
+Yardım|Help|Hilfe|Help|Aide|Ayuda|Ajuda
+Başlatılamadı|Couldn't start|Start fehlgeschlagen|Kan niet starten|Démarrage impossible|No se pudo iniciar|Não foi possível iniciar
+Terminal bulunamadı|No terminal was found|Kein Terminal gefunden|Geen terminal gevonden|Aucun terminal trouvé|No se encontró ningún terminal|Nenhum terminal encontrado
+Bu uygulama yüklü değil: {0}|This app is not installed: {0}|Diese App ist nicht installiert: {0}|Deze app is niet geïnstalleerd: {0}|Cette application n'est pas installée : {0}|Esta aplicación no está instalada: {0}|Esta aplicação não está instalada: {0}
+Kurulum dosyasını yeniden açıp Güncelle dersen yüklenir.|Open the setup file again and choose Update to install it.|Öffne die Setup-Datei erneut und wähle Aktualisieren, um sie zu installieren.|Open het installatiebestand opnieuw en kies Bijwerken om hem te installeren.|Rouvrez le fichier d'installation et choisissez Mettre à jour pour l'installer.|Abre otra vez el instalador y elige Actualizar para instalarla.|Abra novamente o instalador e escolha Atualizar para a instalar.
+Mağazadan yükleyebilirsin.|You can install it from the store.|Du kannst sie aus dem Store installieren.|Je kunt hem via de store installeren.|Vous pouvez l'installer depuis le Store.|Puedes instalarla desde la tienda.|Pode instalá-la a partir da loja.
+# hızlı ayarlar ve tepsi
+VPN|VPN|VPN|VPN|VPN|VPN|VPN
+Bluetooth|Bluetooth|Bluetooth|Bluetooth|Bluetooth|Bluetooth|Bluetooth
+Ses çıkışı|Sound output|Soundausgabe|Geluidsuitvoer|Sortie audio|Salida de sonido|Saída de som
+Ses girişi|Sound input|Soundeingabe|Geluidsinvoer|Entrée audio|Entrada de sonido|Entrada de som
+Wi-Fi|Wi-Fi|WLAN|Wi-Fi|Wi-Fi|Wi-Fi|Wi-Fi
+Kablolu ağ|Ethernet|Ethernet|Ethernet|Ethernet|Ethernet|Ethernet
+Mobil ağ|Cellular|Mobilfunk|Mobiel netwerk|Réseau cellulaire|Red móvil|Rede móvel
+Güç modu|Power mode|Energiemodus|Energiemodus|Mode d'alimentation|Modo de energía|Modo de energia
+Gece ışığı|Night light|Nachtmodus|Nachtlamp|Éclairage nocturne|Luz nocturna|Luz noturna
+Koyu tema|Dark mode|Dunkler Modus|Donkere modus|Mode sombre|Modo oscuro|Modo escuro
+Rahatsız etmeyin|Do not disturb|Nicht stören|Niet storen|Ne pas déranger|No molestar|Não incomodar
+Klavye ışığı|Keyboard light|Tastaturlicht|Toetsenbordlicht|Éclairage clavier|Luz del teclado|Luz do teclado
+Uçak modu|Airplane mode|Flugzeugmodus|Vliegtuigstand|Mode Avion|Modo avión|Modo de avião
+Otomatik döndür|Auto rotate|Automatisch drehen|Automatisch draaien|Rotation automatique|Girar automáticamente|Rotação automática
+Bağlı değil|Not connected|Nicht verbunden|Niet verbonden|Non connecté|No conectado|Não ligado
+Bağlı|Connected|Verbunden|Verbonden|Connecté|Conectado|Ligado
+Ses: {0}|Volume: {0}|Lautstärke: {0}|Volume: {0}|Volume : {0}|Volumen: {0}|Volume: {0}
+Ses kapalı|Muted|Stumm|Gedempt|Son coupé|Silenciado|Sem som
+Pil durumu: {0} kaldı|Battery status: {0} remaining|Akkustatus: {0} verbleibend|Batterijstatus: {0} resterend|État de la batterie : {0} restants|Estado de la batería: {0} restante|Estado da bateria: {0} restantes
+Pil durumu: {0}, prize takılı|Battery status: {0}, plugged in|Akkustatus: {0}, Netzbetrieb|Batterijstatus: {0}, aangesloten op netstroom|État de la batterie : {0}, sur secteur|Estado de la batería: {0}, conectada|Estado da bateria: {0}, ligada à corrente
+Dil|Language|Sprache|Taal|Langue|Idioma|Idioma
+# sistem uygulamaları (win-uyg.py)
+Bir ayar bulun|Find a setting|Einstellung suchen|Een instelling zoeken|Rechercher un paramètre|Buscar una configuración|Localizar uma definição
+Yerel hesap|Local account|Lokales Konto|Lokaal account|Compte local|Cuenta local|Conta local
+Yukarı|Up|Nach oben|Omhoog|Haut|Arriba|Acima
+Sırala|Sort|Sortieren|Sorteren|Trier|Ordenar|Ordenar
+Yeni sekme|New tab|Neue Registerkarte|Nieuw tabblad|Nouvel onglet|Nueva pestaña|Novo separador
+Yeni pencere|New window|Neues Fenster|Nieuw venster|Nouvelle fenêtre|Nueva ventana|Nova janela
+Değiştirme tarihi (önce yeni)|Date modified (newest)|Änderungsdatum (neueste zuerst)|Gewijzigd op (nieuwste eerst)|Modifié le (plus récent)|Fecha de modificación (más reciente)|Data de modificação (mais recente)
+Değiştirme tarihi (önce eski)|Date modified (oldest)|Änderungsdatum (älteste zuerst)|Gewijzigd op (oudste eerst)|Modifié le (plus ancien)|Fecha de modificación (más antiguo)|Data de modificação (mais antigo)
+Tür|Type|Typ|Type|Type|Tipo|Tipo
+Boyut|Size|Größe|Grootte|Taille|Tamaño|Tamanho

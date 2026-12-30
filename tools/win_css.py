@@ -41,6 +41,7 @@ for a, b in [('rgba(238, 241, 246, 0.82)', 'rgba(28, 28, 32, 0.84)'),
              ('rgba(26, 26, 26, 0.45)', 'rgba(255, 255, 255, 0.4)'),
              ('#1a1a1a', '#ffffff'), ('#5d5d5d', '#c5c5c5'), ('#6b6b6b', '#a0a0a0'), ('#8a8a8a', '#a0a0a0')]:
     s = s.replace(a, b)
+s = s.replace('success-color: #0f7b0f; warning-color: #9d5d00; error-color: #c42b1c', 'success-color: #6ccb5f; warning-color: #fce100; error-color: #ff99a4')
 open(os.path.join(D, 'tema-win-koyu.css'), 'w').write(s)
 print('yazıldı: tema-win-koyu.css')
 

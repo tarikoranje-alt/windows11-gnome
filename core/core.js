@@ -10,6 +10,7 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 import {Animasyonlar} from './animasyon.js';
 import {Pencereler, temizle} from './pencereler.js';
+import {dil} from './dil.js';
 
 const TAG = 'Windows11';
 const DAMGA = import.meta.url.split('/').slice(-2)[0].replace(/\W/g, '');
@@ -34,6 +35,19 @@ class Windows11 {
         this._bg = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
         this._iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._acik = false;
+        // görev çubuğundaki menüden dil seçilince pencereler yeni dille baştan kurulur
+        dil.degisti = () => {
+            if (this._dilId)
+                GLib.source_remove(this._dilId);
+            this._dilId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
+                this._dilId = 0;
+                if (this._win) {
+                    this._win.destroy(true);
+                    this._pencereler();
+                }
+                return GLib.SOURCE_REMOVE;
+            });
+        };
         this._temaIds = ['enabled-extensions', 'disabled-extensions'].map(a =>
             global.settings.connect(`changed::${a}`, () => this._esitle()));
         this._esitle();
@@ -87,6 +101,11 @@ class Windows11 {
             this._win?.setDark(this._koyu);
         });
         this._anim = new Animasyonlar();
+        this._pencereler();
+    }
+
+    _pencereler() {
+        this._win = null;
         try {
             this._win = new Pencereler(this._dir);
         } catch (e) {
@@ -178,6 +197,9 @@ class Windows11 {
 
     destroy(canli) {
         this._temaIds.forEach(id => global.settings.disconnect(id));
+        dil.degisti = null;
+        if (this._dilId)
+            GLib.source_remove(this._dilId);
         if (this._acik)
             this._kaldir(canli);
     }

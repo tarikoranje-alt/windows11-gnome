@@ -28,7 +28,8 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
-import {suruklenir, SagTik, simge, simgeYolu, uygAd, uygSimge, conf, confYaz, terminalAc, mod} from './win-ortak.js';
+import {gorevYoneticisi, uygAc, suruklenir, SagTik, simge, simgeYolu, uygAd, uygSimge, conf, confYaz, terminalAc, mod} from './win-ortak.js';
+import {cev, dil, dilSec, DILLER, kisaTarih, saatYaz} from './dil.js';
 import {Masaustu} from './masaustu.js';
 import {Uygulamalar, uygCss, uygTemizle} from './uygulamalar.js';
 import {Paneller} from './paneller.js';
@@ -284,16 +285,16 @@ function icon(name, size, style = null) {
 function relTime(us) {
     const s = (GLib.get_real_time() - us) / 1e6;
     if (s < 90)
-        return 'Az önce';
+        return cev('Az önce');
     if (s < 3600)
-        return `${Math.round(s / 60)} dk önce`;
+        return cev('{0} dk önce', Math.round(s / 60));
     if (s < 86400)
-        return `${Math.round(s / 3600)} sa önce`;
+        return cev('{0} sa önce', Math.round(s / 3600));
     if (s < 172800)
-        return 'Dün';
+        return cev('Dün');
     if (s < 7 * 86400)
-        return `${Math.round(s / 86400)} gün önce`;
-    return GLib.DateTime.new_from_unix_local(Math.round(GLib.get_real_time() / 1e6 - s)).format('%d.%m.%Y');
+        return cev('{0} gün önce', Math.round(s / 86400));
+    return kisaTarih(new Date(us / 1000));
 }
 
 // ~/.local/share/recently-used.xbel → en yeni, hâlâ var olan dosyalar
@@ -477,7 +478,7 @@ class StartMenu extends Modal {
         // arama
         this._entry = new St.Entry({
             style_class: 'win-start-search', can_focus: true, x_expand: true,
-            hint_text: 'Uygulamaları, ayarları ve belgeleri ara',
+            hint_text: cev('Uygulamaları, ayarları ve belgeleri ara'),
         });
         this._entry.set_primary_icon(icon('system-search-symbolic', 16, 'win-start-search-icon'));
         this._entry.clutter_text.connect('text-changed', () => this._onSearch());
@@ -495,15 +496,15 @@ class StartMenu extends Modal {
             this._pages.add_child(p);
 
         // ana sayfa: sabitlenmişler + önerilenler
-        this._home.add_child(this._header('Sabitlenmiş', 'Tüm uygulamalar', 'go-next-symbolic', () => this._show('all')));
+        this._home.add_child(this._header(cev('Sabitlenmiş'), cev('Tüm uygulamalar'), 'go-next-symbolic', () => this._show('all')));
         this._pinned = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'win-start-grid'});
         this._home.add_child(this._pinned);
-        this._home.add_child(this._header('Önerilenler'));
+        this._home.add_child(this._header(cev('Önerilenler')));
         this._recent = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'win-start-recent'});
         this._home.add_child(this._recent);
 
         // tüm uygulamalar
-        this._all.add_child(this._header('Tüm uygulamalar', 'Geri', 'go-previous-symbolic', () => this._show('home'), true));
+        this._all.add_child(this._header(cev('Tüm uygulamalar'), cev('Geri'), 'go-previous-symbolic', () => this._show('home'), true));
         this._allList = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'win-start-list'});
         this._all.add_child(this._scroll(this._allList));
 
@@ -654,7 +655,7 @@ class StartMenu extends Modal {
                 .filter(i => i.should_show())
                 .map(i => this._sys.lookup_app(i.get_id()))
                 .filter(a => a)
-                .sort((a, b) => uygAd(a).localeCompare(uygAd(b), 'tr'));
+                .sort((a, b) => uygAd(a).localeCompare(uygAd(b), dil.kod));
         }
         return this._apps;
     }
@@ -674,7 +675,7 @@ class StartMenu extends Modal {
         this._recent.destroy_all_children();
         const files = recentFiles(6);
         if (!files.length)
-            this._recent.add_child(new St.Label({text: 'Son açılan dosya yok', style_class: 'win-row-sub win-empty'}));
+            this._recent.add_child(new St.Label({text: cev('Son açılan dosya yok'), style_class: 'win-row-sub win-empty'}));
         for (let i = 0; i < files.length; i += 2) {
             const r = new St.BoxLayout({style_class: 'win-recent-row'});
             for (const f of files.slice(i, i + 2)) {
@@ -691,7 +692,7 @@ class StartMenu extends Modal {
         this._allList.destroy_all_children();
         let letter = null;
         for (const app of this._installed()) {
-            const l = uygAd(app).charAt(0).toLocaleUpperCase('tr');
+            const l = uygAd(app).charAt(0).toLocaleUpperCase(dil.kod);
             if (l !== letter) {
                 letter = l;
                 this._allList.add_child(new St.Label({text: l, style_class: 'win-letter'}));
@@ -701,7 +702,7 @@ class StartMenu extends Modal {
     }
 
     _onSearch() {
-        const q = this._entry.get_text().trim().toLocaleLowerCase('tr');
+        const q = this._entry.get_text().trim().toLocaleLowerCase(dil.kod);
         if (!q) {
             this._show('home');
             return;
@@ -709,7 +710,7 @@ class StartMenu extends Modal {
         if (this._page !== 'search')
             this._show('search');
         const score = app => {
-            const n = uygAd(app).toLocaleLowerCase('tr');
+            const n = uygAd(app).toLocaleLowerCase(dil.kod);
             if (n.startsWith(q))
                 return 0;
             if (n.split(/\s+/).some(w => w.startsWith(q)))
@@ -718,28 +719,28 @@ class StartMenu extends Modal {
                 return 2;
             const info = app.get_app_info();
             const extra = [app.get_name(), info?.get_generic_name?.(), ...(info?.get_keywords?.() ?? []), info?.get_executable?.()]
-                .filter(x => x).join(' ').toLocaleLowerCase('tr');
+                .filter(x => x).join(' ').toLocaleLowerCase(dil.kod);
             return extra.includes(q) ? 3 : -1;
         };
         this._ayrintiKim = null;
         const apps = this._installed().map(a => [score(a), a]).filter(([s]) => s >= 0)
             .sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, a]) => a);
-        const files = recentFiles(40).filter(f => f.name.toLocaleLowerCase('tr').includes(q)).slice(0, 4);
+        const files = recentFiles(40).filter(f => f.name.toLocaleLowerCase(dil.kod).includes(q)).slice(0, 4);
         this._searchList.destroy_all_children();
         this._results = [];
         if (apps.length) {
-            this._searchList.add_child(new St.Label({text: 'En iyi eşleşme', style_class: 'win-letter'}));
+            this._searchList.add_child(new St.Label({text: cev('En iyi eşleşme'), style_class: 'win-letter'}));
             for (const app of apps) {
                 if (app === apps[1])
-                    this._searchList.add_child(new St.Label({text: 'Uygulamalar', style_class: 'win-letter'}));
-                const b = this._row(null, uygAd(app), 'Uygulama', () => this._launch(app), app);
+                    this._searchList.add_child(new St.Label({text: cev('Uygulamalar'), style_class: 'win-letter'}));
+                const b = this._row(null, uygAd(app), cev('Uygulama'), () => this._launch(app), app);
                 b.connect('notify::hover', () => b.hover && this._goster({app}));
                 this._results.push([b, () => this._launch(app), {app}]);
                 this._searchList.add_child(b);
             }
         }
         if (files.length) {
-            this._searchList.add_child(new St.Label({text: 'Dosyalar', style_class: 'win-letter'}));
+            this._searchList.add_child(new St.Label({text: cev('Dosyalar'), style_class: 'win-letter'}));
             for (const f of files) {
                 const go = () => {
                     this.close();
@@ -753,7 +754,7 @@ class StartMenu extends Modal {
         }
         this._ayrinti.visible = this._results.length > 0;
         if (!this._results.length)
-            this._searchList.add_child(new St.Label({text: `"${this._entry.get_text()}" için sonuç yok`, style_class: 'win-row-sub win-empty'}));
+            this._searchList.add_child(new St.Label({text: cev('"{0}" için sonuç yok', this._entry.get_text()), style_class: 'win-row-sub win-empty'}));
         this._select(0);
     }
 
@@ -784,7 +785,7 @@ class StartMenu extends Modal {
         const ad = new St.Label({text: o.app ? uygAd(o.app) : o.dosya.name, style_class: 'win-ayrinti-ad', x_align: orta});
         ad.clutter_text.ellipsize = 3;
         a.add_child(ad);
-        a.add_child(new St.Label({text: o.app ? 'Uygulama' : relTime(o.dosya.time), style_class: 'win-row-sub', x_align: orta}));
+        a.add_child(new St.Label({text: o.app ? cev('Uygulama') : relTime(o.dosya.time), style_class: 'win-row-sub', x_align: orta}));
         a.add_child(new St.Widget({style_class: 'win-ayrinti-cizgi', x_expand: true}));
         const ekle = (yazi, simgeAd, fn) => {
             const b = new St.Button({style_class: 'win-app-row', can_focus: true, x_expand: true});
@@ -796,16 +797,16 @@ class StartMenu extends Modal {
             a.add_child(b);
         };
         if (!o.app) {
-            ekle('Aç', 'document-open-symbolic', o.go);
-            ekle('Dosya konumunu aç', 'folder-open-symbolic', () => {
+            ekle(cev('Aç'), 'document-open-symbolic', o.go);
+            ekle(cev('Dosya konumunu aç'), 'folder-open-symbolic', () => {
                 this.close();
                 launchUri(o.dosya.file.get_parent().get_uri());
             });
             return;
         }
         const app = o.app, info = app.get_app_info(), favs = AppFavorites.getAppFavorites(), id = app.get_id();
-        ekle('Aç', 'document-open-symbolic', () => this._launch(app));
-        ekle(favs.isFavorite(id) ? 'Görev çubuğundan kaldır' : 'Görev çubuğuna sabitle', 'view-pin-symbolic', () => {
+        ekle(cev('Aç'), 'document-open-symbolic', () => this._launch(app));
+        ekle(favs.isFavorite(id) ? cev('Görev çubuğundan kaldır') : cev('Görev çubuğuna sabitle'), 'view-pin-symbolic', () => {
             if (favs.isFavorite(id))
                 favs.removeFavorite(id);
             else
@@ -849,11 +850,11 @@ class StartMenu extends Modal {
             fn();
         }});
         this._win.sagTik.ac(x + this._powerBtn.width / 2, y - 4, [
-            o('Kilitle', 'system-lock-screen-symbolic', () => sa.activateLockScreen()),
-            o('Oturumu kapat', 'system-log-out-symbolic', () => sa.activateLogout()),
-            o('Uyku', 'weather-clear-night-symbolic', () => sa.activateSuspend()),
-            o('Yeniden başlat', 'system-reboot-symbolic', () => sa.activateRestart()),
-            o('Kapat', 'system-shutdown-symbolic', () => sa.activatePowerOff()),
+            o(cev('Kilitle'), 'system-lock-screen-symbolic', () => sa.activateLockScreen()),
+            o(cev('Oturumu kapat'), 'system-log-out-symbolic', () => sa.activateLogout()),
+            o(cev('Uyku'), 'weather-clear-night-symbolic', () => sa.activateSuspend()),
+            o(cev('Yeniden başlat'), 'system-reboot-symbolic', () => sa.activateRestart()),
+            o(cev('Kapat'), 'system-shutdown-symbolic', () => sa.activatePowerOff()),
         ], St.Side.BOTTOM);
     }
 
@@ -1383,7 +1384,7 @@ export class Pencereler {
         this._searchBtn = new St.Button({style_class: 'win-search', can_focus: true, y_align: Clutter.ActorAlign.CENTER});
         const sb = new St.BoxLayout({style_class: 'win-search-box', x_expand: true, x_align: Clutter.ActorAlign.START});
         sb.add_child(icon('system-search-symbolic', 16));
-        this._araYazi = new St.Label({text: mod.on ? 'Aramak için buraya yazın' : 'Ara', y_align: Clutter.ActorAlign.CENTER});
+        this._araYazi = new St.Label({text: mod.on ? 'Aramak için buraya yazın' : cev('Ara'), y_align: Clutter.ActorAlign.CENTER});
         sb.add_child(this._araYazi);
         this._searchBtn.set_child(sb);
         this._searchBtn.x_align = Clutter.ActorAlign.START;
@@ -1410,7 +1411,7 @@ export class Pencereler {
                 this.start.close();
             Main.overview.toggle();
         });
-        this._viewBtn.connect('notify::hover', () => this.tooltip(this._viewBtn, 'Görev Görünümü', this._viewBtn.hover));
+        this._viewBtn.connect('notify::hover', () => this.tooltip(this._viewBtn, cev('Görev Görünümü'), this._viewBtn.hover));
         this._tasks.add_child(this._viewBtn);
 
         // iki satırlı saat
@@ -1432,7 +1433,7 @@ export class Pencereler {
             confYaz({tepsi: !conf.tepsi});
             this._tepsi();
         });
-        this._ok.connect('notify::hover', () => this.tooltip(this._ok, conf.tepsi ? 'Simgeleri gizle' : 'Gizli simgeleri göster', this._ok.hover));
+        this._ok.connect('notify::hover', () => this.tooltip(this._ok, conf.tepsi ? cev('Simgeleri gizle') : cev('Gizli simgeleri göster'), this._ok.hover));
         const zilKutu = new St.BoxLayout({style_class: 'win-zil-kutu', y_align: Clutter.ActorAlign.CENTER});
         zilKutu.add_child(mod.on ? new St.Icon({gicon: simge('bildirim10-symbolic'), icon_size: 18})
             : icon('preferences-system-notifications-symbolic', 16));
@@ -1440,7 +1441,19 @@ export class Pencereler {
         zilKutu.add_child(this._sayi);
         this._zil = new St.Button({style_class: 'panel-button win-zil', can_focus: true, child: zilKutu});
         this._zil.connect('clicked', () => this.paneller?.bildirimler());
-        this._zil.connect('notify::hover', () => this.tooltip(this._zil, 'Bildirimler', this._zil.hover));
+        this._zil.connect('notify::hover', () => this.tooltip(this._zil, cev('Bildirimler'), this._zil.hover));
+        // saat ile zil Windows'taki gibi tek düğme görünür: birinin üstüne gelince ikisi birden ağarır
+        const saat = Main.panel.statusArea.dateMenu;
+        if (saat && !mod.on) {
+            const ikiz = () => {
+                const v = saat.hover || this._zil.hover || saat.menu.isOpen;
+                for (const a of [saat, this._zil])
+                    a[v ? 'add_style_class_name' : 'remove_style_class_name']('win-ikiz');
+            };
+            saat.add_style_class_name('win-saat');
+            this._ikizIds = [[saat, saat.connect('notify::hover', ikiz)], [saat.menu, saat.menu.connect('open-state-changed', ikiz)]];
+            this._zil.connect('notify::hover', ikiz);
+        }
         const mt = Main.messageTray;
         this._zilIds = ['source-added', 'source-removed', 'queue-changed'].map(sig => [mt, mt.connect(sig, () => this._say())]);
         const gosterge = Main.panel.statusArea.dateMenu?._indicator;
@@ -1459,7 +1472,7 @@ export class Pencereler {
         if (!mod.on) {
             this.pano = new (panoSinifi(Modal, {recentFiles, relTime, launchUri}))(this);
             this._panoD = new PanoDugme(this.pano);
-            this._panoD.actor.connect('notify::hover', () => this.tooltip(this._panoD.actor, 'Widget\'lar', this._panoD.actor.hover));
+            this._panoD.actor.connect('notify::hover', () => this.tooltip(this._panoD.actor, cev('Widget\'lar'), this._panoD.actor.hover));
         }
         this.masaustu = new Masaustu();
         this.masaustu.uygSec = () => {
@@ -1511,7 +1524,7 @@ export class Pencereler {
         this._session();
         this._refresh();
         try {
-            this.paneller = new Paneller(this._zil);
+            this.paneller = new Paneller(this._zil, this.tooltip.bind(this));
         } catch (e) {
             logError(e, 'Windows11: paneller');
         }
@@ -1655,13 +1668,13 @@ export class Pencereler {
                 app.activate();
         }});
         items.push(favs.isFavorite(id)
-            ? {ad: 'Görev çubuğundan kaldır', simge: 'view-pin-symbolic', fn: () => favs.removeFavorite(id)}
-            : {ad: 'Görev çubuğuna sabitle', simge: 'view-pin-symbolic', fn: () => favs.addFavorite(id)});
+            ? {ad: cev('Görev çubuğundan kaldır'), simge: 'view-pin-symbolic', fn: () => favs.removeFavorite(id)}
+            : {ad: cev('Görev çubuğuna sabitle'), simge: 'view-pin-symbolic', fn: () => favs.addFavorite(id)});
         items.push(this.masaustu.uygVar(app)
-            ? {ad: 'Masaüstünden kaldır', simge: 'user-desktop-symbolic', fn: () => this.masaustu.uygKaldir(app)}
-            : {ad: 'Masaüstüne ekle', simge: 'user-desktop-symbolic', fn: () => this.masaustu.uygEkle(app)});
+            ? {ad: cev('Masaüstünden kaldır'), simge: 'user-desktop-symbolic', fn: () => this.masaustu.uygKaldir(app)}
+            : {ad: cev('Masaüstüne ekle'), simge: 'user-desktop-symbolic', fn: () => this.masaustu.uygEkle(app)});
         if (wins.length) {
-            items.push({ad: wins.length > 1 ? 'Tüm pencereleri kapat' : 'Pencereyi kapat', simge: 'window-close-symbolic',
+            items.push({ad: wins.length > 1 ? cev('Tüm pencereleri kapat') : cev('Pencereyi kapat'), simge: 'window-close-symbolic',
                 fn: () => wins.forEach(w => w.delete(global.get_current_time()))});
         }
         if (actor) {
@@ -1680,26 +1693,26 @@ export class Pencereler {
         const [x, y] = this._startBtn.get_transformed_position();
         this.start.close();
         this.sagTik.ac(x, y - 6, [
-            {ad: 'Yüklü uygulamalar', fn: ac('org.gnome.Software.desktop')},
-            {ad: 'Güç Seçenekleri', fn: ac('gnome-power-panel.desktop')},
-            {ad: 'Sistem', fn: ac('gnome-system-panel.desktop', 'org.gnome.Settings.desktop')},
-            {ad: 'Ağ Bağlantıları', fn: ac('gnome-wifi-panel.desktop')},
-            {ad: 'Disk Yönetimi', fn: ac('org.gnome.DiskUtility.desktop')},
-            {ad: 'Olay Görüntüleyicisi', fn: ac('org.gnome.Logs.desktop')},
-            {ad: 'Terminal', fn: () => terminalAc()},
+            {ad: cev('Yüklü uygulamalar'), fn: () => uygAc(['org.gnome.Software.desktop', 'gnome-applications-panel.desktop'], 'Mağaza')},
+            {ad: cev('Güç Seçenekleri'), fn: ac('gnome-power-panel.desktop')},
+            {ad: cev('Sistem'), fn: ac('gnome-system-panel.desktop', 'org.gnome.Settings.desktop')},
+            {ad: cev('Ağ Bağlantıları'), fn: ac('gnome-wifi-panel.desktop')},
+            {ad: cev('Disk Yönetimi'), fn: () => uygAc(['org.gnome.DiskUtility.desktop'], 'Disk Yönetimi')},
+            {ad: cev('Olay Görüntüleyicisi'), fn: () => uygAc(['org.gnome.Logs.desktop'], 'Olay Görüntüleyicisi')},
+            {ad: cev('Terminal'), fn: () => terminalAc()},
             null,
-            {ad: 'Görev Yöneticisi', fn: ac('org.gnome.SystemMonitor.desktop')},
-            {ad: 'Ayarlar', fn: ac('org.gnome.Settings.desktop')},
-            {ad: 'Dosya Gezgini', fn: () => lookupApp('org.gnome.Nautilus.desktop')?.open_new_window(-1)},
-            {ad: 'Ara', fn: () => this.start.open()},
-            {ad: 'Çalıştır', fn: () => Main.openRunDialog()},
+            {ad: cev('Görev Yöneticisi'), fn: () => gorevYoneticisi()},
+            {ad: cev('Ayarlar'), fn: ac('org.gnome.Settings.desktop')},
+            {ad: cev('Dosya Gezgini'), fn: () => lookupApp('org.gnome.Nautilus.desktop')?.open_new_window(-1)},
+            {ad: cev('Ara'), fn: () => this.start.open()},
+            {ad: cev('Çalıştır'), fn: () => Main.openRunDialog()},
             null,
-            {ad: 'Kapat veya oturumu kapat', alt: [
-                {ad: 'Oturumu kapat', fn: () => sa.activateLogout()},
-                {ad: 'Uyku', fn: () => sa.activateSuspend()},
-                {ad: 'Kapat', fn: () => sa.activatePowerOff()},
-                {ad: 'Yeniden başlat', fn: () => sa.activateRestart()}]},
-            {ad: 'Masaüstü', fn: () => this._showDesktop()},
+            {ad: cev('Kapat veya oturumu kapat'), alt: [
+                {ad: cev('Oturumu kapat'), fn: () => sa.activateLogout()},
+                {ad: cev('Uyku'), fn: () => sa.activateSuspend()},
+                {ad: cev('Kapat'), fn: () => sa.activatePowerOff()},
+                {ad: cev('Yeniden başlat'), fn: () => sa.activateRestart()}]},
+            {ad: cev('Masaüstü'), fn: () => this._showDesktop()},
         ], St.Side.BOTTOM);
     }
 
@@ -1712,12 +1725,15 @@ export class Pencereler {
     _cubukMenu(x) {
         this.sagTik.ac(x, Main.layoutManager.panelBox.y - 4, [
             ...mod.on ? [] : [
-                {ad: 'Simgeleri ortala', secili: conf.hiza !== 'sol', fn: () => this._hizala('orta')},
-                {ad: 'Simgeleri sola yasla', secili: conf.hiza === 'sol', fn: () => this._hizala('sol')},
+                {ad: cev('Simgeleri ortala'), secili: conf.hiza !== 'sol', fn: () => this._hizala('orta')},
+                {ad: cev('Simgeleri sola yasla'), secili: conf.hiza === 'sol', fn: () => this._hizala('sol')},
                 null],
-            {ad: 'Masaüstünü göster', simge: 'user-desktop-symbolic', fn: () => this._showDesktop()},
-            {ad: 'Görev Yöneticisi', simge: 'utilities-system-monitor-symbolic',
-                fn: () => lookupApp('org.gnome.SystemMonitor.desktop')?.activate()},
+            {ad: cev('Masaüstünü göster'), simge: 'user-desktop-symbolic', fn: () => this._showDesktop()},
+            {ad: cev('Görev Yöneticisi'), simge: 'utilities-system-monitor-symbolic',
+                fn: () => gorevYoneticisi()},
+            // yalnız ayrı sürümde: dil buradan da değişir
+            ...dil.degisti ? [null, {ad: cev('Dil'), simge: 'preferences-desktop-locale-symbolic',
+                alt: DILLER.map(([k, ad]) => ({ad, secili: dil.kod === k, fn: () => dilSec(k)}))}] : [],
         ], St.Side.BOTTOM);
     }
 
@@ -1742,7 +1758,7 @@ export class Pencereler {
         add('win-masaustu', () => this._showDesktop());
         add('win-dosyalar', () => lookupApp('org.gnome.Nautilus.desktop')?.open_new_window(-1));
         add('win-menu', () => this._gucMenu());
-        add('win-gorevler', () => lookupApp('org.gnome.SystemMonitor.desktop')?.activate());
+        add('win-gorevler', () => gorevYoneticisi());
         add('win-gorev', () => Main.overview.toggle());
         add('win-ara', () => this.start.toggle());
         if (this.pano)
@@ -1779,8 +1795,8 @@ export class Pencereler {
 
     _tick() {
         const now = GLib.DateTime.new_now_local();
-        this._time.text = now.format('%H:%M');
-        this._date.text = now.format('%d.%m.%Y');
+        this._time.text = saatYaz(now);
+        this._date.text = kisaTarih(new Date());
     }
 
     tooltip(actor, text, show) {
@@ -1804,7 +1820,8 @@ export class Pencereler {
             const [w] = actor.get_transformed_size();
             const [, tw] = this._tip.get_preferred_width(-1);
             const [, th] = this._tip.get_preferred_height(-1);
-            this._tip.set_position(Math.round(x + w / 2 - tw / 2), Math.round(y - th - 10));
+            const m = Main.layoutManager.primaryMonitor;
+            this._tip.set_position(Math.round(Math.max(m.x + 8, Math.min(m.x + m.width - tw - 8, x + w / 2 - tw / 2))), Math.round(y - th - 10));
             this._tip.opacity = 0;
             this._tip.ease({opacity: 255, duration: 120});
             return GLib.SOURCE_REMOVE;
@@ -1956,6 +1973,10 @@ export class Pencereler {
         Main.panel._rightBox.disconnect(this._sagEk);
         if (this._tepsiId)
             GLib.source_remove(this._tepsiId);
+        for (const [o, id] of this._ikizIds ?? [])
+            o.disconnect(id);
+        for (const c of ['win-saat', 'win-ikiz'])
+            Main.panel.statusArea.dateMenu?.remove_style_class_name(c);
         for (const [o, id] of this._zilIds)
             o.disconnect(id);
         this._dikkatIds.forEach(id => global.display.disconnect(id));

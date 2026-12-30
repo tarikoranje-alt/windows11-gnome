@@ -126,11 +126,12 @@ def s(ad, b): open(f'{D}/symbolic/status/{ad}-symbolic.svg', 'w').write(f'<svg x
 GOV = p('M2.500 4h9.500A2 2 0 0 1 14 6v4a2 2 0 0 1-2 2H2.500a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1H12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z', F, 'fill-rule="evenodd"') + p('M14.500 6.500h.3a.9.9 0 0 1 .9.9v1.200a.9.9 0 0 1-.9.9h-.3z', F)
 SIM = p('M8.300 0 4.900 4H7L6.300 6.500 10 3H7.700z', F)
 for v in range(0, 101, 10):
-    dolu = r(2.500, 6, round(9.500 * v / 100, 2), 4, F, .6) if v else ''
-    s(f'battery-level-{v}', GOV + dolu)
+    en = round(9.500 * max(v, 8) / 100, 2)
+    dolu = r(2.500, 6, en, 4, F, .6, 'class="success"')      # şarjda yeşil
+    s(f'battery-level-{v}', GOV + r(2.500, 6, en, 4, F, .6, 'class="error"' if v == 0 else 'class="warning"' if v < 20 else ''))
     s(f'battery-level-{v}-charging', GOV + dolu + SIM)
     s(f'battery-level-{v}-plugged-in', GOV + dolu + SIM)
-s('battery-level-100-charged', GOV + r(2.500, 6, 9.500, 4, F, .6) + SIM)
+s('battery-level-100-charged', GOV + r(2.500, 6, 9.500, 4, F, .6, 'class="success"') + SIM)
 s('win-sil', p('M6 1.500h4a1 1 0 0 1 1 1V3h3v1h-1.050l-.7 9.100A1.500 1.500 0 0 1 10.750 14.500h-5.500a1.500 1.500 0 0 1-1.500-1.400L3.050 4H2V3h3v-.5a1 1 0 0 1 1-1zm0 1V3h4v-.5zM4.050 4l.7 9.030a.5.5 0 0 0 .5.470h5.500a.5.5 0 0 0 .5-.470L11.950 4zM6 6h1v5.500H6zm3 0h1v5.500H9z', F, 'fill-rule="evenodd"'))
 s('battery-missing', GOV + p('M5 6l4 4M9 6l-4 4', 'none', f'stroke="{F}"'))
 HOP = p('M7.300 2.300a.5.5 0 0 1 .7.450v10.500a.5.5 0 0 1-.8.4L4 11H2a1.500 1.500 0 0 1-1.500-1.500v-3A1.500 1.500 0 0 1 2 5h2zM7 3.900 4.400 6H2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h2.400L7 12.100z', F, 'fill-rule="evenodd"')
@@ -149,6 +150,104 @@ for ad, n in (('none', 0), ('weak', 1), ('ok', 2), ('good', 3), ('excellent', 3)
     b = NOK + ''.join(dalga(q, 1 if i < n else .35) for i, q in enumerate((4, 6.900, 9.800)))
     s(f'network-wireless-signal-{ad}', b)
 s('network-wireless-connected', NOK + ''.join(dalga(q) for q in (4, 6.900, 9.800)))
+
+# --- Hızlı Ayarlar simgeleri: ince çizgi (Fluent tarzı). Simgeleştirici konturu boyamadığı için
+# çizgi, üst üste binen dörtgen + dairelerden oluşan tek bir dolguya çevrilir.
+import re
+def yay_nokta(x0, y0, R, buyuk, yon, x, y):
+    dx, dy = (x0 - x) / 2, (y0 - y) / 2; q = math.hypot(dx, dy); R = max(R, q)
+    k = math.sqrt(max(0, R * R - q * q)) / q * (-1 if buyuk == yon else 1)
+    cx, cy = k * dy + (x0 + x) / 2, -k * dx + (y0 + y) / 2
+    a0, a1 = math.atan2(y0 - cy, x0 - cx), math.atan2(y - cy, x - cx)
+    if yon and a1 <= a0: a1 += 2 * math.pi
+    if not yon and a1 >= a0: a1 -= 2 * math.pi
+    n = max(4, math.ceil(abs(a1 - a0) * R / .15))
+    return [(cx + R * math.cos(a0 + (a1 - a0) * i / n), cy + R * math.sin(a0 + (a1 - a0) * i / n)) for i in range(1, n + 1)]
+# yalnız büyük harfli M L H V C A komutları ve z
+def noktalar(d):
+    P = []; T = re.findall(r'[MLHVCAz]|-?[\d.]+', d); i = 0; kom = ''
+    al = lambda n: [float(t) for t in T[i:i + n]]
+    while i < len(T):
+        if T[i].isalpha():
+            kom = T[i]; i += 1
+            if kom == 'z': P.append(P[0]); continue
+        n = {'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'A': 7}[kom]; v = al(n); i += n
+        x, y = P[-1] if P else (0, 0)
+        if kom in 'ML': P.append((v[0], v[1]))
+        elif kom == 'H': P.append((v[0], y))
+        elif kom == 'V': P.append((x, v[0]))
+        elif kom == 'A': P += yay_nokta(x, y, v[0], bool(v[3]), bool(v[4]), v[5], v[6])
+        else:
+            for k in range(1, 25):
+                t = k / 24; u = 1 - t
+                P.append(tuple(u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * e for a, b, c, e in ((x, v[0], v[2], v[4]), (y, v[1], v[3], v[5]))))
+    def sade(P):                         # Douglas–Peucker
+        if len(P) < 3: return P
+        (ax, ay), (bx, by) = P[0], P[-1]; u = math.hypot(bx - ax, by - ay)
+        uz = [abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / u if u > 1e-6 else math.hypot(x - ax, y - ay) for x, y in P]
+        k = max(range(len(P)), key=uz.__getitem__)
+        return sade(P[:k + 1])[:-1] + sade(P[k:]) if uz[k] > .012 else [P[0], P[-1]]
+    return sade(P)
+def cz(d, w=1.05, renk=''):
+    h = w / 2; o = ''
+    for alt in ['M' + x for x in d.split('M') if x.strip()]:
+        P = noktalar(alt)
+        for x, y in P: o += f'M{x - h:.2f} {y:.2f}a{h:.3f} {h:.3f} 0 0 1 {w:.2f} 0a{h:.3f} {h:.3f} 0 0 1 {-w:.2f} 0z'
+        for (ax, ay), (bx, by) in zip(P, P[1:]):
+            u = math.hypot(bx - ax, by - ay) or 1; nx, ny = -(by - ay) / u * h, (bx - ax) / u * h
+            o += f'M{ax - nx:.2f} {ay - ny:.2f}L{bx - nx:.2f} {by - ny:.2f}L{bx + nx:.2f} {by + ny:.2f}L{ax + nx:.2f} {ay + ny:.2f}z'
+    return p(o, F, renk)
+def dai(x, y, R): return f'M{x - R} {y}A{R} {R} 0 0 1 {x + R} {y}A{R} {R} 0 0 1 {x - R} {y}z'
+def dik(x, y, w, h, R): return f'M{x + R} {y}H{x + w - R}A{R} {R} 0 0 1 {x + w} {y + R}V{y + h - R}A{R} {R} 0 0 1 {x + w - R} {y + h}H{x + R}A{R} {R} 0 0 1 {x} {y + h - R}V{y + R}A{R} {R} 0 0 1 {x + R} {y}z'
+KAP = 'M2.300 2.300L13.700 13.700'
+KALKAN = 'M8 1.700C9.700 3 11.500 3.500 13.300 3.600V7.700C13.300 10.900 11.300 13.200 8 14.400C4.700 13.200 2.700 10.900 2.700 7.700V3.600C4.500 3.500 6.300 3 8 1.700z'
+s('network-vpn', cz(KALKAN) + p(dai(8, 7, 1.200), F) + cz('M8 7.500V10', 1.200))
+s('network-vpn-acquiring', cz(KALKAN) + ''.join(p(dai(x, 8, .8), F) for x in (5.500, 8, 10.500)))
+s('network-vpn-disabled', cz('M5 3.200C6.100 2.900 7.100 2.400 8 1.700C9.700 3 11.500 3.500 13.300 3.600V7.700C13.300 8.900 13 10 12.500 10.900M10.900 12.900C10.100 13.500 9.100 14 8 14.400C4.700 13.200 2.700 10.900 2.700 7.700V3.600M1.900 1.900L14.100 14.100'))
+def gosterge(a):
+    a = math.radians(a); return cz('M3.300 12.700A6.200 6.200 0 1 1 12.700 12.700') + cz(f'M8 8.700L{8 + 3.900 * math.sin(a):.2f} {8.700 - 3.900 * math.cos(a):.2f}', 1.200) + p(dai(8, 8.700, 1.350), F)
+s('power-profile-performance', gosterge(50)); s('power-profile-balanced', gosterge(0))
+s('power-profile-power-saver', cz('M3.200 12.800C1.900 8.500 4.200 3.600 13.600 2.400C14.200 8.900 11.300 13.300 6.700 13.100C5.300 13 4.300 12.300 3.800 11.500M2.300 14.200C3.700 11.100 5.900 8.800 9.300 7'))
+s('dark-mode', cz(dai(8, 8, 6)) + p('M8 2a6 6 0 0 1 0 12z', F))
+ZIL = 'M8 1.800A4.200 4.200 0 0 0 3.800 6V9L2.600 11.600H13.400L12.200 9V6A4.200 4.200 0 0 0 8 1.800z'
+s('preferences-system-notifications', cz(ZIL) + cz('M6.300 13.300A1.800 1.800 0 0 0 9.700 13.300'))
+s('notifications-disabled', cz('M8.200 1.800A4.200 4.200 0 0 0 3.800 6V9L2.600 11.600H13.400L12.200 9V8.300M6.300 13.300A1.800 1.800 0 0 0 9.700 13.300') + cz('M10.300 1.800H14L10.300 6H14', 1.100))
+s('night-light', cz(dai(8, 8, 2.900)) + p('M8 5.100a2.900 2.900 0 0 1 0 5.800z', F) + cz('M8 1.300V2.600M8 13.400V14.700M1.300 8H2.600M13.400 8H14.700M3.250 3.250L4.150 4.150M11.850 11.850L12.750 12.750M12.750 3.250L11.850 4.150M4.150 11.850L3.250 12.750'))
+s('display-brightness', cz(dai(8, 8, 2.900)) + cz('M8 1.300V2.600M8 13.400V14.700M1.300 8H2.600M13.400 8H14.700M3.250 3.250L4.150 4.150M11.850 11.850L12.750 12.750M12.750 3.250L11.850 4.150M4.150 11.850L3.250 12.750'))
+KLV = cz(dik(1.200, 4, 13.600, 8.300, 1.500)) + cz('M5 10.100H11') + ''.join(p(dai(x, 6.900, .65), F) for x in (3.800, 6.600, 9.400, 12.200))
+for a in ('', '-off', '-medium', '-high'): s(f'keyboard-brightness{a}', KLV)
+BT = 'M4.500 5L11.300 11L8 14V2L11.300 5L4.500 11'
+s('bluetooth-active', cz(BT)); s('bluetooth-acquiring', cz(BT) + p(dai(2.300, 8, .8), F) + p(dai(13.700, 8, .8), F))
+s('bluetooth-disabled', cz('M4.500 11L7.200 8.600M8 6V2L11.300 5L9.700 6.400M8 9V14L10.300 11.900M2 2L14 14'))
+s('airplane-mode', cz('M8 1.500C8.800 1.500 9.200 2.300 9.200 3.300V6.300L14.200 9.300V10.800L9.200 9.300V12.300L10.700 13.500V14.500L8 13.800L5.300 14.500V13.500L6.800 12.300V9.300L1.800 10.800V9.300L6.800 6.300V3.300C6.800 2.300 7.200 1.500 8 1.500z', .95))
+MON = cz(dik(1.700, 2.500, 12.600, 8.500, 1.300)) + cz('M8 11V13.500M5 13.500H11')
+s('network-wired', MON); s('network-wired-acquiring', MON + ''.join(p(dai(x, 6.700, .8), F) for x in (5.500, 8, 10.500)))
+s('network-wired-no-route', MON + cz('M8 4.600V7.200', 1.200) + p(dai(8, 9, .7), F))
+s('network-wired-disconnected', MON + cz('M6.300 5L9.700 8.500M9.700 5L6.300 8.500'))
+KURE = 'M14 7.500A6 6 0 1 0 7.500 14M2 8H9M8 2C4 6 4.500 11 7.500 14M8 2C9.700 3.700 10.700 5.500 10.900 7.500'
+s('network-wireless-offline', cz(KURE) + cz(dai(12, 12, 3)) + cz('M9.900 14.100L14.100 9.900'))
+s('network-wireless-disabled', NOK + dalga(4) + dalga(6.900) + dalga(9.800) + cz(KAP))
+s('network-wireless-acquiring', NOK + ''.join(dalga(q, .35) for q in (4, 6.900, 9.800)))
+s('network-wireless-no-route', NOK + dalga(4) + dalga(6.900) + cz('M13.800 9V11.800', 1.200) + p(dai(13.800, 13.600, .75), F))
+s('network-wireless-hotspot', p(dai(8, 9, 1.400), F) + cz('M5.200 11.800A4 4 0 1 1 10.800 11.800M3.200 13.800A6.800 6.800 0 1 1 12.800 13.800'))
+s('system-shutdown', cz('M8 1.700V7.700M4.600 3.700A5.700 5.700 0 1 0 11.400 3.700'))
+s('system-lock-screen', cz(dik(3, 7, 10, 7, 1.500)) + cz('M5.300 7V4.700A2.700 2.700 0 0 1 10.700 4.700V7') + p(dai(8, 10.500, .9), F))
+s('system-log-out', cz('M9.500 2.500H4A1.500 1.500 0 0 0 2.500 4V12A1.500 1.500 0 0 0 4 13.500H9.500M7 8H14M11.300 5.200L14 8L11.300 10.800'))
+s('system-reboot', cz('M13.300 8A5.300 5.300 0 1 1 11.600 4.100M12 1.500V4.400H9.100'))
+s('weather-clear-night', cz('M13.500 9.800A6 6 0 1 1 6.200 2.500A5 5 0 0 0 13.500 9.800z'))
+s('screenshooter', cz('M2 5V3.500A1.500 1.500 0 0 1 3.500 2H5M11 2H12.500A1.500 1.500 0 0 1 14 3.500V5M14 11V12.500A1.500 1.500 0 0 1 12.500 14H11M5 14H3.500A1.500 1.500 0 0 1 2 12.500V11M5 6.200H6.300L7 5.200H9L9.700 6.200H11V10.700H5z') + p(dai(8, 8.400, 1.100), F))
+DIS = []
+for i in range(8):
+    for a, R in ((-10, 6.500), (10, 6.500), (15, 5.100), (30, 5.100)):
+        t = math.radians(i * 45 + a); DIS.append(f'{8 + R * math.sin(t):.2f} {8 - R * math.cos(t):.2f}')
+AYAR = cz('M' + 'L'.join(DIS) + 'z') + cz(dai(8, 8, 2.200))
+s('org.gnome.Settings', AYAR); s('preferences-system', AYAR); s('emblem-system', AYAR)
+s('audio-headphones', cz('M2.500 11V8A5.500 5.500 0 0 1 13.500 8V11M2.500 9.500H4A1 1 0 0 1 5 10.500V12.800A1 1 0 0 1 4 13.800H3.500A1 1 0 0 1 2.500 12.800zM13.500 9.500H12A1 1 0 0 0 11 10.500V12.800A1 1 0 0 0 12 13.800H12.500A1 1 0 0 0 13.500 12.800z'))
+for a, d in {'go-next': 'M6 3L11 8L6 13', 'go-previous': 'M10 3L5 8L10 13', 'go-up': 'M3 10L8 5L13 10', 'go-down': 'M3 6L8 11L13 6',
+             'pan-end': 'M6.200 4L10.200 8L6.200 12', 'pan-start': 'M9.800 4L5.800 8L9.800 12', 'pan-up': 'M4 9.800L8 5.800L12 9.800', 'pan-down': 'M4 6.200L8 10.200L12 6.200'}.items():
+    s(a, cz(d, 1.150))
+s('win-geri', cz('M14 8H2.500M7.300 3.200L2.500 8L7.300 12.800', 1.100))
+s('win-ses-cikis', cz(dik(4, 1.500, 8, 13, 1.500)) + cz(dai(8, 10, 2.200)) + p(dai(8, 4.700, .9), F))
 
 # --- imleçler: beyaz ok, ince siyah kenar (Xcursor biçimi)
 OK = 'M2 1.500V22.300L6.900 17.700 10 24.700 13.300 23.300 10.300 16.400H17z'

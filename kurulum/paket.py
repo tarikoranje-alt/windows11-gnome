@@ -22,7 +22,7 @@ def sade(b):
 
 ham = io.BytesIO()
 with tarfile.open(fileobj=ham, mode='w') as t:
-    for x in ('install.sh', 'kaldir.sh', 'kurulum/kur.py', 'core', 'extension'):
+    for x in ('install.sh', 'kaldir.sh', 'kurulum/kur.py', 'kurulum/dil.txt', 'core', 'extension'):
         t.add(f'{K}/{x}', x, filter=sade)
 tek = open(f'{K}/kurulum/baslat.sh', 'rb').read() + b'__YUK__\n' + gzip.compress(ham.getvalue(), 9, mtime=0)
 yol = f'{K}/dist/{AD}.AppImage'

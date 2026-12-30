@@ -3,11 +3,13 @@
 // İnternete kendisi çıkmaz; hava bilgisi GNOME'un kendi hava istemcisinden okunur.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GWeather from 'gi://GWeather';
 import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
-import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {cev, ondalik, saatYaz, uzunTarih, yuzde} from './dil.js';
+import {gorevYoneticisi, uygAc} from './win-ortak.js';
 
 const V = Clutter.Orientation.VERTICAL;
 const ORTA = Clutter.ActorAlign.CENTER;
@@ -25,14 +27,19 @@ const havaIstemci = () => Main.panel.statusArea.dateMenu?._weatherItem?._weather
 
 // {derece, simge, yer} ya da null
 export function hava() {
-    const h = havaIstemci();
-    if (!h?.available || !h.hasLocation || h.loading || !h.info?.is_valid())
+    try {
+        const h = havaIstemci();
+        if (!h?.available || !h.hasLocation || h.loading || !h.info?.is_valid())
+            return null;
+        const [ok, d] = h.info.get_value_temp(GWeather.TemperatureUnit.DEFAULT);
+        return {
+            derece: ok ? `${Math.round(d)}°` : h.info.get_temp_summary(), simge: h.info.get_symbolic_icon_name(),
+            yer: h.info.get_location()?.get_name() ?? '',
+        };
+    } catch (e) {
+        logError(e, 'Windows11: hava');
         return null;
-    const [ok, d] = h.info.get_value_temp(h.info.get_property('default-unit') ?? 0);
-    return {
-        derece: ok ? `${Math.round(d)}°` : h.info.get_temp_summary(), simge: h.info.get_symbolic_icon_name(),
-        yer: h.info.get_location()?.get_name() ?? '', durum: h.info.get_conditions(), ozet: h.info.get_sky(),
-    };
+    }
 }
 
 export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
@@ -57,10 +64,10 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             ikili.add_child(this._sol);
             ikili.add_child(this._sag);
 
-            this._hava = this._kart(this._sol, 'Hava durumu', 'weather-few-clouds-symbolic');
-            this._sistem = this._kart(this._sol, 'Sistem', 'computer-symbolic');
+            this._hava = this._kart(this._sol, cev('Hava durumu'), 'weather-few-clouds-symbolic');
+            this._sistem = this._kart(this._sol, cev('Sistem'), 'computer-symbolic');
             this._olc = {};
-            for (const [k, ad] of [['cpu', 'İşlemci'], ['ram', 'Bellek'], ['disk', 'Disk'], ['pil', 'Pil']]) {
+            for (const [k, ad] of [['cpu', cev('İşlemci')], ['ram', cev('Bellek')], ['disk', cev('Disk')], ['pil', cev('Pil')]]) {
                 const s = new St.BoxLayout({orientation: V, style_class: 'win-pano-olcum', x_expand: true});
                 const b = new St.BoxLayout({x_expand: true});
                 b.add_child(new St.Label({text: ad, x_expand: true}));
@@ -74,12 +81,15 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
                 this._sistem.add_child(s);
                 this._olc[k] = {deger, dolu, s};
             }
-            const gy = new St.Button({style_class: 'win-start-more', label: 'Görev Yöneticisi', x_align: Clutter.ActorAlign.START, can_focus: true});
-            gy.connect('clicked', () => this._ac('org.gnome.SystemMonitor.desktop'));
+            const gy = new St.Button({style_class: 'win-start-more', label: cev('Görev Yöneticisi'), x_align: Clutter.ActorAlign.START, can_focus: true});
+            gy.connect('clicked', () => {
+                this.close();
+                gorevYoneticisi();
+            });
             this._sistem.add_child(gy);
 
-            this._yap = this._kart(this._sag, 'Yapılacaklar', 'checkbox-checked-symbolic');
-            this._giris = new St.Entry({style_class: 'win-pano-giris', hint_text: 'Görev ekle', can_focus: true, x_expand: true});
+            this._yap = this._kart(this._sag, cev('Yapılacaklar'), 'checkbox-checked-symbolic');
+            this._giris = new St.Entry({style_class: 'win-pano-giris', hint_text: cev('Görev ekle'), can_focus: true, x_expand: true});
             this._giris.clutter_text.connect('activate', () => {
                 const t = this._giris.get_text().trim();
                 if (!t)
@@ -91,7 +101,11 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             this._yapListe = new St.BoxLayout({orientation: V, x_expand: true});
             this._yap.add_child(this._yapListe);
 
-            this._dosya = this._kart(this._sag, 'Son dosyalar', 'document-open-recent-symbolic');
+            // şehir seçilince ya da hava bilgisi gelince açık panel yenilenir
+            this._istemci = havaIstemci();
+            this._havaId = this._istemci?.connect('changed', () => this.isOpen && this._dene(this._havaDoldur)) ?? 0;
+
+            this._dosya = this._kart(this._sag, cev('Son dosyalar'), 'document-open-recent-symbolic');
             this._dosyaListe = new St.BoxLayout({orientation: V, x_expand: true});
             this._dosya.add_child(this._dosyaListe);
         }
@@ -106,9 +120,26 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             return k;
         }
 
-        _ac(id) {
-            this.close();
-            Shell.AppSystem.get_default().lookup_app(id)?.activate();
+        // bir bölüm doldurulamazsa panel yine de açılır
+        _dene(fn) {
+            try {
+                fn.call(this);
+            } catch (e) {
+                logError(e, 'Windows11: widget paneli');
+            }
+        }
+
+        _dosyaDoldur() {
+            this._dosyaListe.destroy_all_children();
+            const ds = recentFiles(5);
+            if (!ds.length)
+                this._dosyaListe.add_child(new St.Label({text: cev('Son açılan dosya yok'), style_class: 'win-row-sub win-empty'}));
+            for (const f of ds) {
+                this._dosyaListe.add_child(this._win.start._row(f.gicon, f.name, relTime(f.time), () => {
+                    this.close();
+                    launchUri(f.uri);
+                }));
+            }
         }
 
         _yapOku() {
@@ -130,7 +161,7 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             this._yapListe.destroy_all_children();
             const l = this._yapOku();
             if (!l.length)
-                this._yapListe.add_child(new St.Label({text: 'Liste boş', style_class: 'win-row-sub win-empty'}));
+                this._yapListe.add_child(new St.Label({text: cev('Liste boş'), style_class: 'win-row-sub win-empty'}));
             l.forEach((g, i) => {
                 const s = new St.BoxLayout({x_expand: true, style_class: 'win-pano-gorev'});
                 const b = new St.Button({style_class: 'win-app-row', can_focus: true, x_expand: true});
@@ -164,12 +195,15 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             } else {
                 const secili = havaIstemci()?.hasLocation;
                 const t = new St.Label({style_class: 'win-row-sub',
-                    text: secili ? 'Hava bilgisi alınıyor ya da şu an ulaşılamıyor.' : 'Konum seçilmemiş. Hava Durumu uygulamasında şehrini seçince burada ve görev çubuğunda görünür.'});
+                    text: secili ? cev('Hava bilgisi alınıyor ya da şu an ulaşılamıyor.') : cev('Konum seçilmemiş. Hava Durumu uygulamasında şehrini seçince burada ve görev çubuğunda görünür.')});
                 t.clutter_text.set({line_wrap: true, ellipsize: Pango.EllipsizeMode.NONE});
                 ic.add_child(t);
             }
-            const d = new St.Button({style_class: 'win-start-more', label: h ? 'Tahmini aç' : 'Hava Durumu', x_align: Clutter.ActorAlign.START, can_focus: true});
-            d.connect('clicked', () => this._ac('org.gnome.Weather.desktop'));
+            const d = new St.Button({style_class: 'win-start-more', label: h ? cev('Tahmini aç') : cev('Hava Durumu'), x_align: Clutter.ActorAlign.START, can_focus: true});
+            d.connect('clicked', () => {
+                this.close();
+                uygAc(['org.gnome.Weather.desktop'], 'Hava Durumu');
+            });
             ic.add_child(d);
         }
 
@@ -185,7 +219,7 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             if (this._cpu) {
                 const dt = top - this._cpu[0], db = bos - this._cpu[1];
                 if (dt > 0)
-                    this._olcum('cpu', 1 - db / dt, `%${Math.round(100 * (1 - db / dt))}`);
+                    this._olcum('cpu', 1 - db / dt, yuzde(100 * (1 - db / dt)));
             } else {
                 this._olcum('cpu', 0, '…');
             }
@@ -193,27 +227,24 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             const m = oku('/proc/meminfo');
             const al = k => Number(m.match(new RegExp(`${k}:\\s+(\\d+)`))?.[1] ?? 0) / 1048576;
             const T = al('MemTotal'), K = T - al('MemAvailable');
-            this._olcum('ram', T ? K / T : 0, `${K.toFixed(1)} / ${T.toFixed(1)} GB`.replaceAll('.', ','));
+            this._olcum('ram', T ? K / T : 0, `${ondalik(K)} / ${ondalik(T)} GB`);
         }
 
         _yavas() {
-            this._saat.text = GLib.DateTime.new_now_local().format('%H:%M');
-            const g = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-            const a = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-            const d = new Date();
-            this._tarih.text = `${d.getDate()} ${a[d.getMonth()]} ${g[d.getDay()]}`;
+            this._saat.text = saatYaz(GLib.DateTime.new_now_local());
+            this._tarih.text = uzunTarih(new Date());
             Gio.File.new_for_path(GLib.get_home_dir()).query_filesystem_info_async('filesystem::size,filesystem::free', 0, null, (f, r) => {
                 try {
                     const i = f.query_filesystem_info_finish(r);
                     const T = i.get_attribute_uint64('filesystem::size'), B = i.get_attribute_uint64('filesystem::free');
                     if (!this._bitti)
-                        this._olcum('disk', 1 - B / T, `${Math.round(B / 1e9)} GB boş`);
+                        this._olcum('disk', 1 - B / T, cev('{0} GB boş', Math.round(B / 1e9)));
                 } catch {}
             });
             const pil = Main.panel.statusArea.quickSettings?._system?._systemItem?._powerToggle?._proxy;
             this._olc.pil.s.visible = !!pil?.IsPresent;
             if (pil?.IsPresent)
-                this._olcum('pil', pil.Percentage / 100, `%${Math.round(pil.Percentage)}${pil.State === 1 ? ' · şarj oluyor' : ''}`);
+                this._olcum('pil', pil.Percentage / 100, `${yuzde(pil.Percentage)}${pil.State === 1 ? ` · ${cev('şarj oluyor')}` : ''}`);
         }
 
         toggle() {
@@ -227,18 +258,10 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             if (this.isOpen)
                 return false;
             Main.overview.hide();
-            this._havaDoldur();
-            this._yapDoldur();
-            this._dosyaListe.destroy_all_children();
-            const ds = recentFiles(5);
-            if (!ds.length)
-                this._dosyaListe.add_child(new St.Label({text: 'Son açılan dosya yok', style_class: 'win-row-sub win-empty'}));
-            for (const f of ds) {
-                this._dosyaListe.add_child(this._win.start._row(f.gicon, f.name, relTime(f.time), () => {
-                    this.close();
-                    launchUri(f.uri);
-                }));
-            }
+            this._dene(() => havaIstemci()?.update());
+            this._dene(this._havaDoldur);
+            this._dene(this._yapDoldur);
+            this._dene(this._dosyaDoldur);
             if (!super.open())
                 return false;
             const m = this._monitor(), ph = Main.layoutManager.panelBox.height;
@@ -252,8 +275,8 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
             this.box.ease({opacity: 255, translation_x: 0, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_EXPO});
             this.root.grab_key_focus();
             this._cpu = null;
-            this._yavas();
-            this._sistemOlc();
+            this._dene(this._yavas);
+            this._dene(this._sistemOlc);
             this._zaman = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
                 this._sistemOlc();
                 return GLib.SOURCE_CONTINUE;
@@ -275,6 +298,9 @@ export function panoSinifi(Modal, {recentFiles, relTime, launchUri}) {
         destroy() {
             this._bitti = true;
             this._dur();
+            if (this._havaId)
+                this._istemci.disconnect(this._havaId);
+            this._havaId = 0;
             super.destroy();
         }
     };

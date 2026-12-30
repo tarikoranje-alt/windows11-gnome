@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Kurulum penceresi: install.sh ve kaldir.sh'yi düğmeyle çalıştırır. Yönetici izni istemez."""
+"""Kurulum penceresi: install.sh ve kaldir.sh'yi düğmeyle çalıştırır. Yönetici izni yalnızca Görev Yöneticisi
+(sistem izleyicisi) eksikse, onu yüklemek için istenir."""
 import glob, locale, os, re, subprocess, threading, time
 
 import gi
@@ -12,7 +13,24 @@ UUID = 'windows11@tarik'
 VERI = os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share')
 KLASOR = os.path.join(VERI, 'gnome-shell/extensions', UUID)
 locale.setlocale(locale.LC_ALL, '') if os.environ.get('LANG') else None
-TR = (os.environ.get('LANGUAGE') or os.environ.get('LC_ALL') or os.environ.get('LANG') or '').startswith('tr')
+SIRA = ('tr', 'en', 'de', 'nl', 'fr', 'es', 'pt')
+DILLER = (('en', 'English'), ('tr', 'Türkçe'), ('de', 'Deutsch'), ('nl', 'Nederlands'), ('fr', 'Français'), ('es', 'Español'), ('pt', 'Português'))
+AYAR = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'win11/dil')      # eklenti de burayı okur
+with open(os.path.join(D, 'kurulum/dil.txt'), encoding='utf-8') as f:
+    SOZLUK = {p[0]: p for p in (x.rstrip('\n').split('|') for x in f if x[0] != '#') if len(p) == len(SIRA)}
+
+
+def ilk_dil():
+    """daha önce seçilen dil, yoksa bilgisayarınki, o da bizde yoksa İngilizce"""
+    try:
+        k = open(AYAR).read().strip()
+    except OSError:
+        k = ''
+    ortam = (os.environ.get('LANGUAGE') or os.environ.get('LC_ALL') or os.environ.get('LC_MESSAGES') or os.environ.get('LANG') or '')
+    return next((x for x in [k] + [o[:2] for o in ortam.split(':')] if x in SIRA), 'en')
+
+
+dil = ilk_dil()
 
 CSS = '''
 window.w11 { background: #eef4fc; color: #1b1b1b; }
@@ -29,6 +47,7 @@ window.w11 { background: #eef4fc; color: #1b1b1b; }
 .w11 button:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 2px; }
 .w11 progressbar trough { min-height: 5px; border-radius: 3px; background: #cfd9e8; }
 .w11 progressbar progress { min-height: 5px; border-radius: 3px; background: #0067c0; }
+.w11 .liste > button { min-height: 34px; border-radius: 5px; background: #fdfdfd; color: #1b1b1b; border: 1px solid #d3d8e0; box-shadow: none; }
 .w11 .resim { border-radius: 10px; }
 .w11 windowcontrols button { color: #1b1b1b; }
 @media (prefers-color-scheme: dark) {
@@ -36,6 +55,7 @@ window.w11 { background: #eef4fc; color: #1b1b1b; }
   .w11 .soluk { color: #a9b3c4; }
   .w11 .uyari { background: #433519; }
   .w11 .hata { background: #442726; }
+  .w11 .liste > button { background: #24304a; color: #f3f3f3; border-color: #35435f; }
   .w11 button.dugme { background: #24304a; color: #f3f3f3; border-color: #35435f; }
   .w11 button.dugme:hover { background: #2c3a57; }
   .w11 button.mavi { background: #4cc2ff; color: #00131f; border-color: #4cc2ff; }
@@ -48,8 +68,8 @@ window.w11 { background: #eef4fc; color: #1b1b1b; }
 '''
 
 
-def _(tr, en):
-    return tr if TR else en
+def _(tr):
+    return SOZLUK[tr][SIRA.index(dil)] if tr in SOZLUK else tr
 
 
 def cikti(*k):
@@ -83,13 +103,17 @@ def acildi():
     return False
 
 
+def yonetici_var():
+    return subprocess.run(['bash', os.path.join(D, 'install.sh'), '--yonetici-var'], stdin=subprocess.DEVNULL).returncode == 0
+
+
 def tema_acik():
     return "'premium@tarik'" in cikti('gsettings', 'get', 'org.gnome.shell', 'enabled-extensions')
 
 
 class Pencere(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title=_('Windows 11 Kurulumu', 'Windows 11 Setup'),
+        super().__init__(application=app, title=_('Windows 11 Kurulumu'),
                          default_width=860, default_height=500, resizable=False)
         self.add_css_class('w11')
         ust = Gtk.HeaderBar(show_title_buttons=True, title_widget=Gtk.Label())
@@ -111,7 +135,7 @@ class Pencere(Adw.ApplicationWindow):
         self.set_content(dis)
         self.mesgul = False
         self.connect('close-request', lambda *_a: self.mesgul)      # kopyalama yarıda kalmasın
-        self.ilk()
+        self.dil_sec()
 
     def sayfa(self, baslik, *orta, dugmeler=()):
         """dugmeler: (yazı, işlev, mavi mi)"""
@@ -140,53 +164,70 @@ class Pencere(Adw.ApplicationWindow):
             y.add_css_class(c)
         return y
 
+    def dil_sec(self):
+        """ilk sayfa: Windows kurulumundaki gibi önce dil"""
+        def degisti(l, _p):
+            global dil
+            dil = DILLER[l.props.selected][0]
+            GLib.idle_add(self.dil_sec)
+        liste = Gtk.DropDown.new_from_strings([ad for _k, ad in DILLER])
+        liste.props.selected = [k for k, _ad in DILLER].index(dil)
+        liste.set_halign(Gtk.Align.START)
+        liste.set_size_request(240, -1)
+        liste.add_css_class('liste')
+        liste.connect('notify::selected', degisti)
+        self.set_title(_('Windows 11 Kurulumu'))
+        self.sayfa(_('Dilini seç'), liste, self.yazi(_('Görev çubuğu, menüler ve masaüstü bu dilde olur.')),
+                   self.yazi(_('Sonradan değiştirmek için görev çubuğunun boş yerine sağ tıkla.'), 'soluk'),
+                   dugmeler=[(_('Kapat'), self.close, False), (_('İleri'), self.ilk, True)])
+        return GLib.SOURCE_REMOVE
+
     def ilk(self):
-        kapat = (_('Kapat', 'Close'), self.close, False)
+        kapat = (_('Kapat'), self.close, False)
         surum = gnome()
         if surum not in SURUMLER:
-            return self.sayfa(_('Bu bilgisayara kurulamıyor', "Can't be installed on this computer"),
-                              self.yazi(_(f'Bu görünüm GNOME {SURUMLER[0]} ile {SURUMLER[-1]} arasındaki sürümlerde çalışır. Bu bilgisayarda {f"GNOME {surum}" if surum else "GNOME"} {"var" if surum else "bulunamadı"}.',
-                                          f'This look works on GNOME {SURUMLER[0]} to {SURUMLER[-1]}. This computer has {f"GNOME {surum}" if surum else "no GNOME"}.')),
+            yazi = (_('Bu görünüm GNOME {0} ile {1} arasındaki sürümlerde çalışır. Bu bilgisayarda GNOME {2} var.') if surum else
+                    _('Bu görünüm GNOME {0} ile {1} arasındaki sürümlerde çalışır. Bu bilgisayarda GNOME bulunamadı.'))
+            return self.sayfa(_('Bu bilgisayara kurulamıyor'), self.yazi(yazi.format(SURUMLER[0], SURUMLER[-1], surum)),
                               dugmeler=[(kapat[0], kapat[1], True)])
         if os.path.exists(os.path.join(KLASOR, 'live/SURUM')):
-            return self.sayfa(_('Windows 11 yüklü', 'Windows 11 is installed'),
-                              self.yazi(_('Bu sürüme güncelleyebilir ya da kaldırıp eski masaüstüne dönebilirsin.',
-                                          'You can update to this version, or remove it and get your old desktop back.')),
-                              dugmeler=[(_('Kaldır', 'Remove'), self.kaldir, False), (_('Güncelle', 'Update'), self.kur, True)])
-        orta = [self.yazi(_('Görev çubuğu, Başlat menüsü, masaüstü ve uygulamalar Windows 11 gibi görünecek.',
-                            'The taskbar, Start menu, desktop and apps will look like Windows 11.')),
-                self.yazi(_('Dosyalarına dokunulmaz. İstediğin zaman bu pencereden kaldırabilirsin, eski ayarların geri gelir.',
-                            'Your files are not touched. You can remove it from this window at any time and get your old settings back.'))]
+            return self.sayfa(_('Windows 11 yüklü'),
+                              self.yazi(_('Bu sürüme güncelleyebilir ya da kaldırıp eski masaüstüne dönebilirsin.')),
+                              *([] if yonetici_var() else [self.yazi(_('Bu bilgisayarda Görev Yöneticisi yok, o da yüklenecek. Bunun için parolan sorulur.'), 'uyari')]),
+                              dugmeler=[(_('Kaldır'), self.kaldir, False), (_('Güncelle'), self.kur, True)])
+        orta = [self.yazi(_('Görev çubuğu, Başlat menüsü, masaüstü ve uygulamalar Windows 11 gibi görünecek.')),
+                self.yazi(_('Dosyalarına dokunulmaz. İstediğin zaman bu pencereden kaldırabilirsin, eski ayarların geri gelir.'))]
         if tema_acik():
-            orta.append(self.yazi(_('Tema eklentin kapatılacak, ikisi birlikte çalışamaz.',
-                                    'Your Tema extension will be turned off, the two cannot run together.'), 'uyari'))
-        orta.append(self.yazi(_('Resmi olmayan bir projedir, Microsoft ile bağı yoktur.',
-                                'Unofficial project, not affiliated with Microsoft.'), 'soluk'))
-        self.sayfa(_("Windows 11'i yükle", 'Install Windows 11'), *orta,
-                   dugmeler=[(_('Vazgeç', 'Cancel'), self.close, False), (_('Şimdi kur', 'Install now'), self.kur, True)])
+            orta.append(self.yazi(_('Tema eklentin kapatılacak, ikisi birlikte çalışamaz.'), 'uyari'))
+        if not yonetici_var():
+            orta.append(self.yazi(_('Bu bilgisayarda Görev Yöneticisi yok, o da yüklenecek. Bunun için parolan sorulur.'), 'uyari'))
+        orta.append(self.yazi(_('Resmi olmayan bir projedir, Microsoft ile bağı yoktur.'), 'soluk'))
+        self.sayfa(_("Windows 11'i yükle"), *orta,
+                   dugmeler=[(_('Geri'), self.dil_sec, False), (_('Şimdi kur'), self.kur, True)])
 
     def calistir(self, betik, baslik, bitti):
         self.mesgul = True
         cubuk = Gtk.ProgressBar()
-        durum = self.yazi(_('Hazırlanıyor', 'Getting ready'), 'soluk')
+        durum = self.yazi(_('Hazırlanıyor'), 'soluk')
         self.sayfa(baslik, cubuk, durum)
         adim = [0.05]
         cubuk.set_fraction(0.05)
 
         def satir(s):
-            adim[0] = min(0.95, adim[0] + 0.3)
+            adim[0] = min(0.95, adim[0] + 0.24)
             cubuk.set_fraction(adim[0])
-            if TR:
-                durum.set_label(s)
+            durum.set_label(_(s))
 
         def is_():
-            son = ''
+            son, self.eksik = '', ''
             try:
                 p = subprocess.Popen(['bash', os.path.join(D, betik)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                     stdin=subprocess.DEVNULL, text=True, cwd='/')
+                                     stdin=subprocess.DEVNULL, text=True, cwd='/', env={**os.environ, 'WIN11_DIL': dil})
                 for s in p.stdout:
                     if s.startswith('» '):
                         GLib.idle_add(satir, s[2:].strip())
+                    elif s.startswith('! '):
+                        self.eksik = s[2:].strip()
                     elif s.strip():
                         son = s.strip()
                 kod = p.wait()
@@ -198,24 +239,24 @@ class Pencere(Adw.ApplicationWindow):
         def son_(kod, son):
             self.mesgul = False
             if kod:
-                self.sayfa(_('Tamamlanamadı', "That didn't work"), self.yazi(son, 'metin', 'hata'),
-                           dugmeler=[(_('Kapat', 'Close'), self.close, False), (_('Yeniden dene', 'Try again'), self.ilk, True)])
+                self.sayfa(_('Tamamlanamadı'), self.yazi(son, 'metin', 'hata'),
+                           dugmeler=[(_('Kapat'), self.close, False), (_('Yeniden dene'), self.ilk, True)])
             else:
                 bitti()
         threading.Thread(target=is_, daemon=True).start()
 
     def kur(self):
-        self.calistir('install.sh', _('Windows 11 kuruluyor', 'Installing Windows 11'), self.kuruldu)
+        self.calistir('install.sh', _('Windows 11 kuruluyor'), self.kuruldu)
 
     def kuruldu(self):
+        eksik = [self.yazi(_(self.eksik), 'uyari')] if self.eksik else []
         if self.canli:
-            return self.sayfa(_('Windows 11 hazır', 'Windows 11 is ready'),
-                              self.yazi(_('Masaüstün şimdi Windows 11.', 'Your desktop is now Windows 11.')),
-                              dugmeler=[(_('Kapat', 'Close'), self.close, True)])
-        self.sayfa(_('Son bir adım kaldı', 'One last step'),
-                   self.yazi(_('Oturumu kapatıp yeniden aç, Windows 11 kendiliğinden gelir. Önce açık işlerini kaydet.',
-                               'Log out and back in, and Windows 11 appears by itself. Save your open work first.')),
-                   dugmeler=[(_('Sonra', 'Later'), self.close, False), (_('Oturumu kapat', 'Log out'), self.oturum, True)])
+            return self.sayfa(_('Windows 11 hazır'),
+                              self.yazi(_('Masaüstün şimdi Windows 11.')), *eksik,
+                              dugmeler=[(_('Kapat'), self.close, True)])
+        self.sayfa(_('Son bir adım kaldı'),
+                   self.yazi(_('Oturumu kapatıp yeniden aç, Windows 11 kendiliğinden gelir. Önce açık işlerini kaydet.')), *eksik,
+                   dugmeler=[(_('Sonra'), self.close, False), (_('Oturumu kapat'), self.oturum, True)])
 
     def oturum(self):
         # düğme zaten sordu, GNOME bir daha sormasın; kaydedilmemiş işi olan uygulama varsa yine uyarır
@@ -223,10 +264,10 @@ class Pencere(Adw.ApplicationWindow):
         self.close()
 
     def kaldir(self):
-        self.calistir('kaldir.sh', _('Windows 11 kaldırılıyor', 'Removing Windows 11'), lambda: self.sayfa(
-            _('Windows 11 kaldırıldı', 'Windows 11 was removed'),
-            self.yazi(_('Eski masaüstün geri geldi.', 'Your old desktop is back.')),
-            dugmeler=[(_('Kapat', 'Close'), self.close, True)]))
+        self.calistir('kaldir.sh', _('Windows 11 kaldırılıyor'), lambda: self.sayfa(
+            _('Windows 11 kaldırıldı'),
+            self.yazi(_('Eski masaüstün geri geldi.')),
+            dugmeler=[(_('Kapat'), self.close, True)]))
 
 
 class Uygulama(Adw.Application):
