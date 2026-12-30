@@ -182,7 +182,7 @@ class Pencere(Adw.ApplicationWindow):
         def is_():
             son = ''
             try:
-                p = subprocess.Popen([os.path.join(D, betik)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                p = subprocess.Popen(['bash', os.path.join(D, betik)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      stdin=subprocess.DEVNULL, text=True, cwd='/')
                 for s in p.stdout:
                     if s.startswith('» '):
@@ -218,8 +218,8 @@ class Pencere(Adw.ApplicationWindow):
                    dugmeler=[(_('Sonra', 'Later'), self.close, False), (_('Oturumu kapat', 'Log out'), self.oturum, True)])
 
     def oturum(self):
-        # GNOME'un kendi onay penceresi açılır
-        Gio.Subprocess.new(['gnome-session-quit', '--logout'], Gio.SubprocessFlags.NONE)
+        # düğme zaten sordu, GNOME bir daha sormasın; kaydedilmemiş işi olan uygulama varsa yine uyarır
+        Gio.Subprocess.new(['gnome-session-quit', '--logout', '--no-prompt'], Gio.SubprocessFlags.NONE)
         self.close()
 
     def kaldir(self):

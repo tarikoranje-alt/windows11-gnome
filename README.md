@@ -30,15 +30,21 @@ Light and dark follow the Dark Style button in Quick Settings. If you pick your 
 
 **[Download Windows11-Kurulum.zip](https://github.com/tarikoranje-alt/windows11-gnome/releases/latest/download/Windows11-Kurulum.zip)**
 
-1. Double-click the downloaded file to extract it.
-2. Double-click **Windows 11 Kur.AppImage** in the folder and choose **Install now**.
-3. Log out and back in once.
+1. Double-click the downloaded file. **Windows11-Kurulum.AppImage** appears next to it.
+2. Double-click that one and choose **Install now**.
+3. Choose **Log out**. When you log back in, Windows 11 is there.
+
+Or paste this one line into a terminal, it opens the same window:
+
+```
+curl -fsSL https://raw.githubusercontent.com/tarikoranje-alt/windows11-gnome/main/kur.sh | bash
+```
 
 ![Installer](ekran/kurulum.jpg)
 
 It works on GNOME 48, 49, 50 and 51: the same file fits all of them, and the installer checks your version by itself. It does not ask for an administrator password. Open the same window again to update or remove it; removing brings your old settings back.
 
-From a terminal, `./install.sh` installs and `./kaldir.sh` removes.
+From a copy of this repository, `./install.sh` installs and `./kaldir.sh` removes without a window.
 
 ## Good to know
 

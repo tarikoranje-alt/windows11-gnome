@@ -1,37 +1,37 @@
 #!/usr/bin/env python3
-"""İndirilip çift tıklanan kurulum paketini yapar → dist/Windows11-Kurulum.zip (python3 -I kurulum/paket.py)"""
-import os, zipfile
+"""İndirilip çift tıklanan kurulumu yapar (python3 -I kurulum/paket.py):
+dist/Windows11-Kurulum.AppImage   baslat.sh + sıkıştırılmış bütün dosyalar, tek başına kurar
+dist/Windows11-Kurulum.zip        aynı dosya zip içinde: tarayıcı inen dosyanın çalıştırma iznini sildiği için"""
+import gzip, io, os, tarfile, zipfile
 
 K = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-UST = 'Windows11-Kurulum'       # zip ile aynı ad: Dosyalar iç içe klasör açmasın
+AD = 'Windows11-Kurulum'        # ikisi aynı ad: Dosyalar zip'i açınca klasör değil dosyanın kendisi çıkar
 os.makedirs(f'{K}/dist', exist_ok=True)
-hedef = f'{K}/dist/Windows11-Kurulum.zip'
 
 
-def ekle(z, yol, ad):
-    if os.path.islink(yol):
-        b = zipfile.ZipInfo(ad, (2026, 1, 1, 0, 0, 0))
-        b.create_system, b.external_attr = 3, 0o120777 << 16
-        z.writestr(b, os.readlink(yol))
-    else:
-        b = zipfile.ZipInfo(ad, (2026, 1, 1, 0, 0, 0))
-        b.create_system, b.compress_type = 3, zipfile.ZIP_DEFLATED
-        b.external_attr = (0o100755 if os.access(yol, os.X_OK) else 0o100644) << 16      # çalıştırma izni zip'te kalır
-        with open(yol, 'rb') as f:
-            z.writestr(b, f.read())
+def sade(b):
+    """yapanın adı, saati pakete girmesin; aynı kaynaktan hep aynı dosya çıksın"""
+    if '__pycache__' in b.name:
+        return None
+    b.uid = b.gid = 0
+    b.uname = b.gname = ''
+    b.mtime = 1767225600
+    b.mode = 0o755 if b.isdir() or b.mode & 0o100 else 0o644
+    return b
 
 
-with zipfile.ZipFile(hedef, 'w') as z:
-    ekle(z, f'{K}/kurulum/Windows 11 Kur.AppImage', f'{UST}/Windows 11 Kur.AppImage')
+ham = io.BytesIO()
+with tarfile.open(fileobj=ham, mode='w') as t:
     for x in ('install.sh', 'kaldir.sh', 'kurulum/kur.py', 'core', 'extension'):
-        y = f'{K}/{x}'
-        if os.path.isfile(y):
-            ekle(z, y, f'{UST}/dosyalar/{x}')
-            continue
-        for d, alt, dosyalar in os.walk(y):
-            if '__pycache__' in d:
-                continue
-            for a in sorted(dosyalar + [q for q in alt if os.path.islink(os.path.join(d, q))]):
-                t = os.path.join(d, a)
-                ekle(z, t, f'{UST}/dosyalar/{os.path.relpath(t, K)}')
-print(hedef, f'{os.path.getsize(hedef) / 1e6:.1f} MB')
+        t.add(f'{K}/{x}', x, filter=sade)
+tek = open(f'{K}/kurulum/baslat.sh', 'rb').read() + b'__YUK__\n' + gzip.compress(ham.getvalue(), 9, mtime=0)
+yol = f'{K}/dist/{AD}.AppImage'
+with open(yol, 'wb') as f:
+    f.write(tek)
+os.chmod(yol, 0o755)
+
+b = zipfile.ZipInfo(f'{AD}.AppImage', (2026, 1, 1, 0, 0, 0))
+b.create_system, b.external_attr = 3, 0o100755 << 16      # çalıştırma izni zip'te kalır
+with zipfile.ZipFile(f'{K}/dist/{AD}.zip', 'w') as z:
+    z.writestr(b, tek)
+print(f'{AD}: {len(tek) / 1e6:.1f} MB')
