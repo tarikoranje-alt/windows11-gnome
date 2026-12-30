@@ -219,7 +219,7 @@ class Pencere(Adw.ApplicationWindow):
             durum.set_label(_(s))
 
         def is_():
-            son, self.eksik = '', ''
+            son, self.eksik = [], []
             try:
                 p = subprocess.Popen(['bash', os.path.join(D, betik)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      stdin=subprocess.DEVNULL, text=True, cwd='/', env={**os.environ, 'WIN11_DIL': dil})
@@ -227,19 +227,19 @@ class Pencere(Adw.ApplicationWindow):
                     if s.startswith('» '):
                         GLib.idle_add(satir, s[2:].strip())
                     elif s.startswith('! '):
-                        self.eksik = s[2:].strip()
+                        self.eksik.append(s[2:].strip())
                     elif s.strip():
-                        son = s.strip()
+                        son = son[-5:] + [s.strip()]        # hatanın nedeni çoğu zaman son satırda değil
                 kod = p.wait()
                 self.canli = not kod and betik == 'install.sh' and acildi()
             except OSError as e:
-                kod, son = 1, str(e)
+                kod, son = 1, [str(e)]
             GLib.idle_add(son_, kod, son)
 
         def son_(kod, son):
             self.mesgul = False
             if kod:
-                self.sayfa(_('Tamamlanamadı'), self.yazi(son, 'metin', 'hata'),
+                self.sayfa(_('Tamamlanamadı'), self.yazi('\n'.join(_(s) for s in son), 'metin', 'hata'),
                            dugmeler=[(_('Kapat'), self.close, False), (_('Yeniden dene'), self.ilk, True)])
             else:
                 bitti()
@@ -249,7 +249,7 @@ class Pencere(Adw.ApplicationWindow):
         self.calistir('install.sh', _('Windows 11 kuruluyor'), self.kuruldu)
 
     def kuruldu(self):
-        eksik = [self.yazi(_(self.eksik), 'uyari')] if self.eksik else []
+        eksik = [self.yazi(_(e), 'uyari') for e in self.eksik]
         if self.canli:
             return self.sayfa(_('Windows 11 hazır'),
                               self.yazi(_('Masaüstün şimdi Windows 11.')), *eksik,

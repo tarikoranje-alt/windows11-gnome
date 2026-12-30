@@ -19,7 +19,8 @@ export const dikey = () => yan() === 'sol' || yan() === 'sag';
 export const basta = () => mod.on || conf.hiza === 'sol';
 export const kalinlik = () => sinir(Math.round(conf.kalin) || (mod.on ? 40 : 48), ...KALIN);
 export const simgeBoy = () => sinir(Math.round(conf.simgeBoy) || Math.round(kalinlik() * (mod.on ? 0.6 : 0.54)), SIMGE[0], Math.min(SIMGE[1], kalinlik() - 12));
-export const saydamlik = koyu => (conf.saydam >= 0 ? sinir(conf.saydam, 0, 100) : mod.on ? 14 : koyu ? 16 : 18);
+const secilmis = () => Number.isFinite(conf.saydam) && conf.saydam >= 0;      // (null >= 0 doğrudur)
+export const saydamlik = koyu => (secilmis() ? sinir(conf.saydam, 0, 100) : mod.on ? 14 : koyu ? 16 : 18);
 
 // çubuktan arta kalan alan, ekranın sol üst köşesine göre
 export function bosAlan(m) {
@@ -75,10 +76,21 @@ export class Cubuk {
         Main.layoutManager.addChrome(this._tetik);
         // dikey panelin boyu ekran kadar: GNOME'un köşe engelleri fareyi yandaki ekrana geçirmez olmasın
         const lm = Main.layoutManager;
+        this._engel = Object.getOwnPropertyDescriptor(lm, '_updatePanelBarrier');
         lm._updatePanelBarrier = () => (this._dikey ? lm._destroyPanelBarrier() : Object.getPrototypeOf(lm)._updatePanelBarrier.call(lm));
         this._kose = [[this._pb, this._pb.connect('notify::allocation', () => this._koseler())],
             [lm, lm.connect('hot-corners-changed', () => this._koseler())]];
         this._ov = Main.overview.connect('showing', () => this.goster());
+        // Genel Bakış açılıp kapanırken GNOME çubuğun satır içi biçimini siler: seçilen saydamlık geri konur
+        this._bicim = '';
+        this._bicimId = Main.panel.connect('notify::style', () => this._bicimKoy());
+        // Bulanıklık kutuda durur: GNOME çubuğun kendisini ayrı katmana çizer, efekt orada arkasını göremez
+        try {
+            this._bulanik = new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND, radius: 40});
+            this._pb.add_effect_with_name('win11-win-blur', this._bulanik);
+        } catch (e) {
+            logError(e, 'Windows11: bulanıklık');
+        }
     }
 
     _koseler() {
@@ -123,15 +135,23 @@ export class Cubuk {
     }
 
     _stil() {
-        const p = Main.panel;
         const renk = mod.on ? '16, 16, 16' : this._koyu ? '28, 28, 32' : '238, 241, 246';
-        const s = Main.sessionMode.isLocked || !(conf.saydam >= 0) ? null
+        this._bicim = Main.sessionMode.isLocked || !secilmis() ? ''
             : `background-color: rgba(${renk}, ${(1 - saydamlik() / 100).toFixed(2)});${conf.saydam > 90 ? ' box-shadow: none;' : ''}`;
-        if (p.get_style() !== s)
-            p.set_style(s);
-        const b = p.get_effect('win11-win-blur');
-        if (b)
-            b.enabled = conf.bulanik !== false && !Main.sessionMode.isLocked;
+        this._bicimKoy();
+        if (this._bulanik) {
+            this._bulanik.enabled = conf.bulanik !== false && !Main.sessionMode.isLocked;
+            // koyuda arkası biraz karartılır; çubuk saydamlaştıkça karartma da azalır
+            this._bulanik.brightness = this._koyu ? 0.75 + 0.25 * saydamlik(true) / 100 : 1;
+        }
+    }
+
+    // GNOME'un koyduğu geçiş süresi kalır, yanına bizimki eklenir (aynıysa dokunulmaz: döngü olmaz)
+    _bicimKoy() {
+        const p = Main.panel, simdi = p.get_style() ?? '';
+        const iste = (simdi.match(/transition-duration:[^;]*;/)?.[0] ?? '') + this._bicim;
+        if (iste !== simdi)
+            p.set_style(iste || null);
     }
 
     // yer ve boy; ayar, ekran ya da kilit durumu değişince
@@ -267,6 +287,8 @@ export class Cubuk {
     destroy() {
         const p = Main.panel, lm = Main.layoutManager;
         Main.overview.disconnect(this._ov);
+        p.disconnect(this._bicimId);
+        this._pb.remove_effect_by_name('win11-win-blur');
         this._kose.forEach(([o, id]) => o.disconnect(id));
         this._gizlenme(false);
         this._dikey = false;
@@ -287,6 +309,8 @@ export class Cubuk {
         }
         this._tetik.destroy();
         delete lm._updatePanelBarrier;
+        if (this._engel)
+            Object.defineProperty(lm, '_updatePanelBarrier', this._engel);
         lm._updatePanelBarrier();
     }
 }

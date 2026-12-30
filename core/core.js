@@ -50,7 +50,13 @@ class Windows11 {
         };
         this._temaIds = ['enabled-extensions', 'disabled-extensions'].map(a =>
             global.settings.connect(`changed::${a}`, () => this._esitle()));
-        this._esitle();
+        try {
+            this._esitle();
+        } catch (e) {
+            // yarım kalmasın: o ana dek yapılanı geri al, bilgisayarın kendi görünümüyle devam et
+            logError(e, TAG);
+            this._kaldir();
+        }
         // düzen kurulmadıysa (çökme, bekleme) önceki oturumdan kalan ayarları geri al
         if (!this._acik) {
             this._geriYaz(durumOku());
@@ -142,6 +148,21 @@ class Windows11 {
         if (eski && !eski.equal(dosya))
             tema.unload_stylesheet(eski);
         this._css = dosya;
+        this._biciTemizle(DAMGA);
+    }
+
+    // eski sürümlerden kalan biçim dosyaları; kalsin: bu sürümünki durur
+    _biciTemizle(kalsin = null) {
+        try {
+            const en = Gio.File.new_for_path(CACHE).enumerate_children('standard::name', 0, null);
+            let i;
+            while ((i = en.next_file(null))) {
+                const ad = i.get_name();
+                if (/^tema-\w+(-koyu)?\.css$/.test(ad) && !(kalsin && ad.startsWith(`tema-${kalsin}`)))
+                    en.get_child(i).delete(null);
+            }
+            en.close(null);
+        } catch {}
     }
 
     // Ayarlar'dan başka duvar kağıdı seçilirse o kalsın
@@ -163,19 +184,24 @@ class Windows11 {
     // canli: yeni sürüme geçiliyor, duvar kağıdı ve vurgu rengi olduğu gibi kalır
     _kaldir(canli = false) {
         this._acik = false;
-        this._bgIds.forEach(id => this._bg.disconnect(id));
-        this._iface.disconnect(this._semaId);
+        this._bgIds?.forEach(id => this._bg.disconnect(id));
+        if (this._semaId)
+            this._iface.disconnect(this._semaId);
+        this._bgIds = this._semaId = null;
         if (this._duvarId)
             GLib.source_remove(this._duvarId);
         this._duvarId = 0;
-        this._anim.destroy();
+        this._anim?.destroy();
         this._anim = null;
         this._win?.destroy(canli);
         this._win = null;
-        St.ThemeContext.get_for_stage(global.stage).get_theme().unload_stylesheet(this._css);
+        if (this._css)
+            St.ThemeContext.get_for_stage(global.stage).get_theme().unload_stylesheet(this._css);
         this._css = null;
-        if (!canli)
+        if (!canli) {
+            this._biciTemizle();
             this._geriYaz(this._asil);
+        }
         this._asil = null;
     }
 
@@ -219,7 +245,7 @@ export class Core {
     }
 
     disable(canli = false) {
-        this._core.destroy(canli);
+        this._core?.destroy(canli);
         this._core = null;
         delete globalThis.win11;
     }

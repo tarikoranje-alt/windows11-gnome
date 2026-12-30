@@ -17,6 +17,7 @@ open(f'{D}/index.theme', 'w').write('[Icon Theme]\nName=Windows 11 (GNOME)\nComm
     'Directories=' + ','.join([f'scalable/{d}' for d in YER] + ['symbolic/status', 'renkli']) + '\n\n' +
     ''.join(f'[scalable/{d}]\nContext={c}\nSize=128\nMinSize=8\nMaxSize=512\nType=Scalable\n\n' for d, c in YER.items()) +
     '[symbolic/status]\nContext=Status\nSize=16\nMinSize=8\nMaxSize=512\nType=Scalable\n\n'
+    # resimler PNG ama Scalable kalmalı: Fixed olunca GTK 3 onları istenen boya küçültmez, 64 piksel çizer
     '[renkli]\nContext=Applications\nSize=64\nMinSize=8\nMaxSize=512\nType=Scalable\n')
 open(f'{D}/cursor.theme', 'w').write('[Icon Theme]\nInherits=Adwaita\n')
 
@@ -215,7 +216,13 @@ s('notifications-disabled', cz('M8.200 1.800A4.200 4.200 0 0 0 3.800 6V9L2.600 1
 s('night-light', cz(dai(8, 8, 2.900)) + p('M8 5.100a2.900 2.900 0 0 1 0 5.800z', F) + cz('M8 1.300V2.600M8 13.400V14.700M1.300 8H2.600M13.400 8H14.700M3.250 3.250L4.150 4.150M11.850 11.850L12.750 12.750M12.750 3.250L11.850 4.150M4.150 11.850L3.250 12.750'))
 s('display-brightness', cz(dai(8, 8, 2.900)) + cz('M8 1.300V2.600M8 13.400V14.700M1.300 8H2.600M13.400 8H14.700M3.250 3.250L4.150 4.150M11.850 11.850L12.750 12.750M12.750 3.250L11.850 4.150M4.150 11.850L3.250 12.750'))
 KLV = cz(dik(1.200, 4, 13.600, 8.300, 1.500)) + cz('M5 10.100H11') + ''.join(p(dai(x, 6.900, .65), F) for x in (3.800, 6.600, 9.400, 12.200))
-for a in ('', '-off', '-medium', '-high'): s(f'keyboard-brightness{a}', KLV)
+s('keyboard-brightness', KLV)
+# düzeyler (GNOME 50'nin klavye ışığı menüsü): kapalıda çizgi, ışıkta tuşların üstünde kısa ya da uzun ışınlar
+KLA = cz(dik(1.200, 6.900, 13.600, 7, 1.400)) + cz('M5 11.900H11')
+KLN = ''.join(p(dai(x, 9.400, .65), F) for x in (3.800, 6.600, 9.400, 12.200))
+s('keyboard-brightness-off', KLA + cz('M2.300 2.300L14.300 15.300', 1.200))
+s('keyboard-brightness-medium', KLA + KLN + cz('M8 3.700V4.900M4.300 4.200L5 5.200M11.700 4.200L11 5.200'))
+s('keyboard-brightness-high', KLA + KLN + cz('M8 1V4.900M3 1.900L5 5.200M13 1.900L11 5.200M.900 4.300L2.300 5.300M15.100 4.300L13.700 5.300'))
 BT = 'M4.500 5L11.300 11L8 14V2L11.300 5L4.500 11'
 s('bluetooth-active', cz(BT)); s('bluetooth-acquiring', cz(BT) + p(dai(2.300, 8, .8), F) + p(dai(13.700, 8, .8), F))
 s('bluetooth-disabled', cz('M4.500 11L7.200 8.600M8 6V2L11.300 5L9.700 6.400M8 9V14L10.300 11.900M2 2L14 14'))

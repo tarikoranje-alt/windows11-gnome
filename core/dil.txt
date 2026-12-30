@@ -307,3 +307,8 @@ Tamam|OK|OK|OK|OK|Aceptar|OK
 Sonuç yok|No results|Keine Ergebnisse|Geen resultaten|Aucun résultat|Sin resultados|Sem resultados
 Ses|Sound|Sound|Geluid|Son|Sonido|Som
 Etkinleştir|Turn on|Einschalten|Inschakelen|Activer|Activar|Ativar
+# --- Windows 10 düzeni
+Aramak için buraya yazın|Type here to search|Zur Suche Text hier eingeben|Typ hier om te zoeken|Taper ici pour rechercher|Escribe aquí para buscar|Digite aqui para pesquisar
+En çok kullanılan|Most used|Meistverwendet|Meest gebruikt|Les plus utilisées|Más usadas|Mais usadas
+Sabitlenenler|Pinned|Angeheftet|Vastgemaakt|Épinglées|Ancladas|Afixadas
+Keşfedin|Explore|Erkunden|Ontdekken|Explorer|Explorar|Explorar

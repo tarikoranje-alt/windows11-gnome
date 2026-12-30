@@ -85,15 +85,22 @@ export function suruklenir(b, app) {
 // kalin / simgeBoy 0 ve saydam -1: görünümün kendi ölçüsü (core/cubuk.js)
 export const CUBUK = {hiza: 'orta', yan: 'alt', kalin: 0, simgeBoy: 0, saydam: -1, bulanik: true, gizle: false,
     arama: 'kutu', gorevDugme: true, panoDugme: true, tarih: true, saniye: false};
-export const conf = {...CUBUK, boy: 'orta', simgeler: true, sira: 'ad', tepsi: true, otoDiz: false, kaldirilan: [], havaBirim: 'oto'};
+const ILK = {...CUBUK, boy: 'orta', simgeler: true, sira: 'ad', tepsi: true, otoDiz: false, kaldirilan: [], havaBirim: 'oto'};
+export const conf = {...ILK};
 
 // ortak kodda Windows 10 için ayrılan dallar; bu sürümde hep kapalı
 export const mod = {on: false};
 try {
     Object.assign(conf, JSON.parse(new TextDecoder().decode(GLib.file_get_contents(CONF)[1])));
 } catch {}
-if (!Array.isArray(conf.kaldirilan))
-    conf.kaldirilan = [];
+// elle bozulmuş ya da yarım kalmış dosya: türü tutmayan her ayar varsayılanına döner
+for (const [k, ilk] of Object.entries(ILK)) {
+    const v = conf[k];
+    if (typeof v !== typeof ilk || Array.isArray(v) !== Array.isArray(ilk) || typeof v === 'number' && !Number.isFinite(v))
+        conf[k] = Array.isArray(ilk) ? [] : ilk;
+}
+if (conf.emoji && !Array.isArray(conf.emoji))
+    delete conf.emoji;
 export function confYaz(part) {
     Object.assign(conf, part);
     GLib.mkdir_with_parents(GLib.path_get_dirname(CONF), 0o755);

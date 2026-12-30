@@ -54,11 +54,16 @@ export class Uygulamalar {
         if (var_ && var_ !== BIZIM)
             return;
         this._uret();
-        this._mons = IZLENEN.map(y => {
-            const m = Gio.File.new_for_path(y).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, null);
-            m.connect('changed', () => this._sonra());
-            return m;
-        });
+        this._mons = [];
+        for (const y of IZLENEN) {
+            try {       // izlenemeyen bir dosya bütün görünümü düşürmesin
+                const m = Gio.File.new_for_path(y).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, null);
+                m.connect('changed', () => this._sonra());
+                this._mons.push(m);
+            } catch (e) {
+                console.warn(`Windows11: ${y} izlenemiyor: ${e.message}`);
+            }
+        }
     }
 
     _sonra() {
@@ -78,16 +83,19 @@ export class Uygulamalar {
         const foto = `/var/lib/AccountsService/icons/${GLib.get_user_name()}`;
         let p;
         try {
-            p = Gio.Subprocess.new(['/usr/bin/python3', '-I', GLib.build_filenamev([DIR, 'win-uyg.py']), HEDEF,
+            p = Gio.Subprocess.new([GLib.find_program_in_path('python3') ?? '/usr/bin/python3', '-I', GLib.build_filenamev([DIR, 'win-uyg.py']), HEDEF,
                 GLib.get_real_name() || GLib.get_user_name(), GLib.file_test(foto, GLib.FileTest.EXISTS) ? foto : '',
-                GLib.get_language_names()[0]], Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
+                GLib.get_language_names()[0]], Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
         } catch (e) {
             logError(e, 'Windows11: uygulama düzeni');
             return;
         }
         p.communicate_utf8_async(null, null, (o, r) => {
             try {
-                const [, cikti] = o.communicate_utf8_finish(r);
+                const [, cikti, uyari] = o.communicate_utf8_finish(r);
+                // tanınmayan uygulama sürümleri olağan; yalnız betik başarısız olduysa günlüğe düşer
+                if (!o.get_successful())
+                    console.warn(`Windows11: uygulama düzeni: ${uyari.trim().slice(-600)}`);
                 if (!this._bitti)
                     ortam(o.get_successful() && cikti.trim() === BIZIM ? BIZIM : null);
             } catch (e) {

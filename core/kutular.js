@@ -14,7 +14,7 @@ import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 import {conf, confYaz, gorevYoneticisi, terminalAc, uygAc} from './win-ortak.js';
 import {bosAlan} from './cubuk.js';
 import {cev, dil} from './dil.js';
-import {panodanYapistir, yazdir} from './kisayol.js';
+import {pano, panodanYapistir, yazdir} from './kisayol.js';
 
 const HERE = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
 const V = Clutter.Orientation.VERTICAL, ORTA = Clutter.ActorAlign.CENTER, AM = Clutter.AnimationMode;
@@ -129,8 +129,10 @@ export const kutular = Modal => {
                 else if (yol.startsWith('/') && GLib.file_test(yol, GLib.FileTest.EXISTS) &&
                     (GLib.file_test(yol, GLib.FileTest.IS_DIR) || !GLib.file_test(yol, GLib.FileTest.IS_EXECUTABLE)))
                     Gio.AppInfo.launch_default_for_uri(GLib.filename_to_uri(yol, null), ctx);
+                else if (yol.startsWith('/') && GLib.file_test(yol, GLib.FileTest.IS_EXECUTABLE))
+                    Util.trySpawn([yol]);       // adında boşluk olabilir
                 else
-                    Util.trySpawnCommandLine(s);
+                    Util.trySpawnCommandLine(yol);
                 this._gecmis.addItem(s);
                 this.close();
             } catch {
@@ -273,7 +275,7 @@ export const kutular = Modal => {
             this.box.add_child(this._kapat);
             this._sel = global.display.get_selection();
             this._selId = this._sel.connect('owner-changed', (s, tur, kaynak) => {
-                if (tur === Meta.SelectionType.SELECTION_CLIPBOARD && conf.panoGecmisi)
+                if (tur === Meta.SelectionType.SELECTION_CLIPBOARD && conf.panoGecmisi && !pano.sessiz)
                     this._oku(kaynak);
             });
         }

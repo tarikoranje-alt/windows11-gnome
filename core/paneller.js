@@ -95,6 +95,7 @@ export class Paneller {
         const ml = this._dm._messageList;
         const satir = this._satir = ml._clearButton.get_parent();
         const kutu = satir.get_parent();
+        this._satirYeri = kutu.get_children().indexOf(satir);
         this._bas = new St.Label({text: cev('Bildirimler'), style_class: 'win-bildirim-bas', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         satir.insert_child_at_index(this._bas, 0);
         kutu.set_child_at_index(satir, 0);
@@ -114,6 +115,8 @@ export class Paneller {
             if (a?.visible && bos) {
                 a.hide();
                 this._gizle.add(a);
+            } else if (a && !bos && this._gizle.delete(a)) {
+                a.show();       // bu arada şehir eklenmiş
             }
         }
     }
@@ -154,9 +157,10 @@ export class Paneller {
         m.open();
     }
 
-    _later(fn) {
+    // gecerli(): öğe bu arada kalkmış olabilir (ağ, ses aygıtı çıkarılınca düğmesi de gider)
+    _later(fn, gecerli = null) {
         global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
-            if (!this._bitti)
+            if (!this._bitti && (!gecerli || gecerli()))
                 fn();
             return false;
         });
@@ -324,13 +328,15 @@ export class Paneller {
                 this._grid.ease({opacity: 255, translation_x: 0, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
             }
         }), m.connect('menu-closed', () => m.box.set({min_height_set: false}))];
-        const kutuId = m.box.connect('notify::height', () => this._later(boy));
+        const kutuId = m.box.connect('notify::height', () => this._later(boy, () => this._sayfalar.has(it)));
         const yok = it.connect('destroy', () => this._sayfalar.delete(it));
         this._sayfalar.set(it, () => {
+            m.close(false);         // işleyiciler sökülmeden: açık sayfanın bıraktıklarını onlar toplar
+            this._kutu.remove_style_class_name('sayfada');
+            kutucuk.height = 0;
             it.disconnect(yok);
             ids.forEach(id => m.disconnect(id));
             m.box.disconnect(kutuId);
-            m.close(false);
             m.box.set({min_height_set: false});
             m.actor.remove_all_transitions();
             m.actor.set({translation_x: 0, height: 0});
@@ -375,7 +381,7 @@ export class Paneller {
                 b.show();
             }
         });
-        const ids = dugme.map(b => [b, b.connect('notify::visible', () => this._later(gizle))]);
+        const ids = dugme.map(b => [b, b.connect('notify::visible', () => this._later(gizle, () => !!this._altGeri))]);
         ids.push([Main.sessionMode, Main.sessionMode.connect('updated', gizle)]);
         // pilsiz bilgisayarda düğmeler yine sağda durur, tepside güç simgesi görünmez
         const bosluk = s._desktopSpacer;
@@ -430,7 +436,7 @@ export class Paneller {
             ic.ease({scale_x: b, scale_y: b, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         };
         yuva.track_hover = true;
-        const ids = [...['notify::value', 'notify::maximum-value', 'notify::width'].map(o => sl.connect(o, () => this._later(yer))),
+        const ids = [...['notify::value', 'notify::maximum-value', 'notify::width'].map(o => sl.connect(o, () => this._later(yer, () => this._topuzlar.has(it)))),
             sl.connect('drag-begin', boy), sl.connect('drag-end', boy)];
         const hid = yuva.connect('notify::hover', boy);
         const yok = it.connect('destroy', () => this._topuzlar.delete(it));
@@ -527,7 +533,7 @@ export class Paneller {
         }
         const ml = this._dm._messageList;
         this._bas.destroy();
-        this._satir.get_parent().set_child_at_index(this._satir, 1);
+        this._satir.get_parent().set_child_at_index(this._satir, this._satirYeri);
         const [label, x_align, x_expand] = this._temizle;
         ml._clearButton.set({label, x_align, x_expand});
         ml._placeholder._label?.set({text: this._bosYazi});

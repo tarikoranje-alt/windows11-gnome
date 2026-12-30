@@ -106,6 +106,24 @@ function doluTuslar() {
 // ------------------------------------------------------------------ yazı ekleme (emoji, pano, tire)
 const UCBIRIM = /ptyxis|terminal|kgx|console|konsole|kitty|alacritty|foot|wezterm|ghostty|blackbox|tilix/i;
 let klavye = null;
+const bekleyen = new Set();
+// pano geçmişi, geri konan yazıyı yeni kopyalanmış saymasın
+export const pano = {sessiz: false};
+
+function sonra(ms, fn) {
+    const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        bekleyen.delete(id);
+        fn();
+        return GLib.SOURCE_REMOVE;
+    });
+    bekleyen.add(id);
+}
+
+function panoyaYaz(yazi, sessiz) {
+    pano.sessiz = sessiz;
+    St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, yazi);
+    pano.sessiz = false;
+}
 
 function yapistirTusu() {
     klavye ??= global.stage.context.get_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
@@ -118,22 +136,38 @@ function yapistirTusu() {
     t.reverse().forEach((k, i) => klavye.notify_keyval(z + 10 + i, k, Clutter.KeyState.RELEASED));
 }
 
+// kısayolun tuşları (Super, Shift…) hâlâ basılıysa Ctrl+V başka kısayola dönüşür: bırakılmasını bekle
+const BASILI = SUPER | Clutter.ModifierType.SHIFT_MASK | Clutter.ModifierType.CONTROL_MASK | Clutter.ModifierType.MOD1_MASK;
+function yapistir(bitince = null, kalan = 40) {
+    if (kalan > 0 && global.get_pointer()[2] & BASILI) {
+        sonra(50, () => yapistir(bitince, kalan - 1));
+        return;
+    }
+    yapistirTusu();
+    bitince?.();
+}
+
 export function panodanYapistir(yazi) {
-    St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, yazi);
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
-        yapistirTusu();
-        return GLib.SOURCE_REMOVE;
+    panoyaYaz(yazi, false);
+    sonra(120, () => yapistir());
+}
+
+// panodaki yazıyı bozmadan yapıştır: eskisi az sonra geri konur
+function aradanYapistir(yazi) {
+    const p = St.Clipboard.get_default();
+    p.get_text(St.ClipboardType.CLIPBOARD, (c, eski) => {
+        panoyaYaz(yazi, true);
+        sonra(60, () => yapistir(() => eski && sonra(700, () => panoyaYaz(eski, true))));
     });
 }
 
 // giriş yöntemini bilen uygulamaya doğrudan, ötekilere panodan
 export function yazdir(yazi) {
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
+    sonra(120, () => {
         if (Main.inputMethod.currentFocus)
             Main.inputMethod.commit(yazi);
         else
-            panodanYapistir(yazi);
-        return GLib.SOURCE_REMOVE;
+            aradanYapistir(yazi);
     });
 }
 
@@ -507,6 +541,8 @@ export class Kisayollar {
         this._sesId = 0;
         this._gozBit(0);
         Main.uiGroup.remove_effect_by_name('win11-win-gri');
+        bekleyen.forEach(id => GLib.source_remove(id));
+        bekleyen.clear();
         klavye = null;
     }
 }

@@ -42,18 +42,19 @@ const hata = (baslik, e) => {
         Main.notifyError(baslik, e.message);
 };
 
-function dbus(ad, yol, arayuz, islev, arg, baslik) {
+function dbus(ad, yol, arayuz, islev, arg, baslik, tamam = null) {
     Gio.DBus.session.call(ad, yol, arayuz, islev, arg, null, Gio.DBusCallFlags.NONE, -1, null, (c, r) => {
         try {
             c.call_finish(r);
+            tamam?.();
         } catch (e) {
             hata(baslik, e);
         }
     });
 }
 // kopyala/taşı işini Dosyalar yapar: aynı ad sorusu, ilerleme ve Ctrl+Z onda hazır
-const dosyalar = (islev, arg) => dbus('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2',
-    'org.gnome.Nautilus.FileOperations2', islev, arg, cev('Dosya işlemi yapılamadı'));
+const dosyalar = (islev, arg, tamam) => dbus('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2',
+    'org.gnome.Nautilus.FileOperations2', islev, arg, cev('Dosya işlemi yapılamadı'), tamam);
 
 function yerOku() {
     try {
@@ -73,6 +74,7 @@ export class Masaustu {
         this._secim = new Set();        // seçili öğelerin anahtarları
         this._kesik = new Set();
         this._sagTik = new SagTik();
+        this._fare = new Gio.Settings({schema_id: 'org.gnome.desktop.peripherals.mouse'});
         this._cancel = new Gio.Cancellable();
         this._layer = new St.Widget({reactive: true, name: 'win11WinMasaustu'});
         Main.layoutManager._backgroundGroup.add_child(this._layer);
@@ -266,12 +268,15 @@ export class Masaustu {
             else
                 kalan.push(it);
         }
-        // yeri olmayanlar ilk boş hücreye; ekrana sığmayanlar sağa taşar
+        // yeri olmayanlar ilk boş hücreye; ekran dolduysa kalanlar son sütunda üst üste (ekran dışında ulaşılamazlar)
+        const yer = g.sat * g.sut;
         let n = 0;
         for (const it of kalan) {
-            while (dolu.has(`${Math.floor(n / g.sat)},${n % g.sat}`))
+            while (n < yer && dolu.has(`${Math.floor(n / g.sat)},${n % g.sat}`))
                 n++;
-            koy(it, Math.floor(n / g.sat), n % g.sat);
+            koy(it, Math.min(g.sut - 1, Math.floor(n / g.sat)), n % g.sat);
+            if (n >= yer)
+                n++;
         }
     }
 
@@ -399,7 +404,7 @@ export class Masaustu {
             return Clutter.EVENT_STOP;
         }
         const now = GLib.get_monotonic_time() / 1000;
-        const cift = !ctrl && !shift && this._son === it.key && now - this._sonZaman < new Gio.Settings({schema_id: 'org.gnome.desktop.peripherals.mouse'}).get_int('double-click');
+        const cift = !ctrl && !shift && this._son === it.key && now - this._sonZaman < this._fare.get_int('double-click');
         this._son = cift ? null : it.key;
         this._sonZaman = now;
         if (cift) {
@@ -615,12 +620,24 @@ export class Masaustu {
         }
     }
 
+    // kısayol, uygulamanınkinin değiştirilmemiş kopyası mı
+    _kopya(o) {
+        try {
+            const oku = y => new TextDecoder().decode(GLib.file_get_contents(y)[1]);
+            return oku(o.file.get_path()) === oku(o.uyg.get_app_info().get_filename());
+        } catch {
+            return false;
+        }
+    }
+
     // yalnız masaüstünden kaldır
     _sil(its) {
         const gizle = [];
         for (const o of its) {
-            // yüklü bir uygulamanın kısayolu: uygulama yerinde duruyor, kısayolun saklanacak bir yanı yok
-            if (o.file && o.uyg) {
+            if (o.file && o.uyg && !this._kopya(o)) {
+                this._cope([o]);        // kullanıcının değiştirdiği kısayol: geri alınabilsin
+            } else if (o.file && o.uyg) {
+                // yüklü bir uygulamanın kısayolu: uygulama yerinde duruyor, kısayolun saklanacak bir yanı yok
                 o.file.delete_async(GLib.PRIORITY_DEFAULT, null, (f, res) => {
                     try {
                         f.delete_finish(res);
@@ -678,12 +695,18 @@ export class Masaustu {
             const kes = is === 'cut';
             // masaüstünden kesip masaüstüne yapıştırmak bir şey değiştirmez
             const liste = kes ? uri.filter(u => !buraya(u)) : uri;
+            // taşıma başlamadıysa (Dosyalar yok, hata verdi) kesilenler panoda kalır, yeniden denenebilir
+            const bitti = () => {
+                if (kes)
+                    p.set_text(St.ClipboardType.CLIPBOARD, '');
+                this._kesik.clear();
+                if (this._layer)
+                    this._items.forEach(i => (i.actor.opacity = 255));
+            };
             if (liste.length)
-                dosyalar(kes ? 'MoveURIs' : 'CopyURIs', new GLib.Variant('(assa{sv})', [liste, this._dir.get_uri(), {}]));
-            if (kes)
-                p.set_text(St.ClipboardType.CLIPBOARD, '');
-            this._kesik.clear();
-            this._items.forEach(i => (i.actor.opacity = 255));
+                dosyalar(kes ? 'MoveURIs' : 'CopyURIs', new GLib.Variant('(assa{sv})', [liste, this._dir.get_uri(), {}]), bitti);
+            else
+                bitti();
         });
     }
 

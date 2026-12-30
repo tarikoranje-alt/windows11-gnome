@@ -62,10 +62,16 @@ export const uzunTarih = d => new Intl.DateTimeFormat(dil.kod, {weekday: 'long',
 export const kisaTarih = (d, dar = false) => new Intl.DateTimeFormat(dil.kod === 'en' ? undefined : dil.kod,
     {day: '2-digit', month: '2-digit', ...dar ? {} : {year: 'numeric'}}).format(d);
 
-// saat biçimi bilgisayarın ayarını izler (12 ya da 24 saat)
+// Saat biçimi: kullanıcı GNOME'da 12 ya da 24 saati kendisi seçtiyse o. Seçmediyse İngilizcede bilgisayarınki,
+// öteki dillerde 24 saat (İngilizce kurulu bir bilgisayarda Türkçe seçen "03:05 PM" görmesin).
 const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
 // dar: yandaki çubuğa AM/PM sığmaz
-export const saatYaz = (d, sn = false, dar = false) => (dil.kod === 'en' && iface.get_string('clock-format') === '12h'
-    ? d.format(`%-I:%M${sn ? ':%S' : ''}${dar ? '' : ' %p'}`) : d.format(sn ? '%H:%M:%S' : '%H:%M'));
+export function saatYaz(d, sn = false, dar = false) {
+    const oniki = iface.get_string('clock-format') === '12h' && (dil.kod === 'en' || iface.get_user_value('clock-format') !== null);
+    if (!oniki)
+        return d.format(sn ? '%H:%M:%S' : '%H:%M');
+    // bazı dillerde (Almanca, Fransızca…) sistemin öğleden önce/sonra kısaltması boştur
+    return d.format(`%-I:%M${sn ? ':%S' : ''}`) + (dar ? '' : ` ${d.format('%p') || (d.get_hour() < 12 ? 'AM' : 'PM')}`);
+}
 
 dilYukle();

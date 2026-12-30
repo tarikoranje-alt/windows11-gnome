@@ -160,7 +160,7 @@ function sistemKur(ic, w, pano) {
         o.deger.text = t;
         o.dolu.ease({width: Math.max(1, Math.round(EN * Math.max(0, Math.min(1, oran || 0)))), duration: 300, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     };
-    let cpu = null, ag = null, bitti = false;
+    let cpu = null, ag = null, bitti = false, sayi = 0;
     const hiz = b => (b >= 1e6 ? `${ondalik(b / 1e6)} MB/s` : `${Math.round(b / 1e3)} KB/s`);
     const saniye = () => {
         const c = oku('/proc/stat').split('\n')[0].trim().split(/\s+/).slice(1, 9).map(Number);
@@ -179,51 +179,61 @@ function sistemKur(ic, w, pano) {
             // sanal ve iç arabirimler sayılmaz
             const t = oku('/proc/net/dev').split('\n').slice(2).map(s => s.trim().split(/[:\s]+/))
                 .filter(s => /^(wl|en|eth|ww|usb)/.test(s[0])).reduce((a, s) => [a[0] + Number(s[1]), a[1] + Number(s[9])], [0, 0]);
-            const z = GLib.get_monotonic_time() / 1e6;
-            olc.ag.deger.text = ag ? `↓ ${hiz((t[0] - ag[0]) / (z - ag[2]))}   ↑ ${hiz((t[1] - ag[1]) / (z - ag[2]))}` : '…';
-            ag = [...t, z];
+            const z = GLib.get_monotonic_time() / 1e6, gecen = ag ? z - ag[2] : 0;
+            if (!ag || gecen > 0) {
+                // arabirim çıkarılınca toplam geriler: eksi hız yazılmasın
+                const h = i => hiz(Math.max(0, t[i] - ag[i]) / gecen);
+                olc.ag.deger.text = ag ? `↓ ${h(0)}   ↑ ${h(1)}` : '…';
+                ag = [...t, z];
+            }
+        }
+        if (sayi++ % 15 === 0) {        // yavaş değişenler
+            disk();
+            pil();
         }
     };
-    if (olc.disk) {
+    const disk = () => {
+        if (!olc.disk)
+            return;
         Gio.File.new_for_path(GLib.get_home_dir()).query_filesystem_info_async('filesystem::size,filesystem::free', 0, null, (f, r) => {
             try {
                 const i = f.query_filesystem_info_finish(r);
                 const T = i.get_attribute_uint64('filesystem::size'), B = i.get_attribute_uint64('filesystem::free');
-                if (!bitti)
-                    yaz('disk', 1 - B / T, cev('{0} GB boş', Math.round(B / 1e9)));
+                if (!bitti)         // bellek gibi 1024'lük: Windows'taki GB
+                    yaz('disk', 1 - B / T, cev('{0} GB boş', Math.round(B / 1024 ** 3)));
             } catch {}
         });
-    }
-    if (olc.pil) {
-        const pil = Main.panel.statusArea.quickSettings?._system?._systemItem?._powerToggle?._proxy;
-        olc.pil.s.visible = !!pil?.IsPresent;
-        if (pil?.IsPresent)
-            yaz('pil', pil.Percentage / 100, `${yuzde(pil.Percentage)}${pil.State === 1 ? ` · ${cev('şarj oluyor')}` : ''}`);
-    }
+    };
+    const pil = () => {
+        if (!olc.pil)
+            return;
+        const p = Main.panel.statusArea.quickSettings?._system?._systemItem?._powerToggle?._proxy;
+        olc.pil.s.visible = !!p?.IsPresent;
+        if (p?.IsPresent)
+            yaz('pil', p.Percentage / 100, `${yuzde(p.Percentage)}${p.State === 1 ? ` · ${cev('şarj oluyor')}` : ''}`);
+    };
     saniye();
     return {saniye, kapan: () => (bitti = true)};
 }
 
 // ------------------------------------------------------------------ yapılacaklar
 function yapKur(ic) {
-    const okuListe = () => {
-        try {
-            const l = JSON.parse(oku(YAPILACAK));
-            return Array.isArray(l) ? l : [];
-        } catch {
-            return [];
-        }
-    };
+    let liste_ = [];
+    try {
+        const l = JSON.parse(oku(YAPILACAK));
+        liste_ = Array.isArray(l) ? l : [];
+    } catch {}
     const giris = new St.Entry({style_class: 'win-pano-giris', hint_text: cev('Görev ekle'), can_focus: true, x_expand: true});
     const liste = kutu({orientation: V});
     const yaz = l => {
+        liste_ = l;
         GLib.mkdir_with_parents(GLib.path_get_dirname(YAPILACAK), 0o755);
         GLib.file_set_contents(YAPILACAK, JSON.stringify(l));
         doldur();
     };
     const doldur = () => {
         liste.destroy_all_children();
-        const l = okuListe();
+        const l = liste_;
         if (!l.length)
             liste.add_child(yazi(cev('Liste boş'), {style_class: 'win-row-sub win-empty'}));
         l.forEach((g, i) => {
@@ -232,9 +242,9 @@ function yapKur(ic) {
             h.add_child(simge(g.bitti ? 'checkbox-checked-symbolic' : 'checkbox-symbolic'));
             h.add_child(yazi(g.ad, {sar: true, x_expand: true, y_align: ORTA, opacity: g.bitti ? 130 : 255}));
             s.add_child(dugme({style_class: 'win-app-row', x_expand: true, child: h},
-                () => yaz(okuListe().map((o, j) => (j === i ? {...o, bitti: !o.bitti} : o)))));
+                () => yaz(liste_.map((o, j) => (j === i ? {...o, bitti: !o.bitti} : o)))));
             s.add_child(dugme({style_class: 'win-oniz-kapat', y_align: ORTA, accessible_name: cev('Kaldır'), child: simge('window-close-symbolic', 12)},
-                () => yaz(okuListe().filter((o, j) => j !== i))));
+                () => yaz(liste_.filter((o, j) => j !== i))));
             liste.add_child(s);
         });
     };
@@ -243,7 +253,7 @@ function yapKur(ic) {
         if (!t)
             return;
         giris.set_text('');
-        yaz([...okuListe(), {ad: t, bitti: false}]);
+        yaz([...liste_, {ad: t, bitti: false}]);
     });
     ic.add_child(giris);
     ic.add_child(liste);
@@ -506,8 +516,21 @@ function zamanKur(ic, w, pano) {
 
 // ------------------------------------------------------------------ hesap makinesi
 // toplama, çıkarma, çarpma, bölme, yüzde ve parantez; hatalıysa null
-export function hesapla(y) {
-    const p = y.replace(/\s/g, '').replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').match(/\d*\.?\d+|\d+\.|[-+*/()%]|./g) ?? [];
+// "1.234,5" ya da "1,234.5" gibi binlik ayraçlı sayıyı düz yaz; tek ayraçlı "1.234" yazının dilindeki anlamını alır
+function binlik(s, ondalikNokta) {
+    const n = [...s.matchAll(/[.,]/g)].map(m => m[0]);
+    if (!n.length)
+        return s;
+    const son = n.at(-1), ayni = n.every(c => c === son);
+    // hangi işaret binlik ayracı
+    const b = !ayni ? (son === '.' ? ',' : '.') : n.length > 1 || son !== ondalikNokta ? son : '';
+    if (!b || !new RegExp(`^[1-9]\\d{0,2}(\\${b}\\d{3})+([.,]\\d*)?$`).test(s))
+        return s;
+    return s.replaceAll(b, '');
+}
+
+export function hesapla(y, ondalikNokta = '.') {
+    const p = y.replace(/\s/g, '').replace(/[\d.,]+/g, s => binlik(s, ondalikNokta)).replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').match(/\d*\.?\d+|\d+\.|[-+*/()%]|./g) ?? [];
     let i = 0;
     const bir = () => {
         const t = p[i++];
@@ -556,7 +579,7 @@ function hesapKur(ic) {
     const ayrac = new Intl.NumberFormat(dil.kod).format(1.1)[1];
     let sonuc = false;
     const esit = () => {
-        const v = hesapla(g.get_text());
+        const v = hesapla(g.get_text(), ayrac);
         if (v === null) {
             if (g.get_text())
                 g.add_style_class_name('hata');
@@ -607,6 +630,7 @@ function fotoKur(ic, w, pano) {
             return;
         sira = (sira + n + liste.length) % liste.length;
         // St.Icon resmi istenen boyda okur: büyük fotoğraf belleği doldurmaz
+        cer.child?.destroy();       // yalnız çıkarmak yetmez: resim bellekte kalırdı
         cer.child = new St.Icon({gicon: Gio.FileIcon.new(liste[sira]), icon_size: EN});
         ad.text = liste[sira].get_basename();
     };

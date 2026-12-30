@@ -39,6 +39,7 @@ import {ayarSinifi} from './cubuk-ayar.js';
 import {Kisayollar, TUS_AYAR} from './kisayol.js';
 import {kutular} from './kutular.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
+import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 import {PACKAGE_VERSION} from 'resource:///org/gnome/shell/misc/config.js';
 
 const AM = Clutter.AnimationMode;
@@ -207,16 +208,20 @@ function stripBlock(text) {
 // asıl ayarları kaydet (zaten kayıt varsa — çökme / sürüm yenileme — dokunma) ve bizimkileri yaz
 function applySettings() {
     if (!GLib.file_test(ORIG_FILE, GLib.FileTest.EXISTS)) {
-        const orig = {ayarlar: AYARLAR.map(([schema, key, type]) =>
-            [schema, key, type, getValue(new Gio.Settings({schema_id: schema}), key, type)])};
+        // (sondaki bizim değer kaldir.sh için: eklenti çalışmazken de geri alabilsin)
+        const orig = {ayarlar: AYARLAR.map(([schema, key, type, bizim]) =>
+            [schema, key, type, getValue(new Gio.Settings({schema_id: schema}), key, type), bizim])};
         GLib.mkdir_with_parents(CACHE, 0o755);
         GLib.file_set_contents(ORIG_FILE, JSON.stringify(orig));
     } else {
         // önceki sürümden kalan kayıt: yeni eklenen ayarların aslını da ekle
         const orig = readJson(ORIG_FILE) ?? {ayarlar: []};
-        for (const [schema, key, type] of AYARLAR) {
-            if (!orig.ayarlar.some(a => a[0] === schema && a[1] === key))
-                orig.ayarlar.push([schema, key, type, getValue(new Gio.Settings({schema_id: schema}), key, type)]);
+        for (const [schema, key, type, bizim] of AYARLAR) {
+            const eski = orig.ayarlar.find(a => a[0] === schema && a[1] === key);
+            if (eski)
+                eski[4] = bizim;
+            else
+                orig.ayarlar.push([schema, key, type, getValue(new Gio.Settings({schema_id: schema}), key, type), bizim]);
         }
         GLib.file_set_contents(ORIG_FILE, JSON.stringify(orig));
     }
@@ -665,7 +670,7 @@ class StartMenu extends Modal {
     }
 
     _fill() {
-        this._apps = null;
+        this._apps = this._sonlar = null;
         this._pinned.destroy_all_children();
         let row = null;
         this._pinnedApps().forEach((app, i) => {
@@ -729,7 +734,9 @@ class StartMenu extends Modal {
         this._ayrintiKim = null;
         const apps = this._installed().map(a => [score(a), a]).filter(([s]) => s >= 0)
             .sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, a]) => a);
-        const files = recentFiles(40).filter(f => f.name.toLocaleLowerCase(dil.kod).includes(q)).slice(0, 4);
+        // disk her harfte değil, menü açıldıktan sonraki ilk aramada bir kez okunur
+        this._sonlar ??= recentFiles(40);
+        const files = this._sonlar.filter(f => f.name.toLocaleLowerCase(dil.kod).includes(q)).slice(0, 4);
         this._searchList.destroy_all_children();
         this._results = [];
         if (apps.length) {
@@ -756,6 +763,7 @@ class StartMenu extends Modal {
                 this._searchList.add_child(b);
             }
         }
+        this._araKutu.get_first_child().vadjustment.value = 0;
         this._ayrinti.visible = this._results.length > 0;
         if (!this._results.length)
             this._searchList.add_child(new St.Label({text: cev('"{0}" için sonuç yok', this._entry.get_text()), style_class: 'win-row-sub win-empty'}));
@@ -830,12 +838,10 @@ class StartMenu extends Modal {
         if (this._page !== 'search')
             return Clutter.EVENT_PROPAGATE;
         const k = ev.get_key_symbol();
-        if (k === Clutter.KEY_Down) {
-            this._select(this._sel + 1);
-            return Clutter.EVENT_STOP;
-        }
-        if (k === Clutter.KEY_Up) {
-            this._select(this._sel - 1);
+        const yon = {[Clutter.KEY_Down]: 1, [Clutter.KEY_Up]: -1}[k];
+        if (yon && this._results.length) {
+            this._select(this._sel + yon);
+            ensureActorVisibleInScrollView(this._araKutu.get_first_child(), this._results[this._sel][0]);
             return Clutter.EVENT_STOP;
         }
         return Clutter.EVENT_PROPAGATE;
@@ -1130,7 +1136,7 @@ class Onizleme {
         ust.add_child(x);
         v.add_child(ust);
         const f = w.get_frame_rect(), b = w.get_buffer_rect();
-        const s = Math.min(W / f.width, H / f.height, 1);
+        const s = Math.min(W / Math.max(1, f.width), H / Math.max(1, f.height), 1);
         const alan = new St.Widget({width: W, height: H});
         const kes = new St.Widget({clip_to_allocation: true, width: Math.round(f.width * s), height: Math.round(f.height * s)});
         kes.set_position(Math.round((W - f.width * s) / 2), Math.round((H - f.height * s) / 2));
@@ -1219,7 +1225,8 @@ function placeWindow(w, z) {
     const ww = Math.round(z[2] * wa.width), hh = Math.round(z[3] * wa.height);
     // büyütmeden çıkış animasyonu bitince yerine otursun
     GLib.timeout_add(GLib.PRIORITY_DEFAULT, 30, () => {
-        w.move_resize_frame(true, x, y, ww, hh);
+        if (w.get_compositor_private())      // bu arada kapanmadıysa
+            w.move_resize_frame(true, x, y, ww, hh);
         return GLib.SOURCE_REMOVE;
     });
     Main.activateWindow(w);
@@ -1411,6 +1418,16 @@ export class Pencereler {
     // dir: live/<damga> (derlenmiş şema burada)
     // surum: 10 ya da 11
     constructor(dir, surum = 11) {
+        try {
+            this._kur(dir, surum);
+        } catch (e) {
+            this._yarim = true;
+            this.destroy();      // o ana dek kurulanlar kalkar, ayarlar geri yazılır
+            throw e;
+        }
+    }
+
+    _kur(dir, surum) {
         this._dir = dir;
         mod.on = surum === 10;
         applySettings();
@@ -1425,7 +1442,7 @@ export class Pencereler {
         this.kutu = kutular(Modal);
         this.cubuk = new Cubuk(() => this.sagTik.acik || this.masaustu?.menuAcik || this.oniz._btn ||
             [this.start, this.pano, this.snap, this.ayar, ...this.kutu.hepsi].some(p => p?.isOpen) ||
-            Main.panel.contains(global.stage.key_focus));
+            !!global.stage.key_focus && Main.panel.contains(global.stage.key_focus));
         this.snapCubugu = mod.on ? null : new SnapCubugu();     // Windows 10'da yok
 
         // --- görev çubuğu parçaları
@@ -1447,7 +1464,7 @@ export class Pencereler {
         this._searchBtn = new St.Button({style_class: 'win-search', can_focus: true, y_align: Clutter.ActorAlign.CENTER});
         const sb = new St.BoxLayout({style_class: 'win-search-box', x_expand: true, x_align: Clutter.ActorAlign.START});
         sb.add_child(icon('system-search-symbolic', 16));
-        this._araYazi = new St.Label({text: mod.on ? 'Aramak için buraya yazın' : cev('Ara'), y_align: Clutter.ActorAlign.CENTER});
+        this._araYazi = new St.Label({text: cev(mod.on ? 'Aramak için buraya yazın' : 'Ara'), y_align: Clutter.ActorAlign.CENTER});
         sb.add_child(this._araYazi);
         this._searchBtn.set_child(sb);
         this._searchBtn.x_align = Clutter.ActorAlign.START;
@@ -1518,6 +1535,10 @@ export class Pencereler {
         }
         const mt = Main.messageTray;
         this._zilIds = ['source-added', 'source-removed', 'queue-changed'].map(sig => [mt, mt.connect(sig, () => this._say())]);
+        // sessizdeyken gelen ya da okunan bildirim kuyruğa uğramaz: sayıyı kaynakların kendisi bildirir
+        const izle = k => k.connectObject('notify::count', () => this._say(), this._sayi);
+        mt.getSources().forEach(izle);
+        this._zilIds.push([mt, mt.connect('source-added', (t, k) => izle(k))]);
         const gosterge = Main.panel.statusArea.dateMenu?._indicator;
         if (gosterge)
             this._zilIds.push([gosterge, gosterge.connect('notify::visible', () => this._say())]);
@@ -1572,7 +1593,10 @@ export class Pencereler {
         this._sessionId = Main.sessionMode.connect('updated', () => this._session());
 
         // Super tuşu: Genel Bakış yerine Başlat
-        GObject.signal_handlers_block_matched(global.display, {signalId: 'overlay-key'});
+        // (GNOME'unki ilk bağlanandır; başka eklentilerinkine dokunulmaz)
+        this._asilSuper = GObject.signal_handler_find(global.display, {signalId: 'overlay-key'});
+        if (this._asilSuper)
+            GObject.signal_handler_block(global.display, this._asilSuper);
         this._overlayId = global.display.connect('overlay-key', () => {
             const yut = GLib.get_monotonic_time() - superKapatti < 700000;
             superKapatti = 0;
@@ -1873,8 +1897,6 @@ export class Pencereler {
     _blur() {
         try {
             const dark = mod.on || new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).get_string('color-scheme') === 'prefer-dark';
-            this._panelBlur = new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND, radius: 40, brightness: dark ? 0.75 : 1});
-            Main.panel.add_effect_with_name('win11-win-blur', this._panelBlur);
             if (this.pano)
                 this.pano.cam.add_effect_with_name('win11-win-blur', new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND, radius: 50, brightness: dark ? 0.7 : 1}));
             this._startBlur = new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND, radius: 50, brightness: dark ? 0.7 : 1});
@@ -1889,8 +1911,6 @@ export class Pencereler {
 
     setDark(dark) {
         dark ||= mod.on;
-        if (this._panelBlur)
-            this._panelBlur.brightness = dark ? 0.75 : 1;
         this.cubuk.koyu(dark);
         this.ayar.koyu(dark);
         if (this._startBlur)
@@ -2005,6 +2025,17 @@ export class Pencereler {
             return;
         d._winKilit = true;
         const asil = d._setTransitionProgress;
+        // kilitliyken kapatılırsak GNOME'un kendi görünümü geri gelir (kilit açılınca bu pencere zaten yok edilir)
+        const yok = d.connect('destroy', () => (this._kilitGeri = null));
+        this._kilitGeri = () => {
+            this._kilitGeri = null;
+            d.disconnect(yok);
+            delete d._updateBackgroundEffects;
+            delete d._setTransitionProgress;
+            delete d._winKilit;
+            d._setTransitionProgress(d._adjustment.value);
+            d._updateBackgroundEffects();
+        };
         const zemin = () => {
             const p = d._adjustment.value, k = St.ThemeContext.get_for_stage(global.stage).scale_factor;
             for (const w of d._backgroundGroup)
@@ -2065,62 +2096,50 @@ export class Pencereler {
 
     destroy(hot = false) {
         this._bitti = true;
-        if (this._yerId)
-            GLib.source_remove(this._yerId);
-        for (const [o, id] of this._yerIds)
-            o.disconnect(id);
-        Main.panel.disconnect(this._panelMenuId);
-        Main.panel._rightBox.disconnect(this._sagEk);
-        if (this._tepsiId)
-            GLib.source_remove(this._tepsiId);
-        for (const [o, id] of this._ikizIds ?? [])
-            o.disconnect(id);
+        // Her adım ayrı denenir: biri olmazsa (yarım kurulum, başka eklentinin bozduğu bir yer) gerisi yine geri alınır
+        const adim = f => {
+            try {
+                f();
+            } catch (e) {
+                if (!this._yarim)
+                    logError(e, 'Windows11: kapanış');
+            }
+        };
+        const kopar = l => (l ?? []).forEach(([o, id]) => adim(() => o.disconnect(id)));
+        const p = Main.panel, dm = p.statusArea.dateMenu;
+        for (const id of [this._yerId, this._tepsiId, this._tipId])
+            if (id)
+                GLib.source_remove(id);
+        this._yerId = this._tepsiId = this._tipId = 0;
+        kopar([...this._yerIds ?? [], ...this._ikizIds ?? [], ...this._zilIds ?? [],
+            ...(this._dikkatIds ?? []).map(id => [global.display, id]),
+            ...[[p, this._panelMenuId], [p._rightBox, this._sagEk], [AppFavorites.getAppFavorites(), this._favId],
+                [this._sys, this._stateId], [this._tracker, this._focusId], [global.display, this._winFocusId],
+                [global.display, this._overlayId], [Main.layoutManager, this._monId], [Main.layoutManager.panelBox, this._pbId],
+                [Main.sessionMode, this._sessionId], [this._wallClock, this._wallClockId]].filter(([, id]) => id)]);
+        this._wallClock = null;
         for (const c of ['win-saat', 'win-ikiz'])
-            Main.panel.statusArea.dateMenu?.remove_style_class_name(c);
-        for (const [o, id] of this._zilIds)
-            o.disconnect(id);
-        this._dikkatIds.forEach(id => global.display.disconnect(id));
-        this._sakli?.forEach(c => {
+            dm?.remove_style_class_name(c);
+        this._sakli?.forEach(c => adim(() => {
             c.disconnectObject(this._ok);
             c.show();
-        });
-        this.ayar.destroy();
-        this.kutu.hepsi.forEach(k => k.destroy());
-        this.cubuk.destroy();
-        this.gorev.destroy();
-        this.paneller?.destroy();
-        this.masaustu.destroy();
-        this.snapCubugu?.destroy();
-        this.oniz.destroy();
-        this.sagTik.destroy();
-        this.tuslar.destroy();
-        global.display.disconnect(this._overlayId);
-        GObject.signal_handlers_unblock_matched(global.display, {signalId: 'overlay-key'});
-        AppFavorites.getAppFavorites().disconnect(this._favId);
-        this._sys.disconnect(this._stateId);
-        this._tracker.disconnect(this._focusId);
-        global.display.disconnect(this._winFocusId);
-        Main.layoutManager.disconnect(this._monId);
-        Main.layoutManager.panelBox.disconnect(this._pbId);
-        Main.sessionMode.disconnect(this._sessionId);
-        if (this._tipId)
-            GLib.source_remove(this._tipId);
+        }));
+        adim(() => this._kilitGeri?.());
+        for (const k of [this.ayar, ...this.kutu?.hepsi ?? [], this.cubuk, this.gorev, this.paneller, this.masaustu, this.snapCubugu,
+            this.oniz, this.sagTik, this.tuslar])
+            adim(() => k?.destroy());
+        if (this._asilSuper)
+            adim(() => GObject.signal_handler_unblock(global.display, this._asilSuper));
         this._tip?.destroy();
-        this._wallClock.disconnect(this._wallClockId);
-        this._wallClock = null;
+        for (const b of this._buttons?.values() ?? [])
+            adim(() => b.destroy());
+        this._buttons?.clear();
+        for (const k of [this.start, this.snap, this._panoD, this.pano])
+            adim(() => k?.destroy());
 
-        for (const b of this._buttons.values())
-            b.destroy();
-        this._buttons.clear();
-        this.start.destroy();
-        this.snap.destroy();
-        this._panoD?.destroy();
-        this.pano?.destroy();
-        Main.panel.remove_effect_by_name('win11-win-blur');
-
-        const p = Main.panel;
-        const dm = p.statusArea.dateMenu;
-        if (dm) {
+        adim(() => {
+            if (!dm || !this._clockBox)
+                return;
             this._clockBox.get_parent()?.remove_child(this._clockBox);
             dm._clockDisplay.show();
             dm.remove_style_class_name('win-clock-button');
@@ -2132,16 +2151,13 @@ export class Pencereler {
                     p._centerBox.add_child(c);
                 }
             }
-        }
-        this._clockBox.destroy();
-        this._tutucu.destroy();
-        this._deskBtn.destroy();
-        this._ok.destroy();
-        this._zil.destroy();
-        this._sagSira.filter(c => p._rightBox.get_children().includes(c)).forEach((c, i) => p._rightBox.set_child_at_index(c, i));
+        });
+        for (const a of [this._clockBox, this._tutucu, this._deskBtn, this._ok, this._zil])
+            adim(() => a?.destroy());
+        adim(() => this._sagSira?.filter(c => p._rightBox.get_children().includes(c)).forEach((c, i) => p._rightBox.set_child_at_index(c, i)));
         p.statusArea.activities?.container.show();
         Main.layoutManager._updateBoxes();
-        this._uyg?.destroy();
+        adim(() => this._uyg?.destroy());
         if (!hot)
             temizle();
     }

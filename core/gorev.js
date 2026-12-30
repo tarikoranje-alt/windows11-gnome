@@ -307,7 +307,7 @@ export class Gorev {
             this.window = window;
             this.app = uygOf(window);
             this.label = new St.Label({text: window.get_title() ?? ''});
-            const f = window.get_frame_rect();
+            const r = window.get_frame_rect(), f = {width: Math.max(1, r.width), height: Math.max(1, r.height)};
             const m = Main.layoutManager.primaryMonitor;
             const H = Math.round(Math.min(200, m.height * 0.2)), enCok = Math.round(m.width * 0.24);
             const k = Math.min(H / f.height, enCok / f.width);
@@ -364,8 +364,12 @@ export class Gorev {
         this._geri.reverse().forEach(f => f());
         const c = this._c;
         c._thumbnailsBox.disconnect(this._kucuk);
-        if (this._kes)
+        if (this._kes) {
             Main.overview.disconnect(this._kes);
+            // GNOME her açılışta kendisi bağlar; yalnız şu an açıksa bizim söktüğümüz geri konur
+            if (Main.overview.visible)
+                c._searchController._text.set_input_interceptor(global.stage);
+        }
         c._searchEntryBin.show();
         c._updateThumbnailsBox();
         this._dash.show();

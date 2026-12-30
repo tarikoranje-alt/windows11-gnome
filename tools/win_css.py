@@ -13,7 +13,10 @@ s = s.replace('Windows 11 ŞABLONU (açık). tema-win-koyu.css bundan türetilir
               'Windows 11 ŞABLONU (koyu) — ELLE DÜZENLEME: tools/win_css.py tema-win.css\'ten üretir.')
 # vurgu üstündeki yazı koyu, vurgu açık mavi
 s = re.sub(r'color: #ffffff;(\s*)background-color: #005fb8', r'color: #000000;\1background-color: #4cc2ff', s)
+s = re.sub(r'background-color: #005fb8;(\s*)color: #ffffff', r'background-color: #4cc2ff;\1color: #000000', s)
 s = s.replace('selected-color: #ffffff', 'selected-color: #000000')
+# üstüne gelince: normal hali 0.08-0.09 olduğundan fark edilsin
+s = re.sub(r'(:hover \{[^}]*?)background-color: #ffffff', r'\1background-color: rgba(255, 255, 255, 0.16)', s)
 s = s.replace('background-color: #ffffff', 'background-color: rgba(255, 255, 255, 0.09)')
 s = s.replace('#c42b1d', '#ff99a4')
 s = s.replace('#005fb8', '#4cc2ff').replace('#1a6fc2', '#47b1e8')

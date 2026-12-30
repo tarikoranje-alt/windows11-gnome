@@ -16,10 +16,12 @@ from PIL import Image, ImageFilter
 def yumusat(im):
     """çizim gürültüsünü alır, kenarları korur: yakın renkteki komşuların ortalaması"""
     a = np.asarray(im, np.float32)
+    genis = np.pad(a, ((3, 3), (3, 3), (0, 0)), mode='edge')      # np.roll karşı kenarı karıştırırdı
+    h, g = a.shape[:2]
     top, agir = np.zeros_like(a), np.zeros(a.shape[:2] + (1,), np.float32)
     for dy in range(-3, 4):
         for dx in range(-3, 4):
-            b = np.roll(a, (dy, dx), (0, 1))
+            b = genis[3 - dy:3 - dy + h, 3 - dx:3 - dx + g]
             f = ((b - a) ** 2).sum(-1, keepdims=True)
             w = np.exp(-f / (2 * 16 ** 2) - (dx * dx + dy * dy) / 8)
             top += b * w

@@ -107,8 +107,17 @@ export default class Yukleyici extends Extension {
             this._core = null;
         }
         this._stamp = stamp;
-        this._core = new mod.Core(this, dir);
-        this._core.enable();
+        const core = new mod.Core(this, dir);
+        try {
+            core.enable();
+        } catch (e) {
+            logError(e, `Windows11: ${stamp} açılamadı`);
+            try {
+                core.disable(false);
+            } catch {}
+            return;
+        }
+        this._core = core;
         log(`Windows11: sürüm ${stamp} yüklendi${hot ? ' (canlı)' : ''}`);
         this._cleanup(stamp);
     }

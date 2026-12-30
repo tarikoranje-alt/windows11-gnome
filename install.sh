@@ -80,6 +80,10 @@ if acik != oku('enabled-extensions'):
 P
 if ! yonetici_var; then
   echo "» Görev Yöneticisi yükleniyor, birkaç dakika sürebilir"
-  yonetici_kur >/dev/null 2>&1 || echo "! Görev Yöneticisi yüklenemedi, geri kalan her şey hazır. Yeniden denemek için bu kurulumu bir daha aç ve Güncelle de."
+  L=${XDG_CACHE_HOME:-$HOME/.cache}/win11; mkdir -p "$L"
+  yonetici_kur >"$L/yonetici-kur.log" 2>&1 || echo "! Görev Yöneticisi yüklenemedi, geri kalan her şey hazır. Yeniden denemek için bu kurulumu bir daha aç ve Güncelle de."
+fi
+if [ "$(gsettings get org.gnome.shell disable-user-extensions 2>/dev/null)" = true ]; then
+  echo "! GNOME eklentileri topluca kapatılmış, Windows 11 bu yüzden görünmez. Eklentiler uygulamasında en üstteki düğmeyi açınca gelir."
 fi
 echo "Kuruldu. İlk kurulumdan sonra oturumu bir kez kapatıp aç; Windows 11 kendiliğinden gelir."

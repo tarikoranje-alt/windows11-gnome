@@ -44,10 +44,12 @@ ADW = surum('libadwaita-1.so.0', 'adw_get_minor_version')
 
 def kaynaklar(yol):
     """ELF dosyasına gömülü GResource'lar"""
-    d, i, son = open(yol, 'rb').read(), 0, []
+    with open(yol, 'rb') as f:
+        d = f.read()
+    butun, i, son = GLib.Bytes.new(d), 0, []
     while (i := d.find(b'GVariant', i)) >= 0:
         try:
-            son.append(Gio.Resource.new_from_data(GLib.Bytes.new(d[i:])))
+            son.append(Gio.Resource.new_from_data(GLib.Bytes.new_from_bytes(butun, i, len(d) - i)))
         except GLib.Error:
             pass
         i += 8
@@ -533,8 +535,20 @@ def main():
             os.makedirs(os.path.dirname(hedef), exist_ok=True)
             ET.ElementTree(kok).write(hedef, encoding='UTF-8', xml_declaration=True)
             yazilan += 1
-    shutil.rmtree(HEDEF, ignore_errors=True)
-    os.rename(gecici, HEDEF)
+    # klasör hiç eksik kalmasın: eskisi kenara, yenisi yerine, sonra eskisi silinir
+    eski = gecici + '.eski'
+    try:
+        os.rename(HEDEF, eski)
+    except FileNotFoundError:
+        eski = ''
+    try:
+        os.rename(gecici, HEDEF)
+    except OSError:
+        if eski:
+            os.rename(eski, HEDEF)
+        shutil.rmtree(gecici, ignore_errors=True)
+        raise
+    shutil.rmtree(eski, ignore_errors=True) if eski else None
     print(f'/org/gnome={HEDEF}/org/gnome' if yazilan else '')
 
 

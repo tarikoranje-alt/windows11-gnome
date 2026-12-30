@@ -33,9 +33,10 @@ export class Animasyonlar {
         this._durdurulan = [];
     }
 
-    // GNOME'un bir sonraki ease çağrısının yerine bizimki geçer, gerisi onda kalır
+    // GNOME'un bir sonraki ease çağrısının yerine bizimki geçer, gerisi onda kalır.
+    // Dönen işlev, GNOME hiç canlandırmadıysa (animasyonlar kapalı) yamayı kaldırır: kalırsa küçültmeye karışır.
     _degistir(actor, fn) {
-        actor.ease = p => {
+        const yama = actor.ease = p => {
             delete actor.ease;
             try {
                 return fn(p);
@@ -44,13 +45,18 @@ export class Animasyonlar {
                 return asilEase.call(actor, p);
             }
         };
+        return () => {
+            if (actor.ease === yama)
+                delete actor.ease;
+        };
     }
 
     _ac(wm, actor) {
         const tur = actor.meta_window?.get_window_type();
         const pencere = tur === Meta.WindowType.NORMAL;
+        let birak = null;
         if (pencere || tur === Meta.WindowType.DIALOG || tur === Meta.WindowType.MODAL_DIALOG) {
-            this._degistir(actor, p => {
+            birak = this._degistir(actor, p => {
                 actor.set_pivot_point(0.5, 0.5);
                 actor.set({scale_x: 0.94, scale_y: 0.94, translation_y: pencere ? 16 : 0, opacity: 0});
                 actor.ease({opacity: 255, duration: 140, mode: AM.EASE_OUT_QUAD});
@@ -58,15 +64,21 @@ export class Animasyonlar {
                     duration: 260, mode: AM.EASE_OUT_QUINT, onStopped: p.onStopped});
             });
         }
-        Main.wm._mapWindow(wm, actor);
+        // eşzamansız: canlandırma, Genel Bakış'ın kapanması beklendikten sonra başlar
+        Promise.resolve(Main.wm._mapWindow(wm, actor)).catch(e => logError(e, 'Windows11')).finally(() => birak?.());
     }
 
     _kapat(wm, actor) {
+        let birak = null;
         if (actor.meta_window?.get_window_type() === Meta.WindowType.NORMAL) {
-            this._degistir(actor, p => asilEase.call(actor, {opacity: 0, scale_x: 0.95, scale_y: 0.95, translation_y: 10,
+            birak = this._degistir(actor, p => asilEase.call(actor, {opacity: 0, scale_x: 0.95, scale_y: 0.95, translation_y: 10,
                 duration: 160, mode: AM.EASE_OUT_QUAD, onStopped: p.onStopped}));
         }
-        Main.wm._destroyWindow(wm, actor);
+        try {
+            Main.wm._destroyWindow(wm, actor);
+        } finally {
+            birak?.();
+        }
     }
 
     destroy() {

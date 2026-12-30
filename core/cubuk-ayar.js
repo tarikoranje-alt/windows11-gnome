@@ -174,8 +174,11 @@ export const ayarSinifi = Modal => class CubukAyar extends Modal {
     }
 
     destroy() {
-        if (this._id)
+        if (this._id) {
+            // sürgü bırakılır bırakılmaz eklenti yenilendi: son değer kaybolmasın (çubuk zaten kalkıyor)
             GLib.source_remove(this._id);
+            confYaz({});
+        }
         this._id = 0;
         super.destroy();
     }
