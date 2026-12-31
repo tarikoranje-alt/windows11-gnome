@@ -49,6 +49,9 @@
     <key name="win-renk" type="as"><default><![CDATA[['<Super><Control>c']]]></default><summary>Renk filtresi</summary></key>
     <key name="win-uyandir" type="as"><default><![CDATA[['<Super><Control><Shift>b']]]></default><summary>Ekranı uyandır</summary></key>
     <key name="win-mikrofon" type="as"><default><![CDATA[['<Super><Alt>k']]]></default><summary>Mikrofonu kapat / aç</summary></key>
+    <key name="win-hdr" type="as"><default><![CDATA[['<Super><Alt>b']]]></default><summary>HDR aç / kapat</summary></key>
+    <key name="win-dikte" type="as"><default><![CDATA[['<Super>h']]]></default><summary>Sesle yazma</summary></key>
+    <key name="win-altyazi" type="as"><default><![CDATA[['<Super><Control>l']]]></default><summary>Canlı altyazı</summary></key>
     <key name="win-giris" type="as"><default><![CDATA[['<Super><Control>space']]]></default><summary>Önceki klavye düzeni</summary></key>
     <key name="win-bildir" type="as"><default><![CDATA[['<Super>f']]]></default><summary>Sorun bildir</summary></key>
   </schema>

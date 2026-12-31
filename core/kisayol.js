@@ -13,6 +13,7 @@ import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 import {calistir, gorevYoneticisi, uygAc} from './win-ortak.js';
 import {cev, dil} from './dil.js';
 import {masaustuEkle, masaustuKapat} from './gorev.js';
+import {hdr} from './hdr.js';
 
 const SCHEMA_ID = 'org.gnome.shell.extensions.win11';
 const AM = Clutter.AnimationMode;
@@ -26,6 +27,8 @@ export const TUS_AYAR = [
     // Super+yukarı / aşağı: köşeye yaslamayı da bilen kendi işlevimiz (win-yukari, win-asagi)
     [WM, 'maximize', 'as', []],
     [WM, 'unmaximize', 'as', ['<Alt>F5']],
+    // Super+H sesle yazma; küçültmek Super+aşağı
+    [WM, 'minimize', 'as', []],
     [WM, 'maximize-vertically', 'as', ['<Super><Shift>Up']],
     [WM, 'move-to-monitor-up', 'as', []],
     [WM, 'move-to-monitor-down', 'as', []],
@@ -65,6 +68,9 @@ function oku(kume, s, k) {
             kume.add(duz(a));
 }
 
+// tuşunu şemasız, doğrudan alan eklentiler
+const SEMASIZ = {};
+
 // başkalarının kullandığı tuşlar
 function doluTuslar() {
     const dolu = new Set(), src = Gio.SettingsSchemaSource.get_default();
@@ -84,6 +90,7 @@ function doluTuslar() {
     }
     const kok = [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()];
     for (const uuid of global.settings.get_strv('enabled-extensions')) {
+        SEMASIZ[uuid]?.forEach(t => dolu.add(duz(t)));
         const d = kok.map(k => GLib.build_filenamev([k, 'gnome-shell', 'extensions', uuid, 'schemas']))
             .find(y => GLib.file_test(`${y}/gschemas.compiled`, GLib.FileTest.EXISTS));
         if (!d)
@@ -105,12 +112,14 @@ function doluTuslar() {
 
 // ------------------------------------------------------------------ yazı ekleme (emoji, pano, tire)
 const UCBIRIM = /ptyxis|terminal|kgx|console|konsole|kitty|alacritty|foot|wezterm|ghostty|blackbox|tilix/i;
-let klavye = null;
+let klavye = null, acik = false;      // acik: kapandıktan sonra gelen pano yanıtı yeni iş başlatmasın
 const bekleyen = new Set();
 // pano geçmişi, geri konan yazıyı yeni kopyalanmış saymasın
 export const pano = {sessiz: false};
 
 function sonra(ms, fn) {
+    if (!acik)
+        return;
     const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
         bekleyen.delete(id);
         fn();
@@ -119,9 +128,14 @@ function sonra(ms, fn) {
     bekleyen.add(id);
 }
 
+// yazi: metin ya da {tur: mime, veri: bayt dizisi}
 function panoyaYaz(yazi, sessiz) {
+    const p = St.Clipboard.get_default(), T = St.ClipboardType.CLIPBOARD;
     pano.sessiz = sessiz;
-    St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, yazi);
+    if (yazi.tur)
+        p.set_content(T, yazi.tur, new GLib.Bytes(yazi.veri));
+    else
+        p.set_text(T, yazi);
     pano.sessiz = false;
 }
 
@@ -156,6 +170,8 @@ export function panodanYapistir(yazi) {
 function aradanYapistir(yazi) {
     const p = St.Clipboard.get_default();
     p.get_text(St.ClipboardType.CLIPBOARD, (c, eski) => {
+        if (!acik)
+            return;
         panoyaYaz(yazi, true);
         sonra(60, () => yapistir(() => eski && sonra(700, () => panoyaYaz(eski, true))));
     });
@@ -191,6 +207,7 @@ export class Kisayollar {
         this._win = win;
         this._koy = koy;
         this._adlar = [];
+        acik = true;
         this._kur(dir);
         this._buyutec = new Gio.Settings({schema_id: ERISIM});
         this._buyutecId = this._buyutec.connect('changed::screen-magnifier-enabled', () => this._buyutecEsc());
@@ -294,6 +311,9 @@ export class Kisayollar {
             'win-renk': () => this._renk(),
             'win-uyandir': () => this._uyandir(),
             'win-mikrofon': () => this._mikrofon(),
+            'win-hdr': () => hdr(),
+            'win-dikte': () => w.sesler.dikte.toggle(),
+            'win-altyazi': () => w.sesler.altyazi.toggle(),
             'win-giris': () => Keyboard.getInputSourceManager()._mruSources[1]?.activate(true),
         };
         if (w.pano)
@@ -331,14 +351,15 @@ export class Kisayollar {
     }
 
     _dugmeler() {
-        return this._win._tasks.get_children().map(c => [...this._win._buttons.values()].find(b => b.actor === c)).filter(b => b);
+        return this._win.dug.sirali();
     }
 
     _uygulama(i, tur) {
-        const b = this._dugmeler()[i];
+        // birleştirme kapalıyken bir uygulamanın birkaç düğmesi olur: sayı uygulamayı gösterir
+        const b = this._dugmeler().filter((x, n, l) => l.findIndex(y => y.app === x.app) === n)[i];
         if (!b)
             return;
-        const app = b.app, p = b.pencereler();
+        const app = b.app, p = b.pencereler(true);
         this._win.cubuk.goster();
         if (tur === 'menu') {
             this._win.uygMenu(app, b.actor);
@@ -529,6 +550,7 @@ export class Kisayollar {
 
     destroy() {
         this._bitti = true;
+        acik = false;
         for (const ad of this._adlar)
             Main.wm.removeKeybinding(ad);
         this._buyutec.disconnect(this._buyutecId);

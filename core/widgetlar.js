@@ -11,6 +11,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {cev, dil, ondalik, saatYaz, yuzde} from './dil.js';
 import {conf, gorevYoneticisi, uygAc} from './win-ortak.js';
+import {telefonKur} from './telefon.js';
+import {sesCal} from './sesler.js';
 
 const V = Clutter.Orientation.VERTICAL;
 const ORTA = Clutter.ActorAlign.CENTER;
@@ -486,7 +488,7 @@ function zamanKur(ic, w, pano) {
                 sayac.bitis = 0;
                 sayac.kalan = 5 * 60;
                 Main.notify(cev('Süre doldu'), cev('Zamanlayıcı bitti.'));
-                global.display.get_sound_player().play_from_theme('complete', cev('Süre doldu'), null);
+                sesCal('complete');
                 return GLib.SOURCE_REMOVE;
             });
         }
@@ -691,6 +693,7 @@ export const TURLER = {
     saat: {ad: 'Dünya saati', simge: 'preferences-system-time-symbolic', anlat: 'Seçtiğin şehirlerde saat kaç?', kur: saatKur, ayar: () => [
         {k: 'sehir', ad: cev('Şehirler'), coklu: SEHIRLER.map(([k, a]) => [k, cev(a)]), ilk: ['Europe/Istanbul', 'Europe/London', 'America/New_York']},
         {k: 'saniye', ad: cev('Saniyeyi göster'), ilk: false}]},
+    telefon: {ad: 'Telefon', simge: 'phone-symbolic', anlat: 'Telefonunun pili, dosya ve pano gönderme.', kur: telefonKur},
     zaman: {ad: 'Zamanlayıcı', simge: 'alarm-symbolic', anlat: 'Süre dolunca bildirim gelir.', kur: zamanKur},
     hesap: {ad: 'Hesap makinesi', simge: 'accessories-calculator-symbolic', anlat: 'Hızlı hesaplar için.', kur: hesapKur},
     foto: {ad: 'Fotoğraflar', simge: 'image-x-generic-symbolic', anlat: 'Resimler klasöründeki fotoğrafların.', kur: fotoKur, cok: true, ayar: () => [

@@ -10,15 +10,17 @@ Bu resmi olmayan bir hayran projesidir, Microsoft ile hiçbir bağı yoktur. Duv
 
 ## Neler değişiyor
 
-- **Görev çubuğu**: uygulamalar ve pencere önizlemeleri, arama kutusu, görev görünümü, sistem tepsisi, saat ve bildirim merkezi. Alta, üste, sola ya da sağa alabilir; kalınlığını, simge boyunu ve saydamlığını ayarlayabilir, kendiliğinden gizletebilirsin
-- **Başlat menüsü**: arama, sabitlenmiş uygulamalar, tüm uygulamalar, son dosyalar, güç düğmesi
-- Windows 11 düzeninde **Hızlı Ayarlar ve takvim**; Wi-Fi, ses ve güç kendi sayfasında açılır
-- **Widget paneli**, on bir widget: hava durumu, takvim, sistem, yapılacaklar, not, çalan parça, dünya saati, zamanlayıcı, hesap makinesi, fotoğraflar ve son dosyalar. Ekle, kaldır, sürükle, ayarla
+- **Görev çubuğu**: uygulamalar ve pencere önizlemeleri, arama kutusu, görev görünümü, sistem tepsisi, saat ve bildirim merkezi. Alta, üste, sola ya da sağa alabilir; kalınlığını, simge boyunu ve saydamlığını ayarlayabilir, kendiliğinden gizletebilirsin. İkinci ekranda da görünür; okunmamış sayısı ile indirme ilerlemesi simgede, istersen pencere adları simgenin yanında durur. Uygulamaya sağ tıklayınca son dosyaları çıkar
+- **Başlat menüsü**: uygulamalarda, ayarlarda ve ev klasöründeki bütün dosyalarda arama, birini öbürünün üstüne sürükleyerek klasör yapma, sabitlenmiş uygulamalar, tüm uygulamalar, son dosyalar, güç düğmesi
+- Windows 11 düzeninde **Hızlı Ayarlar ve takvim**; Wi-Fi, ses ve güç kendi sayfasında açılır. Ses sayfasında her uygulamanın sesi ayrı, takvimin altında odak oturumu
+- **Widget paneli**, on iki widget: hava durumu, takvim, sistem, yapılacaklar, not, çalan parça, dünya saati, zamanlayıcı, hesap makinesi, fotoğraflar, son dosyalar ve telefon. Ekle, kaldır, sürükle, ayarla
 - **Masaüstü simgeleri**: açma, taşıma, toplu seçme, yeniden adlandırma, kaldırma, sağ tık menüsü
-- **Pencere yerleştirme**: pencereyi üst kenara sürükleyince ya da `Super + Z` ile düzenler
+- **Pencere yerleştirme**: pencereyi üst kenara sürükleyince ya da büyüt düğmesinin üzerinde bekleyince düzenler. Yaslayınca kalan yer için öteki pencereleri önerir, birlikte yaslananlar grup olarak geri açılır. Pencereyi sallayınca ötekiler küçülür
 - GNOME'un genel bakışı yerine **Görev Görünümü**, üç parmakla kaydırınca da
 - **Sistem uygulamaları**: Ayarlar, Dosyalar, Metin Düzenleyici, Hesap Makinesi ve Terminal Windows'taki karşılıklarına benzer
 - **Kilit ekranı, duvar kağıdı, simgeler, imleç ve yazı tipi**
+- **Sesle yazma ve canlı altyazı**: tanıma bilgisayarının içinde yapılır
+- **Sesler**: bu proje için hazırlanmış kısa bildirim ve uyarı sesleri
 - **Yedi dil**: Türkçe, English, Deutsch, Nederlands, Français, Español, Português
 
 Açık ve koyu görünüm Hızlı Ayarlar'daki Koyu tema düğmesini izler. Kendi duvar kağıdını seçersen o kalır.
@@ -62,8 +64,11 @@ Windows'un kısayolları burada da çalışır. Win, Super tuşudur.
 | Win + A, N, W | Hızlı Ayarlar, bildirimler, widget'lar |
 | Win + X | Başlat'ın sağ tık menüsü |
 | Win + R | Çalıştır |
-| Win + V | Pano geçmişi (yazılar) |
-| Win + . ya da ; | Emoji paneli |
+| Win + V | Pano geçmişi: yazılar ve resimler, iğnelenebilir |
+| Win + . ya da ; | Emoji, kaomoji ve GIF paneli |
+| Win + H | Sesle yazma |
+| Win + Ctrl + L | Canlı altyazı |
+| Win + Alt + B | HDR'yi aç ya da kapat (destekleyen ekranlarda) |
 | Win + E, I, U, K | Dosyalar, Ayarlar, Erişilebilirlik, Ekranlar |
 | Win + Pause | Bilgisayar hakkında |
 | Win + ok tuşları | Büyüt, küçült, yanlara ve köşelere yasla |
@@ -93,11 +98,23 @@ Windows'un kısayolları burada da çalışır. Win, Super tuşudur.
 
 Bir tuşu sen ya da başka bir eklenti zaten kullanıyorsa seninki kalır, bu atlanır.
 
-GNOME'da karşılığı olmayanlar yok: sesle yazma (Win + H), Recall (Win + J), HDR (Win + Alt + B) ve Ctrl + Shift ile yönetici olarak açma.
+GNOME'da karşılığı olmayanlar yok: Recall (Win + J) ve Ctrl + Shift ile yönetici olarak açma.
+
+## İnternet kullanımı
+
+Eklenti kendi başına yalnızca hava durumu için internete bağlanır (GNOME'un kendi hizmetiyle, şehir seçtiysen). Bunların dışında yalnızca sen isteyince:
+
+- **Sesle yazma ve altyazı**: dil paketini (yaklaşık 40 MB, [Vosk](https://alphacephei.com/vosk/), Apache 2.0) ilk kullanımda sorarak bir kez indirir. Sesin dışarı gönderilmez. Tanıma küçük bir modelle yapılır, yanlış anladığı sözcükler olur.
+- **GIF araması**: yazdığın sözcüğü Wikimedia Commons'a, o yanıt vermezse Openverse'e gönderir.
+- **Telefon**: telefonla bağlantıyı [GSConnect](https://extensions.gnome.org/extension/1319/gsconnect/) ya da KDE Connect kurar.
 
 ## Bilmekte yarar var
 
+- Flatpak uygulamaları Windows renklerini alsın diye tema dosyasını okumalarına izin verilir (`xdg-config/gtk-4.0`, `gtk-3.0`, salt okunur). Görev çubuğu ayarlarından kapatılabilir, kaldırınca geri alınır.
+- Brave, Chrome ve Edge'in sekme çubuğu istersen sistem renklerini kullanır (ayarlarda, başlangıçta kapalı). Steam gibi kendi arayüzünü çizen uygulamalar değiştirilemez.
+- Pano geçmişinde parola yöneticilerinin gizli diye işaretledikleri tutulmaz. İğnelediklerin diskte durur, gerisi oturum kapanınca silinir.
 - Görev çubuğunun yerini ve boyunu değiştirmek için boş yerine sağ tıkla, **Görev çubuğu ayarları**'nı seç.
+- Görev çubuğunun sağında hangi simgelerin görüneceğini ve boylarını seçmek için saate ya da ağ, ses, pil simgelerine sağ tıkla, **Simge ayarları**'nı seç. Mikrofon, kamera ve ekran paylaşımı uyarıları her zaman görünür.
 - **Masaüstünden kaldır** yalnızca simgeyi masaüstünden alır. Dosyan Masaüstü klasöründe durur, masaüstünün **Görünüm** menüsünden geri gelir. Dosyayı gerçekten silmek için **Çöp kutusuna taşı**'yı seç.
 - Dili sonradan değiştirmek için görev çubuğunun boş yerine sağ tıkla. Takvim ve uygulamaların içi gibi GNOME'dan gelen yazılar bilgisayarının dilinde kalır.
 - Uygulama düzenleri yalnızca tanınan sürümlerin arayüz dosyalarını değiştirir. Bir uygulama güncellenip dosyası değişirse o uygulama kendi düzeninde, Windows 11 renkleriyle açılır.
@@ -109,9 +126,15 @@ GNOME'da karşılığı olmayanlar yok: sesle yazma (Win + H), Recall (Win + J),
 - `extension/`: yükleyici, yeni sürüme oturum kapatmadan geçer
 - `core/core.js`: görünümü açar kapatır, asıl ayarları saklar
 - `core/pencereler.js`, `paneller.js`, `masaustu.js`, `gorev.js`: görev çubuğu ve Başlat, paneller, masaüstü, Görev Görünümü
-- `core/cubuk.js`, `cubuk-ayar.js`: görev çubuğunun yeri ve boyu, ayar penceresi
+- `core/cubuk.js`, `tepsi.js`, `cubuk-ayar.js`: görev çubuğunun yeri ve boyu, sağdaki simgeler, ayar penceresi
 - `core/pano.js`, `widgetlar.js`: widget paneli ve widget'lar
-- `core/kisayol.js`, `kutular.js`: klavye kısayolları; Çalıştır, emoji, pano ve güvenlik pencereleri
+- `core/dugmeler.js`, `rozet.js`, `ek-cubuk.js`: uygulama düğmeleri, sayı ve ilerleme, öteki ekranların çubuğu
+- `core/yasla.js`: pencere yaslama, öneri, gruplar, sallama
+- `core/klasor.js`, `ara.js`, `ara.py`: Başlat klasörleri ve dosya araması
+- `core/kisayol.js`, `kutular.js`, `ifade.js`: klavye kısayolları; Çalıştır, emoji, pano ve güvenlik pencereleri
+- `core/karistirici.js`, `odak.js`, `sesler.js`, `hdr.js`, `telefon.js`: ses karıştırıcı, odak oturumu, sesler, HDR, telefon
+- `core/dikte.js`, `ses.py`: sesle yazma ve canlı altyazı
+- `core/dis.js`, `tarayici.py`: Flatpak uygulamaları ve tarayıcılar
 - `core/emoji.txt`: Unicode CLDR'den emoji adları (© Unicode, Inc., Unicode License v3)
 - `core/win-uyg.py`: sistem uygulamalarını düzenler
 - `core/dil.txt`, `kurulum/dil.txt`: çeviriler, her satır bir yazı

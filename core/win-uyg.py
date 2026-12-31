@@ -12,6 +12,7 @@ Yalnızca denenmiş dosyalar değiştirilir: asıl dosyanın özeti win-uyg.json
 """
 import ctypes, hashlib, json, os, shutil, sys, tempfile
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape
 from gi.repository import Gio, GLib
 
 HEDEF, KISI, RESIM, DIL = (sys.argv[1:] + ['', '', ''])[:4]
@@ -27,6 +28,8 @@ if DIL[:2] in SIRA[2:]:
             if len(p) == len(SIRA) and s[0] != '#':
                 SOZLUK[p[0]] = p[SIRA.index(DIL[:2])]
 D = lambda tr, en: tr if TR else SOZLUK.get(tr, en)
+# XML metninin içine konan yazı (ET ile yazılanlar kendiliğinden kaçışlanır, onlarda D yeter)
+DX = lambda tr, en: escape(D(tr, en), {'"': '&quot;', "'": '&apos;'})
 
 
 def surum(kitaplik, islev):
@@ -146,7 +149,7 @@ def ayar_pencere(k):
     bar, giris = nesne(k, id='search_bar'), nesne(k, id='search_entry')
     baslik = nesne(k, 'AdwHeaderBar')
     ozellik(baslik, 'show-title', 'false')
-    baslik.append(cocuk(X(ETIKET.format(D('Ayarlar', 'Settings'), '<class name="win-pencere-adi"/>')), 'start'))
+    baslik.append(cocuk(X(ETIKET.format(DX('Ayarlar', 'Settings'), '<class name="win-pencere-adi"/>')), 'start'))
     # arama kutusu hep görünür; yazı yazılınca arama sonuçlarına geçilir
     cikar(k, giris)
     for x in giris.findall('property'):
@@ -252,7 +255,7 @@ def gorev(k):
     sinif(p, 'win-gorevyon')
     ozellik(nesne(k, id='view_switcher'), 'visible', 'false')
     hb = nesne(k, id='header_bar')
-    ad = X(ETIKET.format(D('Görev Yöneticisi', 'Task Manager'), '<class name="win-pencere-adi"/>'))
+    ad = X(ETIKET.format(DX('Görev Yöneticisi', 'Task Manager'), '<class name="win-pencere-adi"/>'))
     hb.insert(0, cocuk(ad, 'start'))
     yan_menu(k, nesne(k, id='stack'))
 
@@ -337,7 +340,7 @@ def terminal(k):
 # ---------------------------------------------------------------- Dosya Gezgini
 def arac(simge, eylem, tr, en):
     return X(f'<object class="GtkButton"><property name="icon-name">{simge}</property><property name="action-name">{eylem}</property>'
-             f'<property name="tooltip-text">{D(tr, en)}</property><property name="focus-on-click">false</property></object>')
+             f'<property name="tooltip-text">{DX(tr, en)}</property><property name="focus-on-click">false</property></object>')
 
 
 def acilir(simge, tr, en, menu, simge_sinifi='win-komut-simge'):
@@ -345,14 +348,14 @@ def acilir(simge, tr, en, menu, simge_sinifi='win-komut-simge'):
     return X(f"""<object class="GtkMenuButton"><property name="menu-model">{menu}</property><property name="focus-on-click">false</property>
       <property name="child"><object class="GtkBox"><property name="spacing">8</property>
         <child><object class="GtkImage"><property name="icon-name">{simge}</property><style><class name="{simge_sinifi}"/></style></object></child>
-        <child><object class="GtkLabel"><property name="label">{D(tr, en)}</property></object></child>
+        <child><object class="GtkLabel"><property name="label">{DX(tr, en)}</property></object></child>
         <child><object class="GtkImage"><property name="icon-name">pan-down-symbolic</property><style><class name="win-ok"/></style></object></child>
       </object></property></object>""")
 
 
 def oge(tr, en, eylem, hedef=None):
     h = f'<attribute name="target" type="(sb)">{hedef}</attribute>' if hedef else ''
-    return f'<item><attribute name="label">{D(tr, en)}</attribute><attribute name="action">{eylem}</attribute>{h}</item>'
+    return f'<item><attribute name="label">{DX(tr, en)}</attribute><attribute name="action">{eylem}</attribute>{h}</item>'
 
 
 CIZGI = '<object class="GtkSeparator"><property name="orientation">vertical</property><style><class name="win-ayrac"/></style></object>'
@@ -438,7 +441,7 @@ def gezgin_adres(k):
             ara.remove(q)
     sinif(ara, 'win-ara')
     ara.append(X(f"""<property name="child"><object class="GtkBox"><property name="spacing">8</property>
-      <child><object class="GtkLabel"><property name="label">{D('Ara', 'Search')}</property><property name="xalign">0</property><property name="hexpand">true</property></object></child>
+      <child><object class="GtkLabel"><property name="label">{DX('Ara', 'Search')}</property><property name="xalign">0</property><property name="hexpand">true</property></object></child>
       <child><object class="GtkImage"><property name="icon-name">edit-find-symbolic</property></object></child></object></property>"""))
     # ana pencerede başlık düğmeleri sekme satırında; dosya seçme penceresinde burada
     pk = X('''<object class="GtkWindowControls"><property name="side">end</property>

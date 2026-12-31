@@ -11,7 +11,7 @@ fi
 # Olmazsa yedek silinmez, kurulum da yerinde kalır.
 if [ -e "$O/durum.json" ] || [ -e "$O/pencereler.json" ]; then
   python3 - "$O" "$U" <<'P' || { echo "Eski ayarlar geri getirilemedi, bu yüzden hiçbir şey silinmedi. Masaüstünde oturum açıp yeniden dene."; exit 1; }
-import ast, json, os, subprocess, sys
+import ast, json, os, re, subprocess, sys
 onbellek, uuid = sys.argv[1:]
 BAS, SON = '/* WINDOWS11-GNOME BAŞLANGIÇ', '/* WINDOWS11-GNOME BİTİŞ */'
 hata = []
@@ -74,6 +74,23 @@ if d:
         dene(A, 'picture-options', d['options'])
     if d.get('accent'):
         dene(I, 'accent-color', d['accent'], lambda simdi: simdi == 'blue')
+# Flatpak uygulamalarına verdiğimiz okuma izni: yalnız bizim eklediklerimiz
+if p.get('flatpak'):
+    yol = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'flatpak/overrides/global')
+    try:
+        with open(yol, encoding='utf-8') as f:
+            s = f.read()
+        s = re.sub(r'(?m)^filesystems=(.*)\n?', lambda m: (lambda l: f"filesystems={';'.join(l)};\n" if l else '')(
+            [x for x in m[1].split(';') if x and x not in p['flatpak']]), s)
+        if s.strip() in ('', '[Context]'):
+            os.remove(yol)
+        else:
+            with open(yol, 'w', encoding='utf-8') as f:
+                f.write(s)
+    except FileNotFoundError:
+        pass
+    except OSError as e:
+        hata.append(f'{yol}: {e}')
 ayar = os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config')
 for s in ('gtk-4.0', 'gtk-3.0'):
     yol = os.path.join(ayar, s, 'gtk.css')
@@ -96,20 +113,35 @@ try:
     acik = oku('org.gnome.shell', 'enabled-extensions')
     if uuid in acik:
         yaz('org.gnome.shell', 'enabled-extensions', [x for x in acik if x != uuid])
-    # uygulama düzenleri: yeni açılan uygulamalar silinen klasörü aramasın
-    if onbellek in subprocess.run(['systemctl', '--user', 'show-environment'], capture_output=True, text=True).stdout:
-        subprocess.run(['systemctl', '--user', 'unset-environment', 'G_RESOURCE_OVERLAYS'])
 except (OSError, ValueError, SyntaxError) as e:
     hata.append(str(e))
+# uygulama düzenleri: yeni açılan uygulamalar silinen klasörü aramasın (oturum kapanınca zaten silinir, olmazsa kaldırma sürer)
+try:
+    if onbellek in subprocess.run(['systemctl', '--user', 'show-environment'], capture_output=True, text=True).stdout:
+        subprocess.run(['systemctl', '--user', 'unset-environment', 'G_RESOURCE_OVERLAYS'])
+except OSError as e:
+    print(e, file=sys.stderr)
 for h in hata:
     print(h, file=sys.stderr)
 sys.exit(bool(hata))
 P
 fi
+# tarayıcının sistem renkleri seçeneği: eski haline (tarayıcı açıksa değiştirilemez)
+C=${XDG_CONFIG_HOME:-$HOME/.config}
+if [ -s "$C/win11-tarayici.json" ] && [ "$(cat "$C/win11-tarayici.json")" != "{}" ]; then
+  T=$(ls -t "$V/gnome-shell/extensions/$U"/live/*/tarayici.py 2>/dev/null | head -1)
+  case "$([ -z "$T" ] || python3 -I "$T" kapat "$C/win11-tarayici.json")" in
+    *'"acik": []'*) rm -f "$C/win11-tarayici.json" ;;
+    *) echo "Tarayıcı açık olduğu için renkleri geri alınamadı: tarayıcının Görünüm ayarından Klasik temayı seçebilirsin." ;;
+  esac
+fi
 # yine de bizim takım seçili kaldıysa varsayılana dön
 for a in icon-theme cursor-theme; do
   [ "$(gsettings get org.gnome.desktop.interface $a)" = "'Windows11-GNOME'" ] && gsettings reset org.gnome.desktop.interface $a
 done
+[ "$(gsettings get org.gnome.desktop.sound theme-name)" = "'Windows11-GNOME'" ] && gsettings reset org.gnome.desktop.sound theme-name
+# (win11: indirilen ses paketleri ve iğnelenen pano kayıtları)
+rm -rf "$V/win11" "$V/sounds/Windows11-GNOME"
 rm -rf "$V/gnome-shell/extensions/$U" "$V/icons/Windows11-GNOME" "$V/fonts/selawik" "$O"
 fc-cache 2>/dev/null
 echo "Kaldırıldı. Simge yerleri ve yapılacaklar listesi ~/.config/win11 klasöründe duruyor, istersen onu da silebilirsin."

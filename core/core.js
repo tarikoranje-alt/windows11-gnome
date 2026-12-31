@@ -115,7 +115,9 @@ class Windows11 {
         try {
             this._win = new Pencereler(this._dir);
         } catch (e) {
+            // çubuksuz, Başlat'sız yarım bir masaüstü kalmasın: duvar kağıdı, renkler ve animasyonlar da geri alınır
             logError(e, TAG);
+            this._kaldir();
             temizle();
         }
     }

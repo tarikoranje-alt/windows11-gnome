@@ -12,6 +12,9 @@ import {QuickToggle, QuickMenuToggle, QuickSlider} from 'resource:///org/gnome/s
 
 import {mod} from './win-ortak.js';
 import {cev, yuzde} from './dil.js';
+import {Karistirici} from './karistirici.js';
+import {Odak} from './odak.js';
+import {bildirimSesi} from './sesler.js';
 
 // öğenin sınıfı (GNOME'un kendi adı) → Windows'taki ad
 const turu = it => `${it.constructor.name} ${GObject.type_name(it.constructor.$gtype) ?? ''}`;
@@ -61,6 +64,7 @@ export class Paneller {
             this._dm._date.hide();
             this._gorunurluk(false);
         }
+        this.odak = new Odak(this._dm._calendar.get_parent());
         this._bildirimBasi();
         this._menuId = this._dm.menu.connect('open-state-changed', (m, acik) => {
             if (acik)
@@ -87,7 +91,10 @@ export class Paneller {
         mt.bannerAlignment = Clutter.ActorAlign.END;
         this._bin.y_align = Clutter.ActorAlign.END;
         this._bin.add_style_class_name('win-bildirim');
-        this._binId = this._bin.connect('child-added', () => this._kaydir());
+        this._binId = this._bin.connect('child-added', () => {
+            this._kaydir();
+            bildirimSesi();
+        });
     }
 
     // üstte "Bildirimler" + "Tümünü temizle"; takvimde boş saat/hava kutuları görünmez
@@ -221,6 +228,9 @@ export class Paneller {
             this._altSerit();
             this._ipucuKur();
         }
+        const ses = this._grid.get_children().find(i => /OutputStream/.test(turu(i)));
+        if (ses && !this._karis)
+            this._karis = new Karistirici(ses);
     }
 
     _sar(it) {
@@ -384,8 +394,8 @@ export class Paneller {
         const ids = dugme.map(b => [b, b.connect('notify::visible', () => this._later(gizle, () => !!this._altGeri))]);
         ids.push([Main.sessionMode, Main.sessionMode.connect('updated', gizle)]);
         // pilsiz bilgisayarda düğmeler yine sağda durur, tepside güç simgesi görünmez
-        const bosluk = s._desktopSpacer;
-        if (bosluk)
+        const bosluk = s._desktopSpacer, boslukYeri = s.child.get_children().indexOf(bosluk);
+        if (boslukYeri >= 0)
             s.child.set_child_at_index(bosluk, 0);
         const pil = () => sis._indicator && (sis._indicator.visible = s._powerToggle.visible || Main.sessionMode.isLocked);
         ids.push([s._powerToggle, s._powerToggle.connect('notify::visible', pil)]);
@@ -404,8 +414,8 @@ export class Paneller {
                     b.show();
                 delete b._winGizli;
             }
-            if (bosluk)
-                s.child.set_child_at_index(bosluk, s.child.get_children().indexOf(dugme[0]) - 1);
+            if (boslukYeri >= 0)
+                s.child.set_child_at_index(bosluk, boslukYeri);
             sis._indicator?.show();
         };
     }
@@ -497,8 +507,11 @@ export class Paneller {
         }
     }
 
-    destroy() {
+    // kalici: görünüm kapanıyor
+    destroy(kalici) {
         this._bitti = true;
+        this.odak.destroy(kalici);
+        this._karis?.destroy();
         this._grid.disconnect(this._addId);
         [...this._sayfalar.values()].forEach(geri => geri());
         this._sayfalar.clear();

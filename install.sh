@@ -47,10 +47,11 @@ cp "$D"/extension/* "$E/"
 cp "$D"/core/arka/*.jpg "$E/arka/"
 S=$(date +%Y%m%d%H%M%S)
 mkdir -p "$E/live/$S/schemas"
-cp -r "$D"/core/*.js "$D"/core/tema-win*.css "$D"/core/win-uyg.* "$D/core/dil.txt" "$D/core/emoji.txt" "$D/core/simge" "$E/live/$S/"
+cp -r "$D"/core/*.js "$D"/core/tema-win*.css "$D"/core/win-uyg.* "$D/core/dil.txt" "$D/core/emoji.txt" "$D"/core/{ara,ses,tarayici}.py "$D/core/simge" "$E/live/$S/"
 cp "$D/core/schemas/gschemas.compiled" "$E/live/$S/schemas/"
 echo "» Simgeler ve yazı tipi kuruluyor"
 cp -a "$D/core/ikon/Windows11-GNOME/." "$V/icons/Windows11-GNOME/"; touch "$V/icons/Windows11-GNOME"
+mkdir -p "$V/sounds/Windows11-GNOME"; cp -a "$D/core/ses/Windows11-GNOME/." "$V/sounds/Windows11-GNOME/"
 mkdir -p "$V/fonts/selawik"; cp "$D"/core/yazi/* "$V/fonts/selawik/"
 [ -n "$1" ] || fc-cache "$V/fonts/selawik" || true
 # dil: WIN11_DIL=en ./install.sh (verilmezse önceki seçim, o da yoksa bilgisayarın dili)

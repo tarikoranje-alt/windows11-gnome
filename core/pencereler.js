@@ -18,7 +18,6 @@ import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import Clutter from 'gi://Clutter';
 import Meta from 'gi://Meta';
-import Mtk from 'gi://Mtk';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 import GnomeDesktop from 'gi://GnomeDesktop';
@@ -34,16 +33,24 @@ import {Uygulamalar, uygCss, uygTemizle} from './uygulamalar.js';
 import {Paneller} from './paneller.js';
 import {Gorev, masaustuEkle, masaustuKapat} from './gorev.js';
 import {panoSinifi, PanoDugme} from './pano.js';
-import {Cubuk, basta, bosAlan, cubukta, dikey, kalinlik, kayma, menuNokta, menuYani, simgeBoy, yaninda} from './cubuk.js';
+import {Cubuk, basta, bosAlan, cubukta, dikey, ekler, kalinlik, kayma, menuNokta, menuYani, ogeEkrani, gucIzle, simgeBoy, tasarruf, yaninda} from './cubuk.js';
+import {Dugmeler} from './dugmeler.js';
+import {ekleriKaldir, ekleriKur, tasmaOgeleri} from './ek-cubuk.js';
+import {Rozetler} from './rozet.js';
+import {grupAdi, grupResmi, kopya, Yaslama} from './yasla.js';
+import {dosyaAra} from './ara.js';
+import {klasorlu} from './klasor.js';
 import {ayarSinifi} from './cubuk-ayar.js';
+import {saatBoy, Tepsi, tepsiBoy} from './tepsi.js';
 import {Kisayollar, TUS_AYAR} from './kisayol.js';
 import {kutular} from './kutular.js';
+import {Sesler} from './dikte.js';
+import {flatpakAc, flatpakKapat} from './dis.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 import {PACKAGE_VERSION} from 'resource:///org/gnome/shell/misc/config.js';
 
 const AM = Clutter.AnimationMode;
-const SHIFT = Clutter.ModifierType.SHIFT_MASK, CTRL = Clutter.ModifierType.CONTROL_MASK;
 const CACHE = GLib.build_filenamev([GLib.get_user_cache_dir(), 'win11']);
 const ORIG_FILE = GLib.build_filenamev([CACHE, 'pencereler.json']);
 const GTK_BEGIN = '/* WINDOWS11-GNOME BAŞLANGIÇ: eklenti kapanınca kendiliğinden silinir */';
@@ -70,6 +77,7 @@ const AYARLAR = [
     ['org.gnome.shell.keybindings', 'show-screenshot-ui', 'as', ['Print', '<Super><Shift>s']],
     ['org.gnome.desktop.interface', 'icon-theme', 's', 'Windows11-GNOME'],
     ['org.gnome.desktop.interface', 'cursor-theme', 's', 'Windows11-GNOME'],
+    ['org.gnome.desktop.sound', 'theme-name', 's', 'Windows11-GNOME'],
     // masaüstleri elle eklenip kapatılır; sayısı masaustuSayisi() ile taşınır
     ['org.gnome.mutter', 'dynamic-workspaces', 'b', false],
     ...TUS_AYAR,
@@ -117,12 +125,23 @@ windowcontrols > button:hover { background-color: alpha(currentColor, 0.08); }
 windowcontrols > button:active { background-color: alpha(currentColor, 0.05); }
 windowcontrols > button.close:hover { background-color: #c42b1c; color: #ffffff; }
 windowcontrols > button.close:active { background-color: #c84031; color: #ffffff; }
+/* libadwaita kullanmayan pencereler ile "GTK teması" seçili tarayıcılar */
+headerbar.titlebar, .titlebar:not(headerbar) { background: #f3f3f3; color: #1a1a1a; box-shadow: none; border-color: #e5e5e5; }
+@media (prefers-color-scheme: dark) {
+headerbar.titlebar, .titlebar:not(headerbar) { background: #202020; color: #ffffff; border-color: #1a1a1a; }
+}
 `;
+// (GTK 3'te renk düzeni sorgusu yok: o anki düzenin renkleri yazılır. "GTK teması" seçili tarayıcılar da başlık rengini buradan alır)
+const koyuMu = () => new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).get_string('color-scheme') === 'prefer-dark';
 const gtk3Css = () => `
 decoration, window.csd, headerbar, .titlebar { border-top-left-radius: 8px; border-top-right-radius: 8px; }
 headerbar button.titlebutton, .titlebar button.titlebutton {
   min-width: 44px; min-height: 30px; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; border: none;
 }
+headerbar, .titlebar:not(headerbar) {
+  background: ${koyuMu() ? '#202020' : '#f3f3f3'}; color: ${koyuMu() ? '#ffffff' : '#1a1a1a'}; box-shadow: none; border-color: ${koyuMu() ? '#1a1a1a' : '#e5e5e5'};
+}
+headerbar:backdrop, .titlebar:not(headerbar):backdrop { background: ${koyuMu() ? '#202020' : '#f3f3f3'}; }
 button.titlebutton.minimize { background-repeat: no-repeat; background-position: center; background-size: 16px 16px; background-image: ${glif('win-kucult')}; }
 button.titlebutton.maximize { background-repeat: no-repeat; background-position: center; background-size: 16px 16px; background-image: ${glif('win-buyut')}; }
 window.maximized button.titlebutton.maximize { background-repeat: no-repeat; background-position: center; background-size: 16px 16px; background-image: ${glif('win-onar')}; }
@@ -247,6 +266,23 @@ function applySettings() {
             setValue(s, key, type, ours);
     }
     gtkYaz();
+    flatpak();
+}
+
+// Flatpak izni; eklediklerimiz asıl ayarların yanına yazılır ki kapanınca (ya da kaldir.sh ile) geri alınsın
+function flatpak() {
+    try {
+        const orig = readJson(ORIG_FILE) ?? {ayarlar: []};
+        if (conf.flatpak) {
+            orig.flatpak = [...orig.flatpak ?? [], ...flatpakAc()];
+        } else {
+            flatpakKapat(orig.flatpak);
+            delete orig.flatpak;
+        }
+        GLib.file_set_contents(ORIG_FILE, JSON.stringify(orig));
+    } catch (e) {
+        logError(e, 'Windows11: flatpak');
+    }
 }
 
 function gtkYaz() {
@@ -262,11 +298,23 @@ export function temizle() {
     uygTemizle();
     const orig = readJson(ORIG_FILE);
     if (orig) {
-        for (const [schema, key, type, value] of orig.ayarlar ?? []) {
-            const ours = AYARLAR.find(a => a[0] === schema && a[1] === key)?.[3];
-            const s = new Gio.Settings({schema_id: schema});
-            if (sameValue(getValue(s, key, type), ours))
-                setValue(s, key, type, value);
+        for (const [schema, key, type, value, bizim] of orig.ayarlar ?? []) {
+            // sonradan kaldırılmış bir programın ayarı ötekilerin geri yazılmasını engellemesin
+            try {
+                if (!Gio.SettingsSchemaSource.get_default().lookup(schema, true)?.has_key(key))
+                    continue;
+                const ours = AYARLAR.find(a => a[0] === schema && a[1] === key)?.[3] ?? bizim;
+                const s = new Gio.Settings({schema_id: schema});
+                if (sameValue(getValue(s, key, type), ours))
+                    setValue(s, key, type, value);
+            } catch (e) {
+                logError(e, `Windows11: ${schema} ${key}`);
+            }
+        }
+        try {
+            flatpakKapat(orig.flatpak);
+        } catch (e) {
+            logError(e, 'Windows11: flatpak');
         }
         if (orig.masaustu)
             new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'}).set_int('num-workspaces', orig.masaustu);
@@ -306,20 +354,43 @@ function relTime(us) {
 }
 
 // ~/.local/share/recently-used.xbel → en yeni, hâlâ var olan dosyalar
-function recentFiles(limit) {
-    const text = readText(GLib.build_filenamev([GLib.get_user_data_dir(), 'recently-used.xbel'])) ?? '';
-    const out = [];
-    for (const m of text.matchAll(/<bookmark\s+href="([^"]+)"[^>]*?modified="([^"]+)"/g)) {
-        const t = GLib.DateTime.new_from_iso8601(m[2], null);
-        out.push({uri: m[1].replace(/&amp;/g, '&'), time: t ? t.to_unix() * 1e6 : 0});
+// app verilirse yalnız onunla açılanlar
+// (kayıt yüzlerce KB olabiliyor: yalnız dosya değişince yeniden okunur)
+const XBEL = GLib.build_filenamev([GLib.get_user_data_dir(), 'recently-used.xbel']);
+let sonKayit = {damga: null, liste: []};
+export function sonDamga() {
+    try {
+        const i = Gio.File.new_for_path(XBEL).query_info('time::modified,time::modified-usec,standard::size', Gio.FileQueryInfoFlags.NONE, null);
+        return `${i.get_attribute_uint64('time::modified')}.${i.get_attribute_uint32('time::modified-usec')}.${i.get_size()}`;
+    } catch {
+        return '';
     }
-    out.sort((a, b) => b.time - a.time);
+}
+
+function sonOku() {
+    const damga = sonDamga();
+    if (damga !== sonKayit.damga) {
+        const liste = [];
+        for (const m of (readText(XBEL) ?? '').matchAll(/<bookmark\s+href="(file:[^"]+)"[^>]*?modified="([^"]+)"[^>]*>([\s\S]*?)<\/bookmark>/g)) {
+            // ISO 8601, hep UTC; mikrosaniye hanesi Date'i şaşırtmasın
+            const t = Date.parse(m[2].replace(/\.\d+/, ''));
+            liste.push({uri: m[1].replace(/&amp;/g, '&'), time: (t || 0) * 1000, exec: [...m[3].matchAll(/ exec="&apos;(.*?)&apos;"/g)].map(e => e[1])});
+        }
+        sonKayit = {damga, liste: liste.sort((a, b) => b.time - a.time)};
+    }
+    return sonKayit.liste;
+}
+
+function recentFiles(limit, app = null) {
+    const prog = app && GLib.path_get_basename(app.get_app_info()?.get_executable() ?? '');
+    const kim = app?.get_id().replace(/\.desktop$/, '');
     const res = [];
     const seen = new Set();
-    for (const r of out) {
+    for (const r of sonOku()) {
         if (res.length >= limit)
             break;
-        if (seen.has(r.uri) || !r.uri.startsWith('file://'))
+        if (seen.has(r.uri) || app && !r.exec.some(e =>
+            e.split(/\s+/).includes(kim) || !['flatpak', 'env', 'sh', 'bash', 'gio', ''].includes(prog) && GLib.path_get_basename(e.split(' ')[0]) === prog))
             continue;
         seen.add(r.uri);
         const file = Gio.File.new_for_uri(r.uri);
@@ -408,8 +479,9 @@ class Modal {
         return Clutter.EVENT_PROPAGATE;
     }
 
+    // ekran: öbür ekrandaki çubuktan açılınca o ekran
     _monitor() {
-        return Main.layoutManager.primaryMonitor;
+        return this.ekran ?? Main.layoutManager.primaryMonitor;
     }
 
     open() {
@@ -438,7 +510,12 @@ class Modal {
         this.box.ease({
             opacity: 0, ...this._kapanis?.() ?? {translation_y: 24}, duration: 140, mode: AM.EASE_IN_QUAD,
             // kapanırken yeniden açıldıysa gizleme
-            onStopped: () => !this.isOpen && this.root.hide(),
+            onStopped: () => {
+                if (this.isOpen)
+                    return;
+                this.root.hide();
+                this._bosal?.();
+            },
         });
     }
 
@@ -549,6 +626,20 @@ class StartMenu extends Modal {
         this.box.add_child(foot);
         this._results = [];
         this._sel = 0;
+        this._surum = 0;
+        this._kurId = this._sys.connect('installed-changed', () => {
+            this._apps = null;
+            this._surum++;
+        });
+        // oturum açılıp ortalık durulunca hazırlanır: ilk açılış da beklemesin
+        this._isitId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 4, () => {
+            this._isitId = 0;
+            if (!this.isOpen) {
+                this._fill();
+                this.box.get_preferred_height(640);     // biçimler de şimdiden hesaplansın
+            }
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _header(text, btnText = null, btnIcon = null, fn = null, iconFirst = false) {
@@ -584,6 +675,10 @@ class StartMenu extends Modal {
     }
 
     _show(page) {
+        if (page !== 'klasor')
+            this._klasorSayfa?.hide();
+        if (page === 'all')
+            this._listeDoldur();
         const map = {home: this._home, all: this._all, search: this._search};
         for (const [k, p] of Object.entries(map)) {
             if (k === page) {
@@ -609,9 +704,13 @@ class StartMenu extends Modal {
         lb.clutter_text.ellipsize = 3;     // Pango.EllipsizeMode.END
         v.add_child(lb);
         b.set_child(v);
-        b.connect('clicked', (a, button) => button === 3 ? this._win.uygMenu(app) : this._launch(app));
+        b.connect('clicked', (a, button) => button === 3 ? this._tileMenu(b, app) : this._launch(app));
         suruklenir(b, app);
         return b;
+    }
+
+    _tileMenu(b, app) {
+        this._win.uygMenu(app);
     }
 
     _row(gicon, title, sub, fn, app = null) {
@@ -623,7 +722,7 @@ class StartMenu extends Modal {
         t.clutter_text.ellipsize = 3;
         v.add_child(t);
         if (sub)
-            v.add_child(new St.Label({text: sub, style_class: 'win-row-sub'}));
+            v.add_child(b.altYazi = new St.Label({text: sub, style_class: 'win-row-sub'}));
         h.add_child(v);
         b.set_child(h);
         if (app) {
@@ -640,19 +739,20 @@ class StartMenu extends Modal {
         this._win.bounce(app);
     }
 
-    _pinnedApps() {
+    // haric: klasörlerin içindekiler (kimlik kümesi)
+    _pinnedApps(haric = new Set()) {
         const favs = AppFavorites.getAppFavorites().getFavorites();
-        const list = [...favs];
+        const list = favs.filter(a => !haric.has(a.get_id()));
         for (const app of Shell.AppUsage.get_default().get_most_used()) {
             if (list.length >= 18)
                 break;
-            if (!list.includes(app) && app.get_app_info()?.should_show())
+            if (!list.includes(app) && !haric.has(app.get_id()) && app.get_app_info()?.should_show())
                 list.push(app);
         }
         for (const app of this._installed()) {
             if (list.length >= 18)
                 break;
-            if (!list.includes(app))
+            if (!list.includes(app) && !haric.has(app.get_id()))
                 list.push(app);
         }
         return list.slice(0, 18);
@@ -669,18 +769,72 @@ class StartMenu extends Modal {
         return this._apps;
     }
 
-    _fill() {
-        this._apps = this._sonlar = null;
+    _pinnedOgeler() {
+        return this._pinnedApps().map(app => this._tile(app));
+    }
+
+    _pinnedDoldur() {
+        this._sabitImza = this._imza();
         this._pinned.destroy_all_children();
+        this._izgarala(this._pinned, this._ogeler = this._pinnedOgeler());
+    }
+
+    // kutucukları altışarlı satırlara dizer
+    _izgarala(kap, ogeler) {
         let row = null;
-        this._pinnedApps().forEach((app, i) => {
+        ogeler.forEach((b, i) => {
             if (i % 6 === 0) {
                 row = new St.BoxLayout({style_class: 'win-grid-row'});
-                this._pinned.add_child(row);
+                kap.add_child(row);
             }
-            row.add_child(this._tile(app));
+            row.add_child(b);
         });
+    }
 
+    // açık klasör sayfası (klasor.js)
+    _klasorKapat() {}
+
+    // olay işlenirken yıkılmaması gereken parçalar için
+    _sonra(fn) {
+        const id = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._idler.delete(id);
+            fn();
+            return GLib.SOURCE_REMOVE;
+        });
+        (this._idler ??= new Set()).add(id);
+    }
+
+    destroy() {
+        this._arama?.();
+        this._sys.disconnect(this._kurId);
+        if (this._isitId)
+            GLib.source_remove(this._isitId);
+        this._idler?.forEach(id => GLib.source_remove(id));
+        super.destroy();
+    }
+
+    // sabitlenenlerin görünüşünü belirleyen her şey
+    _imza() {
+        return JSON.stringify([this._pinnedApps().map(a => a.get_id()), conf.klasorler, this._surum]);
+    }
+
+    _fill() {
+        this._sonlar = null;
+        this._klasorKapat();
+        if (this._imza() !== this._sabitImza)
+            this._pinnedDoldur();
+        this._sonDoldur();
+    }
+
+    // önerilenler: kayıt değişmediyse yalnız "… dk önce" yazıları tazelenir
+    _sonDoldur() {
+        const damga = sonDamga();
+        if (damga === this._sonImza) {
+            this._sonYazilar.forEach(([l, t]) => (l.text = relTime(t)));
+            return;
+        }
+        this._sonImza = damga;
+        this._sonYazilar = [];
         this._recent.destroy_all_children();
         const files = recentFiles(6);
         if (!files.length)
@@ -693,11 +847,18 @@ class StartMenu extends Modal {
                     launchUri(f.uri);
                 });
                 b.add_style_class_name('win-recent-item');
+                this._sonYazilar.push([b.altYazi, f.time]);
                 r.add_child(b);
             }
             this._recent.add_child(r);
         }
+    }
 
+    // bütün uygulamalar: liste ilk açılınca kurulur, uygulama kurulup kaldırılınca yenilenir
+    _listeDoldur() {
+        if (this._listeSurum === this._surum)
+            return;
+        this._listeSurum = this._surum;
         this._allList.destroy_all_children();
         let letter = null;
         for (const app of this._installed()) {
@@ -713,6 +874,8 @@ class StartMenu extends Modal {
     _onSearch() {
         const q = this._entry.get_text().trim().toLocaleLowerCase(dil.kod);
         if (!q) {
+            this._arama?.();
+            this._arama = null;
             this._show('home');
             return;
         }
@@ -737,6 +900,9 @@ class StartMenu extends Modal {
         // disk her harfte değil, menü açıldıktan sonraki ilk aramada bir kez okunur
         this._sonlar ??= recentFiles(40);
         const files = this._sonlar.filter(f => f.name.toLocaleLowerCase(dil.kod).includes(q)).slice(0, 4);
+        this._arama?.();
+        this._arama = q.length < 2 ? null : dosyaAra(q, f => this._dosyaEkle(f));
+        this._dosyaBaslik = files.length > 0;
         this._searchList.destroy_all_children();
         this._results = [];
         if (apps.length) {
@@ -752,22 +918,41 @@ class StartMenu extends Modal {
         }
         if (files.length) {
             this._searchList.add_child(new St.Label({text: cev('Dosyalar'), style_class: 'win-letter'}));
-            for (const f of files) {
-                const go = () => {
-                    this.close();
-                    launchUri(f.uri);
-                };
-                const b = this._row(f.gicon, f.name, relTime(f.time), go);
-                b.connect('notify::hover', () => b.hover && this._goster({dosya: f, go}));
-                this._results.push([b, go, {dosya: f, go}]);
-                this._searchList.add_child(b);
-            }
+            files.forEach(f => this._dosyaSatiri(f));
         }
         this._araKutu.get_first_child().vadjustment.value = 0;
         this._ayrinti.visible = this._results.length > 0;
         if (!this._results.length)
             this._searchList.add_child(new St.Label({text: cev('"{0}" için sonuç yok', this._entry.get_text()), style_class: 'win-row-sub win-empty'}));
         this._select(0);
+    }
+
+    _dosyaSatiri(f) {
+        const go = () => {
+            this.close();
+            launchUri(f.uri);
+        };
+        const b = this._row(f.gicon, f.name, f.klasor ?? relTime(f.time), go);
+        b.connect('notify::hover', () => b.hover && this._goster({dosya: f, go}));
+        this._results.push([b, go, {dosya: f, go}]);
+        this._searchList.add_child(b);
+    }
+
+    // bütün klasörlerde arama sürerken bulunan dosya
+    _dosyaEkle(f) {
+        if (!this.isOpen || this._page !== 'search' || this._results.some(([, , o]) => o.dosya?.uri === f.uri))
+            return;
+        const ilk = !this._results.length;
+        if (ilk)
+            this._searchList.destroy_all_children();       // "sonuç yok" yazısı
+        if (!this._dosyaBaslik)
+            this._searchList.add_child(new St.Label({text: cev('Dosyalar'), style_class: 'win-letter'}));
+        this._dosyaBaslik = true;
+        this._dosyaSatiri(f);
+        if (ilk) {
+            this._ayrinti.show();
+            this._select(0);
+        }
     }
 
     _select(i) {
@@ -797,7 +982,7 @@ class StartMenu extends Modal {
         const ad = new St.Label({text: o.app ? uygAd(o.app) : o.dosya.name, style_class: 'win-ayrinti-ad', x_align: orta});
         ad.clutter_text.ellipsize = 3;
         a.add_child(ad);
-        a.add_child(new St.Label({text: o.app ? cev('Uygulama') : relTime(o.dosya.time), style_class: 'win-row-sub', x_align: orta}));
+        a.add_child(new St.Label({text: o.app ? cev('Uygulama') : o.dosya.klasor ?? relTime(o.dosya.time), style_class: 'win-row-sub', x_align: orta}));
         a.add_child(new St.Widget({style_class: 'win-ayrinti-cizgi', x_expand: true}));
         const ekle = (yazi, simgeAd, fn) => {
             const b = new St.Button({style_class: 'win-app-row', can_focus: true, x_expand: true});
@@ -871,10 +1056,11 @@ class StartMenu extends Modal {
     // menü açıkken görev çubuğuna basıldı: menü kapanırken o düğme de çalışsın (tek tık yeter)
     _disari(x, y, button) {
         let a = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
-        if (!a || !Main.panel.contains(a))
+        const cubuk = [Main.panel, ...[...ekler.values()].map(c => c.bar)].find(c => a && c.contains(a));
+        if (!cubuk)
             return;
         const mask = button === 3 ? St.ButtonMask.THREE : button === 1 ? St.ButtonMask.ONE : 0;
-        for (; a && a !== Main.panel; a = a.get_parent()) {
+        for (; a && a !== cubuk; a = a.get_parent()) {
             if (a === this._win._startBtn && button === 1 || a === this._win._searchBtn)
                 return;
             if (a instanceof St.Button) {
@@ -890,11 +1076,14 @@ class StartMenu extends Modal {
         }
     }
 
-    toggle(focusSearch = false) {
-        if (this.isOpen)
+    toggle(ekran = null) {
+        if (this.isOpen) {
             this.close();
-        else
-            this.open(focusSearch);
+            return;
+        }
+        this.ekran = ekran;
+        this.open();
+        this.ekran = null;
     }
 
     open() {
@@ -927,12 +1116,18 @@ class StartMenu extends Modal {
         return kayma(24);
     }
 
+    close() {
+        this._arama?.();
+        this._arama = null;
+        super.close();
+    }
+
     // menü açıkken klavyeden yazılan her şey aramaya gider
     _key(ev) {
         const r = super._key(ev);
         if (r === Clutter.EVENT_STOP)
             return r;
-        if (!this._entry.clutter_text.has_key_focus() && ev.get_key_unicode()) {
+        if (!(global.stage.key_focus instanceof Clutter.Text) && ev.get_key_unicode()) {
             this._entry.grab_key_focus();
             this._entry.clutter_text.event(ev, false);
             return Clutter.EVENT_STOP;
@@ -941,128 +1136,10 @@ class StartMenu extends Modal {
     }
 }
 
-// ------------------------------------------------------------------ Yerleşim şablonları (Super+Z)
-const SABLONLAR = [
-    [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]],
-    [[0, 0, 0.66, 1], [0.66, 0, 0.34, 1]],
-    [[0, 0, 1 / 3, 1], [1 / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]],
-    [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]],
-    [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]],
-];
-
-// yerleşim kartları: her bölge için pick(bölge) çağrılır; bölge düğmelerini döndürür
-function snapKartlari(box, pick) {
-    const CW = 104, CH = 66, G = 3;
-    const zones = [];
-    for (const layout of SABLONLAR) {
-        const card = new St.Widget({style_class: 'win-snap-card', width: CW + 2 * 6, height: CH + 2 * 6});
-        for (const z of layout) {
-            const b = new St.Button({style_class: 'win-snap-zone', can_focus: true, reactive: true});
-            // bölgeler arasında G piksel boşluk; kart kenarına değen tarafta boşluk yok
-            const x0 = z[0] * CW + (z[0] > 0 ? G / 2 : 0);
-            const x1 = (z[0] + z[2]) * CW - (z[0] + z[2] < 0.999 ? G / 2 : 0);
-            const y0 = z[1] * CH + (z[1] > 0 ? G / 2 : 0);
-            const y1 = (z[1] + z[3]) * CH - (z[1] + z[3] < 0.999 ? G / 2 : 0);
-            b.set_position(6 + Math.round(x0), 6 + Math.round(y0));
-            b.set_size(Math.round(x1 - x0), Math.round(y1 - y0));
-            b.connect('clicked', () => pick(z));
-            card.add_child(b);
-            zones.push([b, z]);
-        }
-        box.add_child(card);
-    }
-    return zones;
-}
-
-// Pencere sürüklenirken ekranın üstünden inen yerleşim çubuğu (Windows 11'deki gibi)
-class SnapCubugu {
-    constructor() {
-        this.box = new St.BoxLayout({style_class: 'win-snap', visible: false});
-        this._zones = snapKartlari(this.box, () => {});
-        Main.layoutManager.addTopChrome(this.box);
-        this._ids = [
-            global.display.connect('grab-op-begin', (d, w, op) => {
-                if ((op & ~Meta.GrabOp.WINDOW_FLAG_UNCONSTRAINED) === Meta.GrabOp.MOVING &&
-                    w?.get_window_type() === Meta.WindowType.NORMAL)
-                    this._basla(w);
-            }),
-            global.display.connect('grab-op-end', () => this._bitir()),
-        ];
-    }
-
-    _basla(w) {
-        this._dur();
-        this._w = w;
-        this._id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
-            this._bak();
-            return GLib.SOURCE_CONTINUE;
-        });
-    }
-
-    _bak() {
-        const [px, py] = global.get_pointer();
-        const m = Main.layoutManager.monitors.find(o => px >= o.x && px < o.x + o.width && py >= o.y && py < o.y + o.height);
-        if (!m)
-            return;
-        const b = this.box;
-        const acik = this._acik;
-        const ust = conf.yan === 'ust' && m === Main.layoutManager.primaryMonitor ? kalinlik() : 0;
-        if (!acik && py < m.y + 12) {
-            const [, bw] = b.get_preferred_width(-1);
-            b.set_position(Math.round(m.x + (m.width - bw) / 2), m.y + ust + 8);
-            b.remove_all_transitions();
-            b.show();
-            b.opacity = 0;
-            b.translation_y = -90;
-            b.ease({opacity: 255, translation_y: 0, duration: 200, mode: AM.EASE_OUT_QUINT});
-            this._acik = true;
-        } else if (acik && py > b.y + b.height + 50) {
-            this._gizle();
-        }
-        this._secili = null;
-        for (const [z, bolge] of this._zones) {
-            const [x, y] = z.get_transformed_position();
-            const on = this._acik && px >= x && px < x + z.width && py >= y && py < y + z.height;
-            z[on ? 'add_style_pseudo_class' : 'remove_style_pseudo_class']('hover');
-            if (on)
-                this._secili = bolge;
-        }
-    }
-
-    _gizle() {
-        this._acik = false;
-        this.box.remove_all_transitions();
-        this.box.ease({opacity: 0, translation_y: -40, duration: 120, onStopped: () => !this._acik && this.box.hide()});
-    }
-
-    _dur() {
-        if (this._id)
-            GLib.source_remove(this._id);
-        this._id = 0;
-    }
-
-    _bitir() {
-        if (!this._id)
-            return;
-        this._dur();
-        const [w, z] = [this._w, this._secili];
-        this._w = this._secili = null;
-        if (this._acik)
-            this._gizle();
-        if (z)
-            placeWindow(w, z);
-    }
-
-    destroy() {
-        this._dur();
-        this._ids.forEach(id => global.display.disconnect(id));
-        this.box.destroy();
-    }
-}
-
 // Görev çubuğu düğmesinin üstünde canlı pencere küçük resimleri
 class Onizleme {
-    constructor() {
+    constructor(yasla) {
+        this._yasla = yasla;
         this.box = new St.BoxLayout({style_class: 'win-onizleme', reactive: true, track_hover: true, visible: false});
         Main.layoutManager.addTopChrome(this.box);
         this.box.connect('notify::hover', () => this.box.hover ? this._iptal() : this.ayril());
@@ -1104,13 +1181,15 @@ class Onizleme {
         const ilk = !this._btn;
         this._btn = btn;
         this.box.destroy_all_children();
-        const m = Main.layoutManager.primaryMonitor;
-        const d = dikey();
+        const m = ogeEkrani(btn.actor), gruplar = this._yasla.grubu(wins);
+        const d = dikey(), n = wins.length + gruplar.length;
         this.box.orientation = d ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
-        const W = d ? 220 : Math.min(220, Math.floor((m.width - 60) / wins.length) - 28);
-        const H = d ? Math.max(40, Math.min(132, Math.floor((m.height - 60) / wins.length) - 56)) : 132;
+        const W = d ? 220 : Math.min(220, Math.floor((m.width - 60) / n) - 28);
+        const H = d ? Math.max(40, Math.min(132, Math.floor((m.height - 60) / n) - 56)) : 132;
         for (const w of wins)
             this.box.add_child(this._kart(btn, w, W, H));
+        for (const g of gruplar)
+            this.box.add_child(this._grupKart(g, W, H));
         this.box.show();
         const [, bw] = this.box.get_preferred_width(-1);
         const [, bh] = this.box.get_preferred_height(-1);
@@ -1135,21 +1214,35 @@ class Onizleme {
         x.connect('clicked', () => w.delete(global.get_current_time()));
         ust.add_child(x);
         v.add_child(ust);
-        const f = w.get_frame_rect(), b = w.get_buffer_rect();
+        const f = w.get_frame_rect();
         const s = Math.min(W / Math.max(1, f.width), H / Math.max(1, f.height), 1);
-        const alan = new St.Widget({width: W, height: H});
-        const kes = new St.Widget({clip_to_allocation: true, width: Math.round(f.width * s), height: Math.round(f.height * s)});
+        const alan = new St.Widget({width: W, height: H}), kes = kopya(w, s);
         kes.set_position(Math.round((W - f.width * s) / 2), Math.round((H - f.height * s) / 2));
-        const klon = new Clutter.Clone({source: w.get_compositor_private()});
-        klon.set_size(b.width * s, b.height * s);
-        klon.set_position((b.x - f.x) * s, (b.y - f.y) * s);
-        kes.add_child(klon);
         alan.add_child(kes);
         v.add_child(alan);
         kart.set_child(v);
         kart.connect('clicked', () => {
             this.gizle();
             Main.activateWindow(w);
+        });
+        return kart;
+    }
+
+    // birlikte yaslanmış pencereler: basınca hepsi eski yerine gelir
+    _grupKart(g, W, H) {
+        const kart = new St.Button({style_class: 'win-oniz-kart', width: W + 20});
+        const v = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'win-oniz-ic'});
+        const ad = new St.Label({text: grupAdi(g), x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        ad.clutter_text.ellipsize = 3;
+        const ust = new St.BoxLayout({style_class: 'win-oniz-ust', height: 28});
+        ust.add_child(icon('view-grid-symbolic', 14));
+        ust.add_child(ad);
+        v.add_child(ust);
+        v.add_child(grupResmi(g, W, H));
+        kart.set_child(v);
+        kart.connect('clicked', () => {
+            this.gizle();
+            this._yasla.grupAc(g);
         });
         return kart;
     }
@@ -1180,239 +1273,6 @@ class Onizleme {
     }
 }
 
-class SnapLayouts extends Modal {
-    constructor() {
-        super('win-snap');
-        this.box.orientation = Clutter.Orientation.HORIZONTAL;
-        snapKartlari(this.box, z => {
-            const w = this._window;
-            this.close();
-            if (w)
-                placeWindow(w, z);
-        });
-    }
-
-    show() {
-        const w = global.display.focus_window;
-        if (!w || w.get_window_type() !== Meta.WindowType.NORMAL)
-            return;
-        this._window = w;
-        if (!super.open())
-            return;
-        const m = this._monitor();
-        const f = w.get_frame_rect();
-        const [, bw] = this.box.get_preferred_width(-1);
-        const x = Math.max(8, Math.min(m.width - bw - 8, f.x - m.x + f.width / 2 - bw / 2));
-        const y = Math.max(8, f.y - m.y + 12);
-        this.box.set_position(Math.round(x), Math.round(y));
-        this.box.opacity = 0;
-        this.box.translation_y = -10;
-        this.box.ease({opacity: 255, translation_y: 0, duration: 180, mode: AM.EASE_OUT_QUAD});
-    }
-}
-
-function placeWindow(w, z) {
-    const wa = Main.layoutManager.getWorkAreaForMonitor(w.get_monitor());
-    if (w.is_fullscreen())
-        w.unmake_fullscreen();
-    if (w.get_maximize_flags) {
-        if (w.get_maximize_flags())
-            w.unmaximize();
-    } else if (w.get_maximized()) { // GNOME 48
-        w.unmaximize(Meta.MaximizeFlags.BOTH);
-    }
-    const x = Math.round(wa.x + z[0] * wa.width), y = Math.round(wa.y + z[1] * wa.height);
-    const ww = Math.round(z[2] * wa.width), hh = Math.round(z[3] * wa.height);
-    // büyütmeden çıkış animasyonu bitince yerine otursun
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 30, () => {
-        if (w.get_compositor_private())      // bu arada kapanmadıysa
-            w.move_resize_frame(true, x, y, ww, hh);
-        return GLib.SOURCE_REMOVE;
-    });
-    Main.activateWindow(w);
-}
-
-// ------------------------------------------------------------------ Görev çubuğu uygulama düğmesi
-class TaskButton {
-    constructor(bar, app) {
-        this._bar = bar;
-        this.app = app;
-        this.actor = new St.Button({style_class: 'win-task-app', can_focus: true, track_hover: true,
-            button_mask: St.ButtonMask.ONE | St.ButtonMask.TWO | St.ButtonMask.THREE});
-        const v = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'win-task-box'});
-        this._kutu = v;
-        this._icon = uygSimge(app, simgeBoy());
-        this._icon.set_pivot_point(0.5, 0.5);
-        this._icon.x_align = Clutter.ActorAlign.CENTER;
-        v.add_child(this._icon);
-        this._dot = new St.Widget({style_class: 'win-task-dot', width: 1, opacity: 0, x_align: Clutter.ActorAlign.CENTER});
-        v.add_child(this._dot);
-        this.actor.set_child(v);
-        suruklenir(this.actor, app);
-        this.actor.connect('clicked', (b, button) => this._click(button));
-        // basınca simge küçülür, bırakınca (Windows 11'de) yaylanır
-        this.actor.connect('notify::pressed', () => {
-            const p = this.actor.pressed;
-            this._icon.remove_all_transitions();
-            this._icon.ease({scale_x: p ? 0.82 : 1, scale_y: p ? 0.82 : 1, duration: p ? 90 : 280,
-                mode: p || mod.on ? AM.EASE_OUT_QUAD : AM.EASE_OUT_BACK});
-        });
-        this.actor.connect('notify::hover', () => {
-            this._cizgi();
-            const h = this.actor.hover, on = this._bar.oniz;
-            const pen = this._windows().length > 0;
-            this._bar.tooltip(this.actor, uygAd(app), h && !pen);
-            if (h && pen)
-                on.gir(this);
-            else
-                on.ayril();
-        });
-        this.actor.connect('key-press-event', (a, ev) => this._tus(ev));
-        this.actor.connect('notify::allocation', () => this._iconGeometry());
-        this._winId = app.connect('windows-changed', () => {
-            this.update();
-            this._bar.oniz.tazele(this);
-        });
-        this.update();
-    }
-
-    pencereler() {
-        return this._windows();
-    }
-
-    // simge ve düğme ölçüsü; varsayılan boyda ölçüleri stil dosyası verir
-    boy(dar) {
-        const n = simgeBoy(), ozel = !!(conf.kalin || conf.simgeBoy);
-        this._icon.icon_size = n;
-        const olcu = ozel ? n + (dar ? 10 : 18) : -1;
-        this.actor.set_size(dikey() ? -1 : olcu, dikey() && ozel ? n + 14 : -1);
-        this._kutu.y_align = ozel || dikey() ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL;
-    }
-
-    _windows() {
-        return this.app.get_windows().filter(w => !w.skip_taskbar);
-    }
-
-    update() {
-        const wins = this._windows();
-        const focused = Shell.WindowTracker.get_default().focus_app === this.app && wins.some(w => w.has_focus());
-        this.actor[wins.length ? 'add_style_class_name' : 'remove_style_class_name']('running');
-        this.actor[focused ? 'add_style_class_name' : 'remove_style_class_name']('focused');
-        this.actor[wins.length > 1 ? 'add_style_class_name' : 'remove_style_class_name']('coklu');
-        if (focused || !wins.length)
-            this.actor.remove_style_class_name('dikkat');
-        this._odak = focused;
-        this._acik = wins.length > 0;
-        this._cizgi();
-        this._iconGeometry();
-    }
-
-    // alttaki çalışıyor çizgisi: uzayıp kısalarak hareket eder
-    _cizgi() {
-        const dikkat = this.actor.has_style_class_name('dikkat');
-        const tam = dikey() ? kalinlik() - 12 : 48;
-        const w = !this._acik ? 0 : mod.on ? (this._odak || this.actor.hover || dikkat ? tam : tam - 10)
-            : this._odak || dikkat ? 18 : 6;
-        if (w === this._cizgiW)
-            return;
-        this._cizgiW = w;
-        this._dot.remove_all_transitions();
-        // genişlik hiç 0 olmaz: GNOME 48 yuvarlak köşeli 0 genişliği çizerken çöküyor
-        this._dot.ease({width: w || 1, opacity: w ? 255 : 0, duration: 220, mode: AM.EASE_OUT_QUINT});
-    }
-
-    dikkat() {
-        this.actor.add_style_class_name('dikkat');
-        this._cizgi();
-    }
-
-    // küçültülen pencere bu simgeye doğru uçsun
-    _iconGeometry() {
-        if (!this.actor.get_stage())
-            return;
-        const [x, y] = this.actor.get_transformed_position();
-        const [w, h] = this.actor.get_transformed_size();
-        const rect = new Mtk.Rectangle({x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(h)});
-        for (const win of this._windows())
-            win.set_icon_geometry(rect);
-    }
-
-    bounce() {
-        this._icon.remove_all_transitions();
-        this._icon.ease({
-            scale_x: 0.8, scale_y: 0.8, duration: 90, mode: AM.EASE_OUT_QUAD,
-            onComplete: () => this._icon.ease({scale_x: 1, scale_y: 1, duration: 260, mode: AM.EASE_OUT_BACK}),
-        });
-    }
-
-    // klavyeyle gelinmişken: menü tuşu, Alt+Shift+ok ile yer değiştirme, Esc ile çıkış
-    _tus(ev) {
-        const k = ev.get_key_symbol(), m = ev.get_state();
-        const yon = {[Clutter.KEY_Left]: -1, [Clutter.KEY_Up]: -1, [Clutter.KEY_Right]: 1, [Clutter.KEY_Down]: 1}[k];
-        if (k === Clutter.KEY_Menu || k === Clutter.KEY_F10 && m & SHIFT) {
-            this._bar.uygMenu(this.app, this.actor);
-        } else if (yon && m & SHIFT && m & Clutter.ModifierType.MOD1_MASK) {
-            const f = AppFavorites.getAppFavorites(), id = this.app.get_id();
-            const i = f.getFavorites().indexOf(this.app) + yon;
-            if (f.isFavorite(id) && i >= 0 && i < f.getFavorites().length) {
-                f.moveFavoriteToPos(id, i);
-                this.actor.grab_key_focus();
-            }
-        } else if (yon) {
-            this.actor.get_parent().navigate_focus(this.actor, yon > 0 ? St.DirectionType.TAB_FORWARD : St.DirectionType.TAB_BACKWARD, false);
-        } else if (k === Clutter.KEY_Escape) {
-            global.display.focus_default_window(global.get_current_time());
-        } else {
-            return Clutter.EVENT_PROPAGATE;
-        }
-        return Clutter.EVENT_STOP;
-    }
-
-    _click(button) {
-        this._bar.tooltip(this.actor, null, false);
-        const [gx, gy, tuslar] = global.get_pointer();
-        if (button === 3) {
-            this._bar.oniz.gizle();
-            const ilk = this._windows()[0];
-            if (tuslar & SHIFT && ilk)
-                Main.wm._windowMenuManager.showWindowMenuForWindow(ilk, Meta.WindowMenuType.WM, new Mtk.Rectangle({x: gx, y: gy, width: 1, height: 1}));
-            else
-                this._bar.uygMenu(this.app, this.actor);
-            return;
-        }
-        const wins = this._windows();
-        // Ctrl: grubun pencereleri sırayla
-        if (tuslar & CTRL && wins.length > 1) {
-            this._bar.oniz.gizle();
-            Main.activateWindow(wins.at(-1));
-            return;
-        }
-        if (button === 2 || tuslar & SHIFT || !wins.length) {
-            this.bounce();
-            if (wins.length)
-                this.app.open_new_window(-1);
-            else
-                this.app.activate();
-            return;
-        }
-        // birden çok pencere: Windows gibi önizlemeden seçtir
-        if (wins.length > 1) {
-            this._bar.oniz.goster(this);
-            return;
-        }
-        this._bar.oniz.gizle();
-        if (wins[0].has_focus())
-            wins[0].minimize();
-        else
-            Main.activateWindow(wins[0]);
-    }
-
-    destroy() {
-        this.app.disconnect(this._winId);
-        this.actor.destroy();
-    }
-}
-
 // ------------------------------------------------------------------ Ana sınıf
 export class Pencereler {
     // dir: live/<damga> (derlenmiş şema burada)
@@ -1435,15 +1295,19 @@ export class Pencereler {
         const CH = kalinlik();
         this._sys = Shell.AppSystem.get_default();
         this._tracker = Shell.WindowTracker.get_default();
-        this._buttons = new Map();
         this.sagTik = new SagTik();
-        this.oniz = new Onizleme();
-        this.ayar = new (ayarSinifi(Modal))(() => this.cubukDegisti());
+        this.yasla = new Yaslama(Modal);
+        this.snap = this.yasla.snap;
+        this.oniz = new Onizleme(this.yasla);
+        this.rozetler = new Rozetler(() => this._rozetSonra());
+        this.ayar = new (ayarSinifi(Modal))(() => this.cubukDegisti(), this);
         this.kutu = kutular(Modal);
-        this.cubuk = new Cubuk(() => this.sagTik.acik || this.masaustu?.menuAcik || this.oniz._btn ||
+        this.sesler = new Sesler();
+        this._flatpak = conf.flatpak;
+        const tut = this._tut = () => this.sagTik.acik || this.masaustu?.menuAcik || this.oniz._btn ||
             [this.start, this.pano, this.snap, this.ayar, ...this.kutu.hepsi].some(p => p?.isOpen) ||
-            !!global.stage.key_focus && Main.panel.contains(global.stage.key_focus));
-        this.snapCubugu = mod.on ? null : new SnapCubugu();     // Windows 10'da yok
+            !!global.stage.key_focus && [Main.panel, ...[...ekler.values()].map(c => c.bar)].some(c => c.contains(global.stage.key_focus));
+        this.cubuk = new Cubuk(tut);
 
         // --- görev çubuğu parçaları
         this._startBtn = new St.Button({style_class: 'panel-button win-start-btn', can_focus: true,
@@ -1468,7 +1332,7 @@ export class Pencereler {
         sb.add_child(this._araYazi);
         this._searchBtn.set_child(sb);
         this._searchBtn.x_align = Clutter.ActorAlign.START;
-        this._searchBtn.connect('clicked', () => this.start.toggle(true));
+        this._searchBtn.connect('clicked', () => this.start.toggle());
         // Şerit, sol kutuda sıfır genişlikli bir tutucunun çocuğu: konumunu _yerlestir()
         // hesaplar (ortala, sağdaki simgelere çarpacaksa sola kay / daralt).
         this._tutucu = new St.Widget({style_class: 'win-tutucu', width: 0, height: CH});
@@ -1479,9 +1343,7 @@ export class Pencereler {
         this._tasks = new St.BoxLayout({style_class: 'win-tasks'});
         this._serit.add_child(this._tasks);
         this._tasma = new St.Button({style_class: 'win-task-app', visible: false, child: icon('view-more-horizontal-symbolic', 16)});
-        this._tasma.connect('clicked', () => {
-            this._cubuktan(this._tasma, (this._gizli ?? []).map(b => ({ad: uygAd(b.app), fn: () => b.app.activate()})));
-        });
+        this._tasma.connect('clicked', () => this.tasmaMenu(this.dug, this._tasma));
         this._serit.add_child(this._tasma);
         this._viewBtn = new St.Button({style_class: 'win-task-app win-taskview', can_focus: true,
             child: new St.Icon({gicon: simge(mod.on ? 'gorev10-symbolic' : 'gorev-gorunumu'), icon_size: mod.on ? 18 : 24})});
@@ -1492,6 +1354,7 @@ export class Pencereler {
         });
         this._viewBtn.connect('notify::hover', () => this.tooltip(this._viewBtn, cev('Görev Görünümü'), this._viewBtn.hover));
         this._tasks.add_child(this._viewBtn);
+        this.dug = new Dugmeler(this, this._tasks);
 
         // iki satırlı saat
         this._clockBox = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'win-clock', y_align: Clutter.ActorAlign.CENTER});
@@ -1545,13 +1408,15 @@ export class Pencereler {
         this._say();
         this._dikkatIds = ['window-demands-attention', 'window-marked-urgent'].map(sig =>
             global.display.connect(sig, (d, w) => {
-                if (!w.has_focus())
-                    this._buttons.get(this._tracker.get_window_app(w))?.dikkat();
+                if (w.has_focus())
+                    return;
+                const app = this._tracker.get_window_app(w);
+                this._cubuklar().forEach(d => (d.hepsi.find(b => b.pencere === w) ?? d.bul(app))?.dikkat());
             }));
         this._sagSira = Main.panel._rightBox.get_children();
+        this.tepsi = new Tepsi(() => this._tepsiSonra());
 
-        this.start = new StartMenu(this);
-        this.snap = new SnapLayouts();
+        this.start = new (klasorlu(StartMenu))(this);
         if (!mod.on) {
             this.pano = new (panoSinifi(Modal, {recentFiles, relTime, launchUri}))(this);
             this._panoD = new PanoDugme(this.pano);
@@ -1574,6 +1439,11 @@ export class Pencereler {
             const [x, y] = ev.get_coords();
             // yalnız çubuğun boş yeri; düğmelerin kendi sağ tık işi var
             const alt = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
+            // sistem simgeleri, saat, zil, ok: Windows'taki gibi kendi kısa menüleri
+            if (alt && this._sagBizim().some(k => k?.contains(alt))) {
+                this._simgeMenu(x, y);
+                return Clutter.EVENT_STOP;
+            }
             if (alt?.get_parent() && alt !== Main.panel && !Main.panel.get_children().includes(alt) && alt !== Main.layoutManager.panelBox)
                 return Clutter.EVENT_PROPAGATE;
             this._cubukMenu(x, y);
@@ -1584,11 +1454,16 @@ export class Pencereler {
             [o, o.connect('notify::allocation', () => this._yerSonra())]);
 
         // --- olaylar
+        this._ekranIds = ['window-entered-monitor', 'window-left-monitor'].map(sig =>
+            [global.display, global.display.connect(sig, () => this._cubuklar().forEach(d => d.degisti()))]);
         this._favId = AppFavorites.getAppFavorites().connect('changed', () => this._refresh());
         this._stateId = this._sys.connect('app-state-changed', () => this._refresh());
         this._focusId = this._tracker.connect('notify::focus-app', () => this._updateAll());
         this._winFocusId = global.display.connect('notify::focus-window', () => this._updateAll());
-        this._monId = Main.layoutManager.connect('monitors-changed', () => this._movePanel());
+        this._monId = Main.layoutManager.connect('monitors-changed', () => {
+            this._movePanel();
+            this._ekler();
+        });
         this._pbId = Main.layoutManager.panelBox.connect('notify::height', () => this._movePanel());
         this._sessionId = Main.sessionMode.connect('updated', () => this._session());
 
@@ -1604,7 +1479,7 @@ export class Pencereler {
                 this.start.toggle();
         });
 
-        this.tuslar = new Kisayollar(this, dir, placeWindow);
+        this.tuslar = new Kisayollar(this, dir, (w, z) => this.yasla.koy(w, z));
         this.gorev = new Gorev(this);
         this._blur();
         this._session();
@@ -1620,6 +1495,7 @@ export class Pencereler {
         const n = Main.messageTray.getSources().reduce((t, s) => t + (s.unseenCount ?? 0), 0);
         this._sayi.text = n > 9 ? '9+' : `${n}`;
         this._sayi.visible = n > 0;
+        this._rozetSonra();
         this._zil[n > 0 ? 'add_style_class_name' : 'remove_style_class_name']('yeni');
     }
 
@@ -1638,11 +1514,12 @@ export class Pencereler {
     _tepsi() {
         if (this._bitti || Main.sessionMode.isLocked)
             return;
-        const p = Main.panel, box = p._rightBox;
-        const qs = p.statusArea.quickSettings?.container, dm = p.statusArea.dateMenu?.container;
+        this.tepsi.uygula();
+        this._tepsiParca();
+        const box = Main.panel._rightBox;
+        const [qs, dm] = this._sagBizim();
         const pano = this._panoD?.actor;
-        const bizim = [pano, this._ok, qs, dm, this._zil, this._deskBtn];
-        const diger = box.get_children().filter(c => !bizim.includes(c));
+        const diger = this._digerSimgeler(), yer = new Map(diger.map(c => [c, this.tepsi.yer(c)]));
         this._sakli ??= new Set();
         // Kutunun içindeki düğme gizliyse (kullanılmayan erişilebilirlik, klavye… simgeleri) orada simge yoktur
         const dolu = c => c.child?.visible ?? true;
@@ -1652,29 +1529,65 @@ export class Pencereler {
                 this._izli.add(c.child);
                 c.child.connectObject('notify::visible', () => this._tepsiSonra(),
                     'destroy', o => this._izli.delete(o), this._tasma);
+                // eklenti simgesini kendisi yeniden gösterirse seçim yine uygulansın
+                c.connectObject('notify::visible', () => this._tepsiSonra(), this._tasma);
             }
         }
         for (const c of diger) {
             // görünmeyenlere (eklentinin kendi gizlediği) dokunma
-            if (!conf.tepsi && c.visible) {
+            const on = yer.get(c) === 'hep' || yer.get(c) === 'ok' && conf.tepsi;
+            if (!on && c.visible) {
                 c.hide();
                 this._sakli.add(c);
                 c.connectObject('destroy', () => this._sakli.delete(c), this._ok);
-            } else if (conf.tepsi && this._sakli.has(c)) {
+            } else if (on && this._sakli.has(c)) {
                 c.disconnectObject(this._ok);
                 c.show();
                 this._sakli.delete(c);
             }
         }
-        this._ok.visible = diger.some(c => dolu(c) && (c.visible || this._sakli.has(c)));
+        const okta = diger.filter(c => yer.get(c) === 'ok');
+        this._ok.visible = okta.some(c => dolu(c) && (c.visible || this._sakli.has(c)));
         this._ok.child.icon_name = conf.tepsi ? 'pan-end-symbolic' : 'pan-up-symbolic';
         this.cubuk.menuler();
-        [pano, this._ok, ...diger, qs, dm, this._zil, this._deskBtn].filter(c => c?.get_parent() === box)
+        [pano, this._ok, ...okta, ...diger.filter(c => !okta.includes(c)), qs, dm, this._zil, this._deskBtn].filter(c => c?.get_parent() === box)
             .forEach((c, i) => {
                 if (box.get_child_at_index(i) !== c)
                     box.set_child_at_index(c, i);
             });
         this._yerSonra();
+    }
+
+    _sagBizim() {
+        const s = Main.panel.statusArea;
+        return [s.quickSettings?.container, s.dateMenu?.container, this._ok, this._zil, this._deskBtn];
+    }
+
+    // eklentilerin ve uygulamaların simgeleri
+    _digerSimgeler() {
+        const bizim = [this._panoD?.actor, ...this._sagBizim()];
+        return Main.panel._rightBox.get_children().filter(c => !bizim.includes(c));
+    }
+
+    // saat, zil, ok ve şerit: boy ve görünürlük
+    _tepsiParca() {
+        const n = tepsiBoy(), yok = k => conf.tepsiGizli.includes(k), dm = Main.panel.statusArea.dateMenu;
+        this._ok.child.icon_size = n - 2;
+        this._zil.child.get_first_child().icon_size = mod.on ? n + 2 : n;
+        this._zil.visible = !yok('zil');
+        this._deskBtn.visible = !yok('serit');
+        // saatin düğmesi yerinde kalır (takvim ona göre açılır), yalnız içi boşalır
+        this._clockBox.visible = !yok('saat');
+        dm?.[yok('saat') ? 'add_style_class_name' : 'remove_style_class_name']('win-saatsiz');
+        for (const a of [this._time, this._date])
+            a.style = conf.saatBoy ? `font-size: ${saatBoy()}px;` : null;
+    }
+
+    _simgeMenu(x, y) {
+        this.sagTik.ac(...menuNokta(x, y), [
+            {ad: cev('Simge ayarları'), fn: () => this.ayar.open('simge')},
+            {ad: cev('Görev çubuğu ayarları'), fn: () => this.ayar.open()},
+        ], menuYani());
     }
 
     _yerSonra() {
@@ -1683,19 +1596,53 @@ export class Pencereler {
         this._yerId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
             this._yerId = 0;
             this._yerlestir();
+            ekler.forEach(c => c.yerlestir());
             return GLib.SOURCE_REMOVE;
         });
     }
 
     // çubuk ayarları değişti: her şeyi yeni yer ve boya göre diz
     cubukDegisti() {
+        if (this._flatpak !== conf.flatpak)
+            flatpak();
+        this._flatpak = conf.flatpak;
         if (this._bitti)
             return;
         this.cubuk.uygula();
         this._panoYeri();
         this._saatAyar();
         this._tepsi();
+        // açık/kapalı olması ya da görünüşü: ana çubuk uygulandıktan sonra onu izler
+        if (ekler.size > 0 === (conf.ekCubuk !== false && Main.layoutManager.monitors.length > 1))
+            ekler.forEach(c => c.uygula());
+        else
+            this._ekler();
+        this._refresh();
         this._yerlestir();
+        this._cubuklar().forEach(d => d.rozetle());
+    }
+
+    // öbür ekranların çubukları
+    _ekler() {
+        if (!this._bitti)
+            ekleriKur(this, this._tut);
+    }
+
+    // ana çubuk + öbür ekranlardakiler: uygulama düğmeleri
+    _cubuklar() {
+        return [this.dug, ...[...ekler.values()].map(c => c.dug)].filter(d => d);
+    }
+
+    _rozetSonra() {
+        this._rozetId ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT, 60, () => {
+            this._rozetId = 0;
+            this._cubuklar().forEach(d => d.rozetle());
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    tasmaMenu(dug, oge) {
+        this._cubuktan(oge, tasmaOgeleri(dug));
     }
 
     // Widget düğmesi ortalı dizilimde en başta, başa yaslanınca (Windows'taki gibi) tepsinin yanında
@@ -1737,7 +1684,6 @@ export class Pencereler {
         const sagN = uz(p._rightBox);
         const bas = mod.on ? 0 : sol ? 6 : diger ? diger + 12 : 6;
         const yer = W - sagN - bas - 8 - (sol ? diger : 0);
-        const btns = [...this._buttons.values()];
         const n = simgeBoy(), kutu = !['simge', 'yok'].includes(conf.arama) && !d;
         this._startBtn.child.icon_size = mod.on ? Math.round(n * 0.75) : n;
         this._viewBtn.child.icon_size = mod.on ? Math.round(n * 0.75) : n - 2;
@@ -1745,31 +1691,7 @@ export class Pencereler {
         this._searchBtn.visible = conf.arama !== 'yok';
         this._searchBtn.x_align = d ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.START;
         this._searchBtn.child.x_align = d ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START;
-        btns.forEach(b => {
-            b.actor.show();
-            b.boy(false);
-        });
-        this._tasma.hide();
-        this._araYazi.visible = kutu;
-        this._searchBtn[kutu ? 'remove_style_class_name' : 'add_style_class_name']('dar');
-        this._serit.remove_style_class_name('dar');
-        const en = () => uz(this._serit);
-        if (kutu && en() > yer) {
-            this._araYazi.hide();
-            this._searchBtn.add_style_class_name('dar');
-        }
-        if (en() > yer) {
-            this._serit.add_style_class_name('dar');
-            btns.forEach(b => b.boy(true));
-        }
-        this._gizli = [];
-        while (en() > yer && btns.length > 1) {
-            const b = btns.pop();
-            b.actor.hide();
-            this._gizli.unshift(b);
-            this._tasma.show();
-        }
-        const w = en();
+        const w = this.dug.sigdir({serit: this._serit, ara: this._searchBtn, araYazi: this._araYazi, tasma: this._tasma, kutu}, yer, uz);
         const x = sol ? bas : Math.max(bas, Math.min((W - w) / 2, W - sagN - 8 - w));
         const tut = sol ? Math.round(w) + 6 : 0;
         this._tutucu.set_size(d ? k : tut, d ? tut : k);
@@ -1777,15 +1699,14 @@ export class Pencereler {
         const kap = this._tutucu.get_allocation_box(), t0 = d ? kap.y1 : kap.x1;
         const yeni = Math.round(x - (Number.isFinite(t0) ? t0 : 0));
         this._serit.set_position(d ? 0 : yeni, d ? yeni : 0);
-        for (const b of this._buttons.values())
-            b.update();
+        this.dug.guncelle();
     }
 
     // görev çubuğuna bırakılan uygulama: sabitle ya da sabitlenmişler arasında yerini değiştir
     cubugaBirak(app, x, y) {
         const favs = AppFavorites.getAppFavorites(), id = app.get_id();
         const sol = favs.getFavorites().filter(a => a !== app).filter(a => {
-            const b = this._buttons.get(a)?.actor;
+            const b = (this._cubuklar().find(d => d.ekran !== null && d.kap.contains(global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y))) ?? this.dug).bul(a)?.actor;
             const [bx, by] = b?.get_transformed_position() ?? [];
             return b?.visible && (dikey() ? by + b.height / 2 < y : bx + b.width / 2 < x);
         }).length;
@@ -1797,19 +1718,26 @@ export class Pencereler {
     }
 
     // uygulama düğmesine / Başlat kutucuğuna sağ tık
-    uygMenu(app, actor = null) {
+    // ek: menünün başına gelen satırlar
+    uygMenu(app, actor = null, pencere = null, ek = []) {
         const favs = AppFavorites.getAppFavorites();
         const id = app.get_id();
-        const wins = app.get_windows().filter(w => !w.skip_taskbar);
+        const wins = pencere ? [pencere] : app.get_windows().filter(w => !w.skip_taskbar);
         const info = app.get_app_info();
         const kapat = () => this.start.close();
+        // uygulamanın son açtığı dosyalar (Windows'taki atlama listesi)
+        const son = recentFiles(6, app).map(f => ({ad: f.name, gicon: f.gicon, fn: () => {
+            kapat();
+            info.launch_uris([f.uri], global.create_app_launch_context(0, -1));
+        }}));
         const items = [
+            ...ek, ...son.length ? [{baslik: cev('Son kullanılanlar')}, ...son, null] : [],
             ...(info?.list_actions() ?? []).slice(0, 6).map(a => ({ad: info.get_action_name(a), fn: () => {
                 kapat();
                 info.launch_action(a, global.create_app_launch_context(0, -1));
             }})),
         ];
-        if (items.length)
+        if (items.length > ek.length + (son.length ? son.length + 2 : 0))
             items.push(null);
         items.push({ad: uygAd(app), simge: 'window-new-symbolic', fn: () => {
             kapat();
@@ -1839,15 +1767,15 @@ export class Pencereler {
     // çubuktaki bir öğenin yanında menü
     _cubuktan(oge, items) {
         this.cubuk.goster();
-        this.sagTik.ac(...menuNokta(...oge.get_transformed_position()), items, menuYani());
+        this.sagTik.ac(...menuNokta(...oge.get_transformed_position(), ogeEkrani(oge)), items, menuYani());
     }
 
     // Başlat'a sağ tık / Super+X
-    _gucMenu() {
+    _gucMenu(oge = this._startBtn) {
         const ac = (...ids) => () => lookupApp(...ids)?.activate();
         const sa = SystemActions.getDefault();
         this.start.close();
-        this._cubuktan(this._startBtn, [
+        this._cubuktan(oge, [
             {ad: cev('Yüklü uygulamalar'), fn: () => uygAc(['org.gnome.Software.desktop', 'gnome-applications-panel.desktop'], 'Mağaza')},
             {ad: cev('Güç Seçenekleri'), fn: ac('gnome-power-panel.desktop')},
             {ad: cev('Sistem'), fn: ac('gnome-system-panel.desktop', 'org.gnome.Settings.desktop')},
@@ -1894,13 +1822,27 @@ export class Pencereler {
         ], menuYani());
     }
 
+    // güç tasarrufu: camlar bulanıksız, kutular opak
+    _gucBak() {
+        const t = tasarruf();
+        this._camlar.forEach(b => (b.enabled = !t));
+        for (const p of [this.start, this.pano])
+            p?.box[t ? 'add_style_class_name' : 'remove_style_class_name']('opak');
+        this.cubuk?._bulanikAc();
+        ekler.forEach(c => c._bulanikAc());
+    }
+
     _blur() {
         try {
             const dark = mod.on || new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).get_string('color-scheme') === 'prefer-dark';
-            if (this.pano)
-                this.pano.cam.add_effect_with_name('win11-win-blur', new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND, radius: 50, brightness: dark ? 0.7 : 1}));
-            this._startBlur = new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND, radius: 50, brightness: dark ? 0.7 : 1});
-            this.start.cam.add_effect_with_name('win11-win-blur', this._startBlur);
+            this._camlar = [this.start, this.pano].filter(p => p).map(p => {
+                const b = new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND, radius: 50, brightness: dark ? 0.7 : 1});
+                p.cam.add_effect_with_name('win11-win-blur', b);
+                return b;
+            });
+            this._gucBirak?.();
+            this._gucBirak = gucIzle(() => this._gucBak());
+            this._gucBak();
         } catch (e) {
             logError(e, 'Windows11: bulanıklık');
         }
@@ -1913,8 +1855,7 @@ export class Pencereler {
         dark ||= mod.on;
         this.cubuk.koyu(dark);
         this.ayar.koyu(dark);
-        if (this._startBlur)
-            this._startBlur.brightness = dark ? 0.7 : 1;
+        this._camlar?.forEach(b => (b.brightness = dark ? 0.7 : 1));
         if (GNOME < 49)
             gtkYaz();
     }
@@ -1952,42 +1893,20 @@ export class Pencereler {
     }
 
     bounce(app) {
-        this._buttons.get(app)?.bounce();
+        this._cubuklar().forEach(d => d.bul(app)?.bounce());
     }
 
     _refresh() {
-        const favs = AppFavorites.getAppFavorites().getFavorites();
-        const running = this._sys.get_running();
-        const want = [...favs];
-        // çalışanlar: önceki sıralarını korusun, yeniler sona
-        const prev = [...this._buttons.keys()].filter(a => !favs.includes(a) && running.includes(a));
-        for (const a of [...prev, ...running])
-            if (!want.includes(a))
-                want.push(a);
-        for (const [app, btn] of this._buttons) {
-            if (!want.includes(app)) {
-                btn.destroy();
-                this._buttons.delete(app);
-            }
-        }
-        want.forEach((app, i) => {
-            let btn = this._buttons.get(app);
-            if (!btn) {
-                btn = new TaskButton(this, app);
-                this._buttons.set(app, btn);
-                this._tasks.add_child(btn.actor);
-                btn.actor.opacity = 0;
-                btn.actor.ease({opacity: 255, duration: 200});
-            }
-            this._tasks.set_child_at_index(btn.actor, i + 1);
-            btn.update();
-        });
-        this._yerSonra();
+        this._cubuklar().forEach(d => d.yenile());
     }
 
+    // pencere değişince iki sinyal peş peşe gelir: çizimden önce bir kez
     _updateAll() {
-        for (const b of this._buttons.values())
-            b.update();
+        this._guncelId ||= global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+            this._guncelId = 0;
+            this._cubuklar().forEach(d => d.guncelle());
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     // en sağdaki ince şerit: tüm pencereleri küçült / geri getir
@@ -2056,8 +1975,10 @@ export class Pencereler {
         for (const a of [this._tutucu, this._deskBtn, this._ok, this._zil, this._panoD?.actor])
             a?.set({visible: !locked});
         if (locked) {
+            this.tepsi.uygula();
             this._kilit();
             this.cubuk.uygula();
+            ekleriKaldir();
             return;
         }
         const p = Main.panel;
@@ -2091,6 +2012,7 @@ export class Pencereler {
         this._tepsi();
         this._tepsiSonra();
         this._movePanel();
+        this._ekler();
         this._yerSonra();
     }
 
@@ -2107,34 +2029,38 @@ export class Pencereler {
         };
         const kopar = l => (l ?? []).forEach(([o, id]) => adim(() => o.disconnect(id)));
         const p = Main.panel, dm = p.statusArea.dateMenu;
-        for (const id of [this._yerId, this._tepsiId, this._tipId])
+        if (this._guncelId)
+            global.compositor.get_laters().remove(this._guncelId);
+        this._guncelId = 0;
+        for (const id of [this._yerId, this._tepsiId, this._tipId, this._rozetId])
             if (id)
                 GLib.source_remove(id);
-        this._yerId = this._tepsiId = this._tipId = 0;
-        kopar([...this._yerIds ?? [], ...this._ikizIds ?? [], ...this._zilIds ?? [],
+        this._yerId = this._tepsiId = this._tipId = this._rozetId = 0;
+        adim(ekleriKaldir);
+        kopar([...this._yerIds ?? [], ...this._ekranIds ?? [], ...this._ikizIds ?? [], ...this._zilIds ?? [],
             ...(this._dikkatIds ?? []).map(id => [global.display, id]),
             ...[[p, this._panelMenuId], [p._rightBox, this._sagEk], [AppFavorites.getAppFavorites(), this._favId],
                 [this._sys, this._stateId], [this._tracker, this._focusId], [global.display, this._winFocusId],
                 [global.display, this._overlayId], [Main.layoutManager, this._monId], [Main.layoutManager.panelBox, this._pbId],
                 [Main.sessionMode, this._sessionId], [this._wallClock, this._wallClockId]].filter(([, id]) => id)]);
         this._wallClock = null;
-        for (const c of ['win-saat', 'win-ikiz'])
+        for (const c of ['win-saat', 'win-ikiz', 'win-saatsiz'])
             dm?.remove_style_class_name(c);
         this._sakli?.forEach(c => adim(() => {
             c.disconnectObject(this._ok);
             c.show();
         }));
         adim(() => this._kilitGeri?.());
-        for (const k of [this.ayar, ...this.kutu?.hepsi ?? [], this.cubuk, this.gorev, this.paneller, this.masaustu, this.snapCubugu,
+        adim(() => this._gucBirak?.());
+        adim(() => this.paneller?.destroy(!hot));
+        for (const k of [this.ayar, ...this.kutu?.hepsi ?? [], this.tepsi, this.cubuk, this.gorev, this.masaustu, this.sesler, this.yasla, this.rozetler,
             this.oniz, this.sagTik, this.tuslar])
             adim(() => k?.destroy());
         if (this._asilSuper)
             adim(() => GObject.signal_handler_unblock(global.display, this._asilSuper));
         this._tip?.destroy();
-        for (const b of this._buttons?.values() ?? [])
-            adim(() => b.destroy());
-        this._buttons?.clear();
-        for (const k of [this.start, this.snap, this._panoD, this.pano])
+        adim(() => this.dug?.destroy());
+        for (const k of [this.start, this._panoD, this.pano])
             adim(() => k?.destroy());
 
         adim(() => {

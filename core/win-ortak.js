@@ -82,10 +82,20 @@ export function suruklenir(b, app) {
     DND.makeDraggable(b, {dragActorOpacity: 200});
 }
 
-// kalin / simgeBoy 0 ve saydam -1: görünümün kendi ölçüsü (core/cubuk.js)
+// kalin / simgeBoy / tepsiBoy / saatBoy 0, saydam / tepsiAra -1: görünümün kendi ölçüsü (core/cubuk.js)
 export const CUBUK = {hiza: 'orta', yan: 'alt', kalin: 0, simgeBoy: 0, saydam: -1, bulanik: true, gizle: false,
-    arama: 'kutu', gorevDugme: true, panoDugme: true, tarih: true, saniye: false};
-const ILK = {...CUBUK, boy: 'orta', simgeler: true, sira: 'ad', tepsi: true, otoDiz: false, kaldirilan: [], havaBirim: 'oto'};
+    arama: 'kutu', gorevDugme: true, panoDugme: true, tarih: true, saniye: false,
+    // sağdaki simgeler (core/tepsi.js); listeler yerinde değiştirilmez, hep yenisi yazılır
+    // ekCubuk: öbür ekranlarda da çubuk; ekUyg: 'hep' her çubukta bütün pencereler, 'orada' yalnız o ekrandakiler
+    ekCubuk: true, ekUyg: 'hep', ayriDugme: false, rozet: true,
+    tepsiBoy: 0, tepsiAra: -1, saatBoy: 0, tepsiGizli: [], tepsiHep: [], tepsiYok: []};
+// pencereler (core/yasla.js) ve sesler (core/sesler.js)
+export const PENCERE = {yaslaYardim: true, buyutKart: true, salla: true, bildirimSesi: true};
+const ILK = {...CUBUK, boy: 'orta', simgeler: true, sira: 'ad', tepsi: true, otoDiz: false, kaldirilan: [], havaBirim: 'oto',
+    klasorler: [],          // Başlat klasörleri (core/klasor.js)
+    ...PENCERE,
+    // odak oturumu, sesler, sesle yazma ve altyazının dili ('': görünümün dili), Flatpak uygulamaları
+    odakDk: 30, odakBitis: 0, odakBildirim: true, dikteDil: '', altyaziDil: '', flatpak: true, tarayici: false};
 export const conf = {...ILK};
 
 // ortak kodda Windows 10 için ayrılan dallar; bu sürümde hep kapalı
@@ -126,7 +136,7 @@ export function terminalAc(klasor = null) {
     Main.notifyError(cev('Başlatılamadı'), cev('Terminal bulunamadı'));
 }
 
-// Sağ tık menüsü. items: null = çizgi, {ad, fn, simge?, secili?, alt?: [...]}
+// Sağ tık menüsü. items: null = çizgi, {baslik}, {ad, fn, simge?, gicon?, secili?, alt?: [...]}
 export class SagTik {
     constructor() {
         this._anchor = new St.Widget({width: 1, height: 1});
@@ -154,6 +164,8 @@ export class SagTik {
         for (const it of items) {
             if (!it) {
                 menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            } else if (it.baslik) {
+                menu.addMenuItem(new PopupMenu.PopupMenuItem(it.baslik, {reactive: false, can_focus: false, style_class: 'win-menu-baslik'}));
             } else if (it.alt) {
                 const sub = new PopupMenu.PopupSubMenuMenuItem(it.ad, !!it.simge);
                 if (it.simge)
@@ -161,7 +173,7 @@ export class SagTik {
                 menu.addMenuItem(sub);
                 this._doldur(sub.menu, it.alt);
             } else {
-                const mi = it.simge ? new PopupMenu.PopupImageMenuItem(it.ad, it.simge) : new PopupMenu.PopupMenuItem(it.ad);
+                const mi = it.simge || it.gicon ? new PopupMenu.PopupImageMenuItem(it.ad, it.simge ?? it.gicon) : new PopupMenu.PopupMenuItem(it.ad);
                 if (it.secili !== undefined)
                     mi.setOrnament(it.secili ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
                 mi.connect('activate', () => it.fn());

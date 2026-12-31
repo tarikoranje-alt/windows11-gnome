@@ -119,20 +119,29 @@ export function panoSinifi(Modal, yardim) {
 
         // ------------------------------------------------ çizim
         _bosalt() {
+            if (this._kur)
+                GLib.source_remove(this._kur);
+            this._kur = 0;
             for (const c of this._canli)
                 this.dene(() => c.kapan?.());
             this._canli = [];
             this._ic.destroy_all_children();
         }
 
-        _sayfa(galeri) {
+        // kapandıktan sonra kartlar bellekte durmaz
+        _bosal() {
+            this._bosalt();
+            this._kaplar = null;
+        }
+
+        _sayfa(galeri, parca = false) {
             this._galeri = galeri;
             this._ekleBtn.child.icon_name = galeri ? 'win-geri-symbolic' : 'list-add-symbolic';
-            this._doldur();
+            this._doldur(parca);
             this._sv.vadjustment.value = 0;
         }
 
-        _doldur() {
+        _doldur(parca = false) {
             const y = this._sv.vadjustment.value;
             // yeni kart en kısa sütuna gider: galeri açılırken boyları sakla
             if (this._galeri && this._kaplar)
@@ -166,8 +175,23 @@ export function panoSinifi(Modal, yardim) {
                 };
                 satir.add_child(k);
                 this._kaplar.push(k);
-                for (const w of this._sutundakiler(s))
-                    k.add_child(this._kart(w));
+            }
+            // sırayla: soldan sağa, yukarıdan aşağıya
+            const sutun = this._kaplar.map((k, s) => this._sutundakiler(s).map(w => [k, w])), is = [];
+            for (let i = 0; sutun.some(l => i < l.length); i++)
+                is.push(...sutun.filter(l => i < l.length).map(l => l[i]));
+            const kur = ([k, w]) => k.add_child(this._kart(w));
+            if (!parca) {
+                is.forEach(kur);
+            } else if (is.length) {
+                // açılırken her karede bir kart: panel beklemeden gelir
+                this._kur = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 12, () => {
+                    kur(is.shift());
+                    if (is.length)
+                        return GLib.SOURCE_CONTINUE;
+                    this._kur = 0;
+                    return GLib.SOURCE_REMOVE;
+                });
             }
             if (!this._d.liste.length) {
                 const b = new St.Button({style_class: 'win-start-more', label: cev('Widget ekle'), can_focus: true, x_align: Clutter.ActorAlign.START});
@@ -327,7 +351,7 @@ export function panoSinifi(Modal, yardim) {
             if (!super.open())
                 return false;
             this._yerles();
-            this.dene(() => this._sayfa(false));
+            this.dene(() => this._sayfa(false, true));
             this.box.remove_all_transitions();
             this.box.set({opacity: 0, translation_x: this._yon, translation_y: 0});
             this.box.ease({opacity: 255, translation_x: 0, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_EXPO});
@@ -342,7 +366,7 @@ export function panoSinifi(Modal, yardim) {
         }
 
         _dur() {
-            for (const k of ['_zaman', '_kaydir', '_birak']) {
+            for (const k of ['_zaman', '_kaydir', '_birak', '_kur']) {
                 if (this[k])
                     GLib.source_remove(this[k]);
                 this[k] = 0;
