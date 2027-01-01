@@ -38,7 +38,7 @@ E=${1:-$V/gnome-shell/extensions/$U}
 [ -z "$1" ] || V=$(realpath -m "$E/../../..")
 
 G=$(gnome-shell --version 2>/dev/null | grep -oE '[0-9]+' | head -1)
-case "$G" in 48|49|50|51) ;; *) echo "Bu görünüm GNOME 48 ile 51 arasındaki sürümlerde çalışır, bu bilgisayarda: ${G:-GNOME yok}. Kurulmadı."; exit 1 ;; esac
+case "$G" in 46|47|48|49|50|51) ;; *) echo "Bu görünüm GNOME 46 ile 51 arasındaki sürümlerde çalışır, bu bilgisayarda: ${G:-GNOME yok}. Kurulmadı."; exit 1 ;; esac
 command -v python3 >/dev/null || { echo "Python 3 bulunamadı. Kurulmadı."; exit 1; }
 
 echo "» Dosyalar kopyalanıyor"

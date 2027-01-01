@@ -110,6 +110,13 @@ export class Paneller {
         this._temizle = [t.label, t.x_align, t.x_expand];
         t.set({label: cev('Tümünü temizle'), x_align: Clutter.ActorAlign.END, x_expand: false});
         this._bosYazi = ml._placeholder._label?.text;
+        // GNOME 46-47: "Rahatsız Etme" yazısı bu dar başlığa sığmaz, yerine simgesi
+        const yazi = ml._dndButton?.label_actor;
+        if (yazi?.get_parent() === satir) {
+            yazi.hide();
+            this._dndSimge = new St.Icon({icon_name: 'notifications-disabled-symbolic', icon_size: 16, y_align: Clutter.ActorAlign.CENTER});
+            satir.insert_child_below(this._dndSimge, ml._dndButton);
+        }
         ml._placeholder._label?.set({text: cev('Yeni bildirim yok')});
         this._gizle = new Set();
         this._bosKutular();
@@ -549,6 +556,10 @@ export class Paneller {
         this._satir.get_parent().set_child_at_index(this._satir, this._satirYeri);
         const [label, x_align, x_expand] = this._temizle;
         ml._clearButton.set({label, x_align, x_expand});
+        if (this._dndSimge)
+            ml._dndButton.label_actor.show();
+        this._dndSimge?.destroy();
+        this._dndSimge = null;
         ml._placeholder._label?.set({text: this._bosYazi});
         this._gizle.forEach(a => a.show());
         this._alan.orientation = Clutter.Orientation.HORIZONTAL;

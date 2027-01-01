@@ -153,10 +153,22 @@ headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hov
 }
 `;
 
+// GNOME 46'nın GTK'sı CSS değişkeni tanımıyor: aynı renkler eski adlarıyla (@window_bg_color) yazılır
+function eskiRenk(css) {
+    const ad = a => a.replace(/-/g, '_');
+    return css.replace(/^ *:root \{\n([\s\S]*?)^ *\}\n/gm, (m, ic) =>
+        [...ic.matchAll(/--([a-z-]+): ([^;]+);/g)].map(([, a, r]) => `@define-color ${ad(a)} ${r};\n`).join(''))
+        .replace(/var\(--([a-z-]+)\)/g, (m, a) => `@${ad(a)}`)
+        .replace(/@define-color window_radius [^\n]*\n/, '')
+        .replace(/color-mix\(in srgb, (@?[\w#]+) (\d+)%, (@?[\w#]+)\)/g, (m, a, y, b) => b === 'transparent' ? `alpha(${a}, ${y / 100})` : `mix(${a}, ${b}, ${1 - y / 100})`);
+}
+
 // GNOME 48'in GTK'sı @media tanımıyor: koyu renkler o anki duruma göre açık yazılır (değişince setDark yeniler)
 function medya(css) {
     if (GNOME >= 49)
         return css;
+    if (GNOME < 47)
+        css = eskiRenk(css);
     const koyu = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).get_string('color-scheme') === 'prefer-dark';
     return css.replace(/^@media \(prefers-color-scheme: dark\) \{\n([\s\S]*?)^\}\n/gm, (m, ic) => koyu ? ic : '');
 }

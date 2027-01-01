@@ -47,7 +47,7 @@ curl -fsSL https://raw.githubusercontent.com/tarikoranje-alt/windows11-gnome/mai
 
 ![Installer](ekran/kurulum.jpg)
 
-It works on GNOME 48, 49, 50 and 51: the same file fits all of them, and the installer checks your version by itself. If your computer has no Task Manager (GNOME System Monitor), it is installed too, and only then you are asked for your password. Open the same window again to update or remove it; removing brings your old settings back.
+It works on GNOME 46, 47, 48, 49, 50 and 51 (Ubuntu 24.04 to 26.04, Zorin OS 18, Fedora 40 and newer, Debian 13): the same file fits all of them, and the installer checks your version by itself. If your computer has no Task Manager (GNOME System Monitor), it is installed too, and only then you are asked for your password. Open the same window again to update or remove it; removing brings your old settings back.
 
 From a copy of this repository, `./install.sh` installs and `./kaldir.sh` removes without a window.
 
@@ -118,8 +118,8 @@ On its own the extension only goes online for the weather (through GNOME's own s
 - **Remove from desktop** only takes an icon off the desktop. Your file stays in the Desktop folder, and the desktop's **View** menu brings the icon back. To really delete a file, choose **Move to Recycle Bin**.
 - To change the language later, right-click an empty part of the taskbar. Text that comes from GNOME itself, such as the calendar and the inside of apps, follows the language of your system.
 - The app layouts replace interface files only when they exactly match a version the extension knows. After an app update with a changed file, that app simply shows its normal layout with Windows 11 colours.
-- Developed on Fedora with GNOME 50. Also tested with the Fedora builds of GNOME 48, 49 and 51 (in containers).
-- On GNOME 48 and 49 a few apps, such as System Monitor, keep their own layout and only get the Windows colours.
+- Developed on Fedora with GNOME 50. Also tested with GNOME 46, 47, 48, 49 and 51 (in containers).
+- On GNOME 46 to 49 a few apps, such as System Monitor, keep their own layout and only get the Windows colours.
 
 ## Files
 

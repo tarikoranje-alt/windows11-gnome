@@ -47,7 +47,7 @@ curl -fsSL https://raw.githubusercontent.com/tarikoranje-alt/windows11-gnome/mai
 
 ![Kurulum penceresi](ekran/kurulum.jpg)
 
-GNOME 48, 49, 50 ve 51'de çalışır: dosya hepsi için aynıdır, sürümünü kurucu kendi bulur. Bilgisayarda Görev Yöneticisi (GNOME Sistem İzleyicisi) yoksa onu da yükler, parolanı yalnızca bunun için sorar. Güncellemek ya da kaldırmak için aynı pencereyi yeniden aç; kaldırınca eski ayarların geri gelir.
+GNOME 46, 47, 48, 49, 50 ve 51'de çalışır (Ubuntu 24.04–26.04, Zorin OS 18, Fedora 40 ve sonrası, Debian 13): dosya hepsi için aynıdır, sürümünü kurucu kendi bulur. Bilgisayarda Görev Yöneticisi (GNOME Sistem İzleyicisi) yoksa onu da yükler, parolanı yalnızca bunun için sorar. Güncellemek ya da kaldırmak için aynı pencereyi yeniden aç; kaldırınca eski ayarların geri gelir.
 
 Bu deponun bir kopyasından penceresiz kurmak için `./install.sh`, kaldırmak için `./kaldir.sh`.
 
@@ -118,8 +118,8 @@ Eklenti kendi başına yalnızca hava durumu için internete bağlanır (GNOME'u
 - **Masaüstünden kaldır** yalnızca simgeyi masaüstünden alır. Dosyan Masaüstü klasöründe durur, masaüstünün **Görünüm** menüsünden geri gelir. Dosyayı gerçekten silmek için **Çöp kutusuna taşı**'yı seç.
 - Dili sonradan değiştirmek için görev çubuğunun boş yerine sağ tıkla. Takvim ve uygulamaların içi gibi GNOME'dan gelen yazılar bilgisayarının dilinde kalır.
 - Uygulama düzenleri yalnızca tanınan sürümlerin arayüz dosyalarını değiştirir. Bir uygulama güncellenip dosyası değişirse o uygulama kendi düzeninde, Windows 11 renkleriyle açılır.
-- Fedora ve GNOME 50 üzerinde yapıldı. Fedora'nın GNOME 48, 49 ve 51 sürümleriyle de (kapsayıcı içinde) denendi.
-- GNOME 48 ve 49'da Sistem İzleyicisi gibi birkaç uygulama kendi düzeninde kalır, yalnızca Windows renklerini alır.
+- Fedora ve GNOME 50 üzerinde yapıldı. GNOME 46, 47, 48, 49 ve 51 ile de (kapsayıcı içinde) denendi.
+- GNOME 46–49'da Sistem İzleyicisi gibi birkaç uygulama kendi düzeninde kalır, yalnızca Windows renklerini alır.
 
 ## Dosyalar
 

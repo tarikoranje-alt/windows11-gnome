@@ -542,7 +542,7 @@ export class Yaslama {
 
 // fare oynadıkça, en çok 0,1 saniyede bir fn(x, y); dönen işlev izlemeyi bitirir
 function fareIzle(fn) {
-    const t = global.backend.get_cursor_tracker();
+    const t = (global.backend.get_cursor_tracker?.() ?? Meta.CursorTracker.get_for_display(global.display));
     let zaman = 0, id = 0;
     // bekleme sürerken sinyal bağlı değil: saniyede 1000 olay gönderen fare de yük bindirmez
     const bagla = () => (id = t.connect('position-invalidated', () => {

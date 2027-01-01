@@ -12,7 +12,10 @@ D = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..')
 UUID = 'windows11@tarik'
 VERI = os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share')
 KLASOR = os.path.join(VERI, 'gnome-shell/extensions', UUID)
-locale.setlocale(locale.LC_ALL, '') if os.environ.get('LANG') else None
+try:
+    locale.setlocale(locale.LC_ALL, '')
+except locale.Error:      # seçili dilin paketi bilgisayarda yok
+    pass
 SIRA = ('tr', 'en', 'de', 'nl', 'fr', 'es', 'pt')
 DILLER = (('en', 'English'), ('tr', 'Türkçe'), ('de', 'Deutsch'), ('nl', 'Nederlands'), ('fr', 'Français'), ('es', 'Español'), ('pt', 'Português'))
 AYAR = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'win11/dil')      # eklenti de burayı okur
@@ -80,7 +83,7 @@ def cikti(*k):
 
 
 # denenmiş GNOME sürümleri: aynı paket hepsinde çalışır, sürüm farklarını eklenti kendi halleder
-SURUMLER = (48, 49, 50, 51)
+SURUMLER = (46, 47, 48, 49, 50, 51)
 
 
 def gnome():

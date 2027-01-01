@@ -88,6 +88,10 @@ def nesne(kok, sinif=None, id=None):
     raise Olmadi(f'{sinif or ""}#{id or ""} yok')
 
 
+def varmi(kok, id):
+    return any(e.get('id') == id for e in kok.iter('object'))
+
+
 def ust(kok, e):
     for u in kok.iter():
         if e in list(u):
@@ -316,7 +320,7 @@ def not_defteri(k):
     ac = cikar(k, nesne(k, id='open_menu_button'))
     ozellik(ac, 'hexpand', 'true')
     ozellik(ac, 'halign', 'start')
-    for e in (ac, cikar(k, nesne(k, id='properties_button')), cikar(k, nesne(k, id='primary_menu'))):
+    for e in (ac, cikar(k, nesne(k, id='properties_button' if varmi(k, 'properties_button') else 'options_menu')), cikar(k, nesne(k, id='primary_menu'))):
         satir.append(cocuk(e))
     kap = X('<object class="GtkBox"><property name="orientation">vertical</property></object>')
     kap.append(cocuk(satir))
@@ -380,8 +384,10 @@ def gezgin(k):
     cikar(yan_ust, menu)
     yan.remove(yan_ust)
     cikar(k, tb)
-    for ad in ('show-view-controls', 'show-history-controls'):
-        ozellik(tb, ad, 'false')
+    # GNOME 46: adres araçları tek özellikle açılır, ayrı ayrı kapatılamaz
+    if not any(q.get('name') == 'show-toolbar-children' for q in tb.findall('property')):
+        for ad in ('show-view-controls', 'show-history-controls'):
+            ozellik(tb, ad, 'false')
     cikar(k, bar)
     ozellik(bar, 'visible', 'false')
     hb = X('<object class="AdwHeaderBar"><property name="show-title">false</property></object>')
@@ -422,9 +428,10 @@ def gezgin(k):
 def gezgin_adres(k):
     """geri · ileri · yukarı · yenile | adres | arama kutusu (dosya seçme penceresi de bunu kullanır)"""
     hb = nesne(k, 'AdwHeaderBar')
+    eski = any(q.get('bind-property') == 'show-toolbar-children' for q in hb.iter('property'))     # GNOME 46
     sar = ust(k, hb)
     sar.remove(hb)
-    c = {}
+    c = {'end': []}
     for e in hb.findall('child'):
         c.setdefault(e.get('type'), []).append(e[0])
     kutu = X('<object class="GtkBox"><style><class name="win-adres"/></style></object>')
@@ -444,9 +451,12 @@ def gezgin_adres(k):
       <child><object class="GtkLabel"><property name="label">{DX('Ara', 'Search')}</property><property name="xalign">0</property><property name="hexpand">true</property></object></child>
       <child><object class="GtkImage"><property name="icon-name">edit-find-symbolic</property></object></child></object></property>"""))
     # ana pencerede başlık düğmeleri sekme satırında; dosya seçme penceresinde burada
+    # (46'da bu pencere yok; sağdaki görünüm düğmeleri zaten komut çubuğunda)
+    if eski:
+        c['end'] = []
     pk = X('''<object class="GtkWindowControls"><property name="side">end</property>
       <property name="visible" bind-source="NautilusToolbar" bind-property="show-history-controls" bind-flags="sync-create"/></object>''')
-    for e in c['start'] + [arac('go-up-symbolic', 'slot.up', 'Yukarı', 'Up'), arac('view-refresh-symbolic', 'slot.reload', 'Yenile', 'Refresh'), baslik] + c['end'][::-1] + [pk]:
+    for e in c['start'] + [arac('go-up-symbolic', 'slot.up', 'Yukarı', 'Up'), arac('view-refresh-symbolic', 'slot.reload', 'Yenile', 'Refresh'), baslik] + c['end'][::-1] + ([] if eski else [pk]):
         kutu.append(cocuk(e))
     tut = X('<object class="GtkWindowHandle"/>')
     ET.SubElement(tut, 'property', name='child').append(kutu)
@@ -464,7 +474,7 @@ def hesap(k):
     ozellik(hb, 'show-title', 'false')
     ozellik(menu, 'can-shrink', 'false')
     ust(k, menu).set('type', 'start')
-    for id in ('undo_button', 'redo_button'):
+    for id in filter(lambda i: varmi(k, i), ('undo_button', 'redo_button')):       # GNOME 46'da yinele düğmesi yok
         ust(k, nesne(k, id=id)).set('type', 'end')
 
 

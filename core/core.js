@@ -5,10 +5,12 @@
 // Hızlı Ayarlar'daki Koyu Stil düğmesini izler. Görev çubuğu, Başlat ve paneller pencereler.js'te.
 //
 // Değiştirilen ayarların asılları ~/.cache/win11/ altında durur, eklenti kapanınca geri yazılır.
+import {ekCss} from './uyum.js';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 import {Animasyonlar} from './animasyon.js';
+import {Cakisanlar} from './cakisan.js';
 import {Pencereler, temizle} from './pencereler.js';
 import {dil} from './dil.js';
 
@@ -89,16 +91,25 @@ class Windows11 {
         return uri.startsWith(`${GLib.filename_to_uri(this._kok, null)}/`);
     }
 
+    // GNOME 47'den önce vurgu rengi ayarı yok
+    _vurgu(yeni = null) {
+        if (!this._iface.settings_schema.has_key('accent-color'))
+            return null;
+        if (yeni)
+            this._iface.set_string('accent-color', yeni);
+        return this._iface.get_string('accent-color');
+    }
+
     _uygula() {
         this._acik = true;
         this._asil = durumOku() ?? {
             uri: this._bg.get_string('picture-uri'),
             dark: this._bg.get_string('picture-uri-dark'),
             options: this._bg.get_string('picture-options'),
-            accent: this._iface.get_string('accent-color'),
+            accent: this._vurgu(),
         };
         this._yaz();
-        this._iface.set_string('accent-color', VURGU);
+        this._vurgu(VURGU);
         this._renk();
         this._bgIds = ['picture-uri', 'picture-uri-dark'].map(a =>
             this._bg.connect(`changed::${a}`, () => this._duvarSonra()));
@@ -107,6 +118,7 @@ class Windows11 {
             this._win?.setDark(this._koyu);
         });
         this._anim = new Animasyonlar();
+        this._cakisan = new Cakisanlar();
         this._pencereler();
     }
 
@@ -140,7 +152,7 @@ class Windows11 {
         const zemin = kendi ? this._bg.get_string(this._koyu ? 'picture-uri-dark' : 'picture-uri') : this._arka(`${ad}-genel-3b.jpg`);
         const [, b] = GLib.file_get_contents(GLib.build_filenamev([this._dir, this._koyu ? 'tema-win-koyu.css' : 'tema-win.css']));
         const yol = GLib.build_filenamev([CACHE, `tema-${DAMGA}${this._koyu ? '-koyu' : ''}.css`]);
-        GLib.file_set_contents(yol, new TextDecoder().decode(b).replaceAll('@ARKA@', zemin));
+        GLib.file_set_contents(yol, new TextDecoder().decode(b).replaceAll('@ARKA@', zemin) + ekCss(this._dir, this._koyu));
         const tema = St.ThemeContext.get_for_stage(global.stage).get_theme();
         const dosya = Gio.File.new_for_path(yol);
         const eski = this._css;
@@ -193,6 +205,8 @@ class Windows11 {
         if (this._duvarId)
             GLib.source_remove(this._duvarId);
         this._duvarId = 0;
+        this._cakisan?.destroy();
+        this._cakisan = null;
         this._anim?.destroy();
         this._anim = null;
         this._win?.destroy(canli);
@@ -216,8 +230,8 @@ class Windows11 {
             this._bg.set_string('picture-uri-dark', asil.dark);
         if (!asil.kendi)
             this._bg.set_string('picture-options', asil.options);
-        if (this._iface.get_string('accent-color') === VURGU)
-            this._iface.set_string('accent-color', asil.accent);
+        if (asil.accent && this._vurgu() === VURGU)
+            this._vurgu(asil.accent);
         try {
             Gio.File.new_for_path(DURUM).delete(null);
         } catch {}

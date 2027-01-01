@@ -111,8 +111,15 @@ for s in ('gtk-4.0', 'gtk-3.0'):
         hata.append(f'{yol}: {e}')
 try:
     acik = oku('org.gnome.shell', 'enabled-extensions')
-    if uuid in acik:
-        yaz('org.gnome.shell', 'enabled-extensions', [x for x in acik if x != uuid])
+    # görünüm açıkken bizim kapattıklarımız (Ubuntu'nun kendi çubuğu gibi) geri açılır
+    geri = [x for x in (dosya('cakisan.json') or []) if isinstance(x, list) and len(x) == 2]
+    yeni = [x for x in acik if x != uuid] + [x[0] for x in geri if x[1] and x[0] not in acik]
+    if yeni != acik:
+        yaz('org.gnome.shell', 'enabled-extensions', yeni)
+    kapali = oku('org.gnome.shell', 'disabled-extensions')
+    kalan = [x for x in kapali if x not in [y[0] for y in geri]]
+    if kalan != kapali:
+        yaz('org.gnome.shell', 'disabled-extensions', kalan)
 except (OSError, ValueError, SyntaxError) as e:
     hata.append(str(e))
 # uygulama düzenleri: yeni açılan uygulamalar silinen klasörü aramasın (oturum kapanınca zaten silinir, olmazsa kaldırma sürer)

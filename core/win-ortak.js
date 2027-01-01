@@ -44,6 +44,19 @@ const UYGULAMALAR = {
     'org.gnome.Logs.desktop': ['gunluk', 'Olay Görüntüleyicisi'],
     'org.gnome.Yelp.desktop': ['yardim', 'Yardım'],
     'org.gnome.FileRoller.desktop': ['arsiv'],
+    // Ubuntu, Zorin, Debian ve Mint'in eski / başka adlı uygulamaları
+    'org.gnome.Terminal.desktop': ['terminal', 'Terminal'],
+    'org.gnome.Console.desktop': ['terminal', 'Terminal'],
+    'org.gnome.gedit.desktop': ['not-defteri', 'Not Defteri'],
+    'org.gnome.eog.desktop': ['fotograf', 'Fotoğraflar'],
+    'org.gnome.Totem.desktop': ['film', 'Filmler ve TV'],
+    'org.gnome.Evince.desktop': ['pdf'],
+    'org.gnome.Cheese.desktop': ['kamera', 'Kamera'],
+    'gnome-system-monitor.desktop': ['gorev-yoneticisi', 'Görev Yöneticisi'],
+    'gnome-control-center.desktop': ['ayarlar', 'Ayarlar'],
+    'snap-store_snap-store.desktop': ['magaza', 'Mağaza'],
+    'snap-store_ubuntu-software.desktop': ['magaza', 'Mağaza'],
+    'yelp.desktop': ['yardim', 'Yardım'],
 };
 
 export const uygAd = app => {
